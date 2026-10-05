@@ -1,7 +1,7 @@
 # Roomies
 
 ## Projectboard
-[Zum Projektboard](https://github.com/users/blobyT1/projects/4)
+[Link zum dazugehörigen Project Scrumboard](https://github.com/users/blobyT1/projects/4)
 
 ## Use-Case-Diagramm
 
