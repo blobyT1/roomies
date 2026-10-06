@@ -10,3 +10,388 @@
 ## ER-Diagramm
 
 ![ER-Diagramm von Roomies](doc/er-modell.drawio.svg)
+
+# Roomies
+
+Roomies ist eine Web-Applikation zur zentralen Organisation von Wohngemeinschaften. Haushaltsaufgaben, gemeinsame Ausgaben, Einkaufslisten und Beiträge der einzelnen Mitglieder werden in einer Anwendung gebündelt. Ein Gamification-System mit Chore Points, Reliability Points, Community Points, Rankings, Achievements und Streaks soll die Organisation transparenter und motivierender gestalten.
+
+# Inhaltsverzeichnis
+
+- [Einleitung](#einleitung)
+- [Boards](#boards)
+  - [Explore-Board](#explore-board)
+  - [Create-Board](#create-board)
+  - [Evaluate-Board](#evaluate-board)
+  - [Diskussion Feedback Pitch](#diskussion-feedback-pitch)
+- [Anforderungen](#anforderungen)
+  - [Use-Case Diagramm](#use-case-diagramm)
+  - [Fachliches Datenmodell](#fachliches-datenmodell)
+  - [UI-Mockup](#ui-mockup)
+- [Implementation](#implementation)
+  - [Frontend](#frontend)
+  - [KI-Funktionen](#ki-funktionen)
+  - [Optionale Anforderungen](#optionale-anforderungen)
+- [Fazit](#fazit)
+  - [Stand der Implementation](#stand-der-implementation)
+
+# Einleitung
+
+Roomies unterstützt Personen, die gemeinsam in einer Wohngemeinschaft leben, bei der Organisation ihres Alltags. Typische Aufgaben wie Putzen, gemeinsame Einkäufe oder das Aufteilen von Ausgaben werden häufig über verschiedene Apps, Chats oder manuelle Listen koordiniert.
+
+Die Anwendung führt diese Bereiche in einer zentralen Plattform zusammen. Zusätzlich werden Beiträge der WG-Mitglieder über ein transparentes Gamification-System sichtbar gemacht. Dabei werden nicht die finanziellen Möglichkeiten einer Person bewertet, sondern Haushaltsarbeit, Zuverlässigkeit und freiwillige Beiträge zur Gemeinschaft.
+
+Ziel ist eine übersichtliche und einfach bedienbare Anwendung, die den administrativen Aufwand innerhalb einer WG reduziert und eine nachvollziehbare Aufgaben- und Kostenverteilung unterstützt.
+
+# Boards
+
+## Explore-Board
+
+### TRENDS & TECHNOLOGIE
+
+- Zunehmende Digitalisierung alltäglicher Organisationsaufgaben
+- Gemeinsames und geteiltes Wohnen
+- Mobile und webbasierte Anwendungen
+- Cloudbasierte Datenspeicherung
+- Gamification zur Förderung von Motivation und Beteiligung
+- KI-gestützte Assistenzfunktionen
+- Automatisierung wiederkehrender Aufgaben
+- Personalisierte Dashboards und Statistiken
+- Authentifizierung über externe Identity Provider
+- Integration verschiedener organisatorischer Funktionen in einer Plattform
+
+### POTENTIELLE PARTNER & WETTBEWERB
+
+**Potenzielle Partner**
+
+- **Auth0:** Authentifizierung und Verwaltung der Benutzeridentitäten
+- **Microsoft Azure:** Hosting von Frontend und Backend
+- **MongoDB Atlas:** Cloudbasierte Persistenz der Anwendungsdaten
+- **GitHub:** Versionsverwaltung, Projektmanagement und CI/CD
+- **KI-Anbieter über Spring AI:** Bereitstellung einer KI-Funktion innerhalb der Anwendung
+- **Studentenwohnheime oder Wohnorganisationen:** mögliche Multiplikatoren oder spätere institutionelle Nutzer
+
+**Wettbewerb und Substitute**
+
+- **Splitwise:** Aufteilung gemeinsamer Ausgaben
+- **To-do- und Task-Management-Anwendungen:** Verwaltung von Haushaltsaufgaben
+- **Notiz- und Einkaufslisten-Apps:** Verwaltung gemeinsamer Einkäufe
+- **Messenger wie WhatsApp:** informelle Organisation und Kommunikation innerhalb einer WG
+- **Allgemeine Organisationstools wie Trello oder Notion:** flexible Verwaltung gemeinsamer Aufgaben
+
+### FAKTEN
+
+- Roomies wird als Web-Applikation umgesetzt
+- Es bestehen zwei Benutzerrollen: WG Admin und WG Mitglied
+- Ein WG Admin erstellt eine WG
+- Mitglieder treten über einen Einladungscode einer WG bei
+- Eine WG besitzt eine gemeinsame Einkaufsliste
+- Haushaltsaufgaben werden Mitgliedern zugeteilt
+- Haushaltsaufgaben besitzen einen Punktewert und eine Deadline
+- Gemeinsame Ausgaben können auf mehrere Mitglieder aufgeteilt werden
+- Ausgabenanteile besitzen einen Zahlungsstatus und eine Deadline
+- Chore Points bewerten die erledigte Haushaltsarbeit
+- Reliability Points bewerten die Einhaltung von Deadlines
+- Community Points sollen freiwillige Beiträge zur Gemeinschaft berücksichtigen
+- Die Teilbereiche sollen später zu einem Roomie Score zusammengeführt werden
+- Rankings, Achievements und Streaks ergänzen die Gamification
+
+### USER
+
+Primäre Nutzer sind Personen, die gemeinsam in einer Wohngemeinschaft leben.
+
+Typische Merkmale:
+
+- mehrere Personen teilen einen Haushalt
+- gemeinsame Haushaltsaufgaben
+- gemeinsame oder teilweise gemeinsame Ausgaben
+- gemeinsamer Einkaufsbedarf
+- unterschiedliche Tagesabläufe und Verfügbarkeiten
+- Bedarf nach klaren Zuständigkeiten
+- Wunsch nach möglichst geringem Organisationsaufwand
+- Nutzung digitaler Anwendungen zur Alltagsorganisation
+
+Unterschieden werden zwei Rollen:
+
+- **WG Mitglied:** nutzt die alltäglichen Funktionen von Roomies
+- **WG Admin:** besitzt alle Funktionen eines WG Mitglieds und zusätzliche Verwaltungsrechte
+
+### POTENZIALFELDER
+
+- Haushaltsaufgaben
+- Aufgabenverteilung
+- gemeinsame Ausgaben
+- offene Zahlungen
+- Einkaufsorganisation
+- Pünktlichkeit und Zuverlässigkeit
+- Transparenz der Beiträge
+- Motivation
+- Gamification
+- gemeinschaftliche Aktivitäten
+- Automatisierung wiederkehrender Abläufe
+
+### ERKENNTNISSE
+
+Die folgenden Punkte stellen derzeit Arbeitshypothesen dar und müssen im weiteren Projektverlauf durch Nutzerfeedback überprüft werden:
+
+- WG-Organisation erfolgt häufig über mehrere voneinander getrennte Werkzeuge
+- Fehlende Zuständigkeiten können zu zusätzlicher Abstimmung führen
+- Gemeinsame Ausgaben benötigen eine transparente Aufteilung
+- Geld allein bildet den Beitrag einer Person zum gemeinsamen Haushalt nicht vollständig ab
+- Haushaltsarbeit und Zuverlässigkeit sind ebenfalls relevante Beiträge
+- Eine rein kompetitive Gamification kann kontraproduktiv sein
+- Rankings sollten deshalb durch gemeinsame Ziele, Achievements und Streaks ergänzt werden
+- Gamification muss nachvollziehbar sein, damit Punkte nicht willkürlich wirken
+- Ein Gesamtscore sollte aus transparenten Teilbereichen bestehen
+
+### BEDÜRFNISSE
+
+- Gemeinsame Aufgaben übersichtlich organisieren
+- Zuständigkeiten nachvollziehbar festlegen
+- Gemeinsame Ausgaben transparent aufteilen
+- Offene Zahlungen einfach erkennen
+- Gemeinsame Einkäufe zentral erfassen
+- Beiträge einzelner Mitglieder sichtbar machen
+- Zuverlässigkeit bei Aufgaben und Zahlungen fördern
+- Verwaltungsaufwand innerhalb der WG reduzieren
+- Eine zentrale Übersicht über relevante WG-Themen erhalten
+
+### TOUCHPOINTS
+
+- Registrierung und Login
+- WG erstellen
+- Einladungscode erhalten
+- WG beitreten
+- Dashboard
+- Haushaltsaufgaben
+- Einkaufsliste
+- Finanzübersicht
+- offene Zahlungen
+- Roomie Score
+- Rankings
+- Achievements
+- Streaks
+- später möglicherweise Benachrichtigungen
+
+### WIE KÖNNEN WIR?
+
+**Wie können wir WG-Mitgliedern helfen, Haushaltsaufgaben, gemeinsame Ausgaben und Einkäufe zentral zu organisieren und ihre Beiträge transparent und motivierend darzustellen, ohne zusätzlichen Verwaltungsaufwand zu erzeugen?**
+
+## Create-Board
+
+### IDEEN-BESCHREIBUNG
+
+Roomies ist eine zentrale Organisationsplattform für Wohngemeinschaften, die Haushaltsaufgaben, gemeinsame Ausgaben und Einkaufslisten miteinander verbindet. Ein Gamification-System macht Beiträge und Zuverlässigkeit transparent und soll die aktive Beteiligung der Mitglieder fördern.
+
+### ADRESSIERTE NUTZER
+
+- Personen in Wohngemeinschaften
+- WG-Mitglieder mit gemeinsamen Haushaltsaufgaben und Ausgaben
+- WG-Admins mit zusätzlicher organisatorischer Verantwortung
+- Besonders geeignet für kleinere und mittlere Wohngemeinschaften
+
+### ADRESSIERTE BEDÜRFNISSE
+
+- einfache Organisation gemeinsamer Aufgaben
+- transparente Kostenverteilung
+- zentrale Einkaufsliste
+- klare Verantwortlichkeiten
+- nachvollziehbare Beiträge der einzelnen Mitglieder
+- Motivation zur regelmässigen Beteiligung
+- weniger Abstimmungsaufwand
+
+### PROBLEME
+
+- Informationen und Aufgaben sind auf verschiedene Tools verteilt
+- Zuständigkeiten und offene Verpflichtungen sind teilweise unübersichtlich
+- Beiträge zur WG werden häufig nur finanziell und nicht gesamtheitlich betrachtet
+
+### IDEENPOTENZIAL
+
+**Mehrwert: 7/10**
+
+🔵🔵🔵🔵🔵🔵🔵⚪️⚪️⚪️
+
+Roomies löst mehrere wiederkehrende organisatorische Probleme innerhalb einer WG. Die Probleme sind im Normalfall nicht existenziell, treten jedoch regelmässig auf und können zu zusätzlichem Abstimmungsaufwand oder Konflikten führen.
+
+**Übertragbarkeit: 6/10**
+
+🔵🔵🔵🔵🔵🔵⚪️⚪️⚪️⚪️
+
+Die Grundidee ist auf viele Wohngemeinschaften übertragbar. Einzelne Funktionen könnten später auch für andere gemeinsam organisierte Haushalte oder Wohnformen verwendet werden.
+
+**Machbarkeit: 4/10**
+
+🔵🔵🔵🔵⚪️⚪️⚪️⚪️⚪️⚪️
+
+Die Kernfunktionen können mit etablierten Webtechnologien umgesetzt werden. Zusätzliche Komplexität entsteht insbesondere durch Authentifizierung, Rollenverwaltung, Gamification, automatisierte Tests, Deployment und KI-Integration.
+
+### DAS WOW
+
+**Der Roomie Score verbindet Haushaltsarbeit, Zuverlässigkeit und freiwillige Beiträge in einem transparenten Gamification-System.**
+
+Im Unterschied zu einer reinen Ausgaben-App wird damit nicht nur betrachtet, wer Geld ausgegeben hat. Beiträge zum gemeinsamen Haushalt werden über mehrere Dimensionen sichtbar gemacht.
+
+### HIGH-LEVEL-KONZEPT
+
+**Ein digitales Betriebssystem für die WG.**
+
+Roomies kombiniert die Funktionen einer Ausgabenverwaltung, eines Haushaltsplans und einer gemeinsamen Einkaufsliste mit einem Gamification-System.
+
+### WERTVERSPRECHEN
+
+**Roomies bündelt die wichtigsten organisatorischen Aufgaben einer WG in einer Anwendung und schafft Transparenz über Aufgaben, Ausgaben und Beiträge der einzelnen Mitglieder. Gamification unterstützt eine aktive und zuverlässige Beteiligung, ohne finanzielle Leistungsfähigkeit als Massstab zu verwenden.**
+
+## Evaluate-Board
+
+### KANÄLE
+
+- Empfehlungen innerhalb bestehender WGs
+- Einladung über WG-Code
+- Hochschulen und Studentenorganisationen
+- Studentenwohnheime
+- Social Media
+- Online-Communities für Studierende und Wohngemeinschaften
+- QR-Codes oder Flyer in Studentenwohnheimen
+- Partnerschaften mit Wohnorganisationen
+
+Der Einladungscode besitzt zusätzlich einen natürlichen viralen Effekt: Ein WG Admin muss weitere Mitglieder der WG aktiv zur Anwendung einladen.
+
+### UNFAIRER VORTEIL
+
+Ein klarer und dauerhaft schwer kopierbarer Vorteil ist zum aktuellen Zeitpunkt noch nicht validiert.
+
+Mögliche Differenzierungsmerkmale sind:
+
+- Kombination aus Haushaltsaufgaben, Ausgaben, Einkauf und Gamification
+- transparente Trennung zwischen Chore, Reliability und Community Points
+- Roomie Score als zusammengeführte Sicht auf unterschiedliche Beiträge
+- gemeinsame sowie individuelle Gamification
+- durch Nutzung entstehende WG-Historie mit Aufgaben-, Zahlungs- und Punktedaten
+- starke Einbindung einer gesamten WG durch den gemeinsamen Einladungscode
+
+### KPI
+
+- Anzahl aktiver WGs
+- Anzahl aktiver Nutzer
+- durchschnittliche Anzahl Mitglieder pro WG
+- wöchentlich aktive Nutzer
+- Anteil rechtzeitig erledigter Haushaltsaufgaben
+- Anteil rechtzeitig beglichener Zahlungen
+- Anzahl erfasster Chores pro Woche
+- Anzahl erfasster Ausgaben
+- Nutzung der Einkaufsliste
+- Nutzung von Rankings und Achievements
+- Anzahl erreichter Streaks
+- Wiederkehrrate der Nutzer
+- Anteil aktiver Mitglieder innerhalb einer WG
+
+### EINNAHMEQUELLEN
+
+Für Roomies wäre langfristig ein **Freemium-Modell** denkbar.
+
+**Kostenlose Basisversion**
+
+- WG-Verwaltung
+- Haushaltsaufgaben
+- Einkaufsliste
+- grundlegende Finanzverwaltung
+- grundlegende Gamification
+
+**Mögliche Premium-Funktionen**
+
+- erweiterte Statistiken
+- zusätzliche KI-Funktionen
+- individuelle Challenges
+- erweiterte Automatisierung
+- zusätzliche Auswertungen
+- umfangreichere Personalisierung
+
+Eine alternative Einnahmequelle wäre eine Lizenzierung an Studentenwohnheime oder professionelle Wohnanbieter.
+
+Für die Projektarbeit steht jedoch die technische Umsetzung des Prototyps im Vordergrund. Ein Geschäftsmodell wird nicht produktiv umgesetzt.
+
+## Diskussion Feedback Pitch
+
+Der Pitch wurde zum aktuellen Zeitpunkt noch nicht durchgeführt.
+
+Dieser Abschnitt wird nach dem Pitch mit dem erhaltenen Feedback sowie einer kurzen Diskussion und Stellungnahme ergänzt.
+
+# Anforderungen
+
+## Use-Case Diagramm
+
+Das Use-Case-Diagramm zeigt die wichtigsten Funktionen aus Sicht der beiden Benutzerrollen.
+
+**Akteure**
+
+- WG Mitglied
+- WG Admin
+- Auth0
+
+Der WG Admin ist eine Spezialisierung des WG Mitglieds und besitzt alle Funktionen eines normalen Mitglieds sowie zusätzliche Verwaltungsrechte.
+
+**Zentrale Use Cases des WG Mitglieds**
+
+- anmelden und authentifizieren
+- einer WG beitreten
+- Profil verwalten
+- Haushaltsaufgaben verwalten
+- Einkaufsliste verwalten
+- Ausgaben erfassen
+- Zahlungen begleichen
+- Roomie Score und Achievements ansehen
+
+**Zusätzliche Use Cases des WG Admins**
+
+- WG erstellen
+- Mitglieder verwalten
+
+## Fachliches Datenmodell
+
+Das fachliche Datenmodell bildet aktuell folgende Entitäten ab:
+
+### Haushalt
+
+Repräsentiert eine WG.
+
+Wichtige Attribute:
+
+- Name
+- Adresse
+- Wohnfläche
+- Einladungscode
+
+Ein Haushalt besitzt mehrere Mitglieder, Aufgaben, Ausgaben und Einkaufsartikel.
+
+### Mitglied
+
+Repräsentiert die anwendungsspezifischen Informationen eines WG-Mitglieds. Die Authentifizierung selbst wird über Auth0 verwaltet.
+
+Wichtige Attribute:
+
+- Name
+- E-Mail
+- Rolle
+
+Ein Mitglied gehört zu einem Haushalt und kann Aufgaben, Ausgaben und Ausgabenanteile besitzen.
+
+### Aufgabe
+
+Repräsentiert eine Haushaltsaufgabe.
+
+Wichtige Attribute:
+
+- Titel
+- Punkte
+- Deadline
+- Status
+
+Eine Aufgabe wird einem Mitglied zugewiesen und gehört zu einem Haushalt.
+
+**Zustände**
+
+```text
+OPEN
+→ ASSIGNED
+→ IN_PROGRESS
+→ DONE
