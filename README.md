@@ -395,3 +395,56 @@ OPEN
 → ASSIGNED
 → IN_PROGRESS
 → DONE
+```
+
+## UI-Mockup
+
+Die folgenden UI-Mockups veranschaulichen das geplante Design und die wichtigsten Funktionen der Web-Applikation Roomies. Die Benutzeroberfläche setzt auf eine übersichtliche Navigation, ein einheitliches Farbschema und eine intuitive Bedienung.
+
+### 1. Dashboard – WG-Übersicht
+
+![Dashboard – WG-Übersicht](doc/mockups/mockup_1.png)
+
+Das Dashboard bildet die zentrale Startseite von Roomies. Es bietet den WG-Mitgliedern einen Überblick über ihre Wohngemeinschaft und die wichtigsten Informationen des Alltags.
+
+Angezeigt werden offene Haushaltsaufgaben, ausstehende Zahlungen, die gemeinsame Einkaufsliste sowie der persönliche Roomie Score. Zusätzlich werden aktuelle Streaks, Rankings und die Mitglieder der WG dargestellt.
+
+Ziel des Dashboards ist es, alle relevanten Informationen übersichtlich zusammenzufassen und einen schnellen Zugriff auf die einzelnen Funktionen zu ermöglichen.
+
+### 2. Haushaltsaufgaben – Chores & Gamification
+
+![Haushaltsaufgaben – Chores & Gamification](doc/mockups/mockup_2.png)
+
+Die Aufgabenübersicht dient der Verwaltung und Organisation der Haushaltsaufgaben innerhalb einer WG.
+
+Aufgaben können erstellt, Mitgliedern zugewiesen und mit einer Deadline sowie einem Punktewert versehen werden. Der aktuelle Bearbeitungsstatus wird angezeigt und kann entsprechend aktualisiert werden. Wiederkehrende Aufgaben sollen durch eine rotierende Zuweisung möglichst ausgewogen auf die Mitglieder verteilt werden.
+
+Erledigte Aufgaben werden durch **Chore Points** belohnt. Ergänzend visualisiert die Benutzeroberfläche das wöchentliche Chore-Ranking, den aktuellen Chore Hero sowie erreichte Streaks und Achievements.
+
+Dadurch sollen die Aufgabenverteilung transparent gestaltet und die Mitglieder zur regelmässigen Beteiligung motiviert werden.
+
+### 3. Finanzverwaltung – Gemeinsame Ausgaben
+
+![Finanzverwaltung – Gemeinsame Ausgaben](doc/mockups/mockup_3.png)
+
+Die Finanzübersicht ermöglicht die zentrale Verwaltung gemeinsamer WG-Ausgaben und finanzieller Verpflichtungen.
+
+Mitglieder können Ausgaben mit Titel, Betrag, beteiligten Personen und Zahlungsfrist erfassen. Die Kosten können gleichmässig oder individuell auf die Mitglieder aufgeteilt werden.
+
+Eine Übersicht zeigt bereits bezahlte und noch offene Beträge, Zahlungsfristen sowie die jeweiligen Ausgabenanteile der WG-Mitglieder. Zusätzlich können monatliche Fixkosten und die gesamte Kostenverteilung eingesehen werden.
+
+Die Pünktlichkeit von Zahlungen wird über **Reliability Points** bewertet und fliesst in den Roomie Score ein. Die Höhe einer Zahlung selbst wird nicht mit Punkten belohnt.
+
+### 4. KI-WG-Erstellung – AI Flat Setup
+
+![KI-WG-Erstellung – AI Flat Setup](doc/mockups/mockup_4.png)
+
+Die KI-gestützte WG-Erstellung soll den Einrichtungsprozess einer neuen Wohngemeinschaft vereinfachen und stellt den geplanten **Wow-Faktor** von Roomies dar.
+
+Der WG Admin beschreibt seine Wohngemeinschaft in einem natürlichsprachlichen Prompt. Dabei können beispielsweise der WG-Name, die Mitgliederanzahl, vorhandene Räume, gemeinsame Fixkosten und gewünschte Haushaltsaufgaben angegeben werden.
+
+Die KI verarbeitet diese Angaben und erstellt einen strukturierten Vorschlag mit WG-Einstellungen, wiederkehrenden Aufgaben, Punktewerten und gemeinsamen Fixkosten.
+
+Der generierte Entwurf kann vor der Übernahme überprüft und angepasst werden. Nach der Bestätigung wird die WG erstellt und ein Einladungscode für die weiteren WG-Mitglieder bereitgestellt.
+
+Ziel dieser Funktion ist es, die Erstellung einer neuen WG mit möglichst geringem manuellem Aufwand zu ermöglichen.
