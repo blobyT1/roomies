@@ -1,20 +1,5 @@
 # Roomies
 
-## Projectboard
-[Link zum dazugehörigen Project Scrumboard](https://github.com/users/blobyT1/projects/4)
-
-## Use-Case-Diagramm
-
-![Use-Case-Diagramm von Roomies](doc/uc-diagram.drawio.svg)
-
-## ER-Diagramm
-
-![ER-Diagramm von Roomies](doc/er-modell.drawio.svg)
-
-# Roomies
-
-Roomies ist eine Web-Applikation zur zentralen Organisation von Wohngemeinschaften. Haushaltsaufgaben, gemeinsame Ausgaben, Einkaufslisten und Beiträge der einzelnen Mitglieder werden in einer Anwendung gebündelt. Ein Gamification-System mit Chore Points, Reliability Points, Community Points, Rankings, Achievements und Streaks soll die Organisation transparenter und motivierender gestalten.
-
 # Inhaltsverzeichnis
 
 - [Einleitung](#einleitung)
@@ -35,6 +20,9 @@ Roomies ist eine Web-Applikation zur zentralen Organisation von Wohngemeinschaft
   - [Stand der Implementation](#stand-der-implementation)
 
 # Einleitung
+
+Roomies ist eine Web-Applikation zur zentralen Organisation von Wohngemeinschaften. Haushaltsaufgaben, gemeinsame Ausgaben, Einkaufslisten und Beiträge der einzelnen Mitglieder werden in einer Anwendung gebündelt. Ein Gamification-System mit Chore Points, Reliability Points, Community Points, Rankings, Achievements und Streaks soll die Organisation transparenter und motivierender gestalten.
+
 
 Roomies unterstützt Personen, die gemeinsam in einer Wohngemeinschaft leben, bei der Organisation ihres Alltags. Typische Aufgaben wie Putzen, gemeinsame Einkäufe oder das Aufteilen von Ausgaben werden häufig über verschiedene Apps, Chats oder manuelle Listen koordiniert.
 
@@ -320,6 +308,8 @@ Dieser Abschnitt wird nach dem Pitch mit dem erhaltenen Feedback sowie einer kur
 
 ## Use-Case Diagramm
 
+![Use-Case-Diagramm von Roomies](doc/uc-diagram.drawio.svg)
+
 Das Use-Case-Diagramm zeigt die wichtigsten Funktionen aus Sicht der beiden Benutzerrollen.
 
 **Akteure**
@@ -347,6 +337,8 @@ Der WG Admin ist eine Spezialisierung des WG Mitglieds und besitzt alle Funktion
 - Mitglieder verwalten
 
 ## Fachliches Datenmodell
+
+![ER-Diagramm von Roomies](doc/er-modell.drawio.svg)
 
 Das fachliche Datenmodell bildet aktuell folgende Entitäten ab:
 
