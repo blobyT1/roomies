@@ -16,10 +16,12 @@ public class Household {
 
     @Id
     private String id;
-    
+
     @NonNull 
     private String name;
     @NonNull
     private String address;
+    @NonNull
+    private String place;
 
 }
