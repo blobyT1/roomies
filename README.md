@@ -28,7 +28,7 @@ Roomies unterstützt Personen, die gemeinsam in einer Wohngemeinschaft leben, be
 
 Die Anwendung führt diese Bereiche in einer zentralen Plattform zusammen. Zusätzlich werden Beiträge der WG-Mitglieder über ein transparentes Gamification-System sichtbar gemacht. Dabei werden nicht die finanziellen Möglichkeiten einer Person bewertet, sondern Haushaltsarbeit, Zuverlässigkeit und freiwillige Beiträge zur Gemeinschaft.
 
-Ziel ist eine übersichtliche und einfach bedienbare Anwendung, die den administrativen Aufwand innerhalb einer WG reduziert und eine nachvollziehbare Aufgaben- und Kostenverteilung unterstützt.
+Ziel ist eine übersichtliche und einfach bedienbare Anwendung, die den administrativen Aufwand innerhalb einer WG reduziert und eine nachvollziehbare Aufgaben- und Kostenverteilung unterstützt. 
 
 # Boards
 
