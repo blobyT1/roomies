@@ -24,7 +24,7 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/shopping-items")
 @RequiredArgsConstructor
 public class ShoppingItemController {
-    
+
     private final ShoppingItemRepository shoppingItemRepository;
     private final HouseholdRepository householdRepository;
 
@@ -83,4 +83,4 @@ public class ShoppingItemController {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
     }
-}
+} 
