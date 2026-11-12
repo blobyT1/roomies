@@ -14,20 +14,25 @@ import lombok.Setter;
 @Getter
 @Document("shoppingItem")
 public class ShoppingItem {
+
     @Id
     private String id;
 
     @NonNull
     private String name;
 
+    //optional field
     @Setter
     private String quantity;
 
+    //optional field
     @Setter
     private String notes = "";
 
+    //cannot be set by user, default value is OPEN
     private ShoppingItemStatus status = ShoppingItemStatus.OPEN;
 
     @NonNull
     private String householdId;
+
 }
