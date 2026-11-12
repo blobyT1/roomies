@@ -1,0 +1,184 @@
+[
+  {
+    "name": "Milch",
+    "householdId": "6af4d8843c23bd0b8133a306",
+    "status": "OPEN"
+  },
+  {
+    "name": "Brot",
+    "householdId": "6af4da345c76ce4907cb87f1",
+    "status": "BOUGHT",
+    "quantity": "1 Laib"
+  },
+  {
+    "name": "Eier",
+    "householdId": "6af4da345c76ce4907cb87f2",
+    "status": "OPEN",
+    "notes": "Bitte aus Freilandhaltung"
+  },
+  {
+    "name": "Äpfel",
+    "householdId": "6af4da345c76ce4907cb87f3",
+    "status": "BOUGHT",
+    "quantity": "1 kg",
+    "notes": "Am liebsten eine säuerliche Sorte"
+  },
+  {
+    "name": "Bananen",
+    "householdId": "6af4da345c76ce4907cb87f4",
+    "status": "OPEN"
+  },
+  {
+    "name": "Haferflocken",
+    "householdId": "6af4da345c76ce4907cb87f5",
+    "status": "BOUGHT",
+    "quantity": "500 g"
+  },
+  {
+    "name": "Naturjoghurt",
+    "householdId": "6af4da345c76ce4907cb87f6",
+    "status": "OPEN",
+    "notes": "Ohne Zuckerzusatz"
+  },
+  {
+    "name": "Käse",
+    "householdId": "6af4da345c76ce4907cb87f7",
+    "status": "BOUGHT",
+    "quantity": "200 g",
+    "notes": ""
+  },
+  {
+    "name": "Butter",
+    "householdId": "6af4da345c76ce4907cb87f8",
+    "status": "OPEN"
+  },
+  {
+    "name": "Reis",
+    "householdId": "6af4da345c76ce4907cb87f9",
+    "status": "BOUGHT",
+    "quantity": "1 kg"
+  },
+  {
+    "name": "Pasta",
+    "householdId": "6af4da345c76ce4907cb87fa",
+    "status": "OPEN",
+    "notes": "Wenn möglich Vollkorn"
+  },
+  {
+    "name": "Tomaten",
+    "householdId": "6af4da345c76ce4907cb87fb",
+    "status": "BOUGHT",
+    "quantity": "6 Stück",
+    "notes": "Für den gemeinsamen Kochabend"
+  },
+  {
+    "name": "Gurken",
+    "householdId": "6af4da345c76ce4907cb87fc",
+    "status": "OPEN"
+  },
+  {
+    "name": "Karotten",
+    "householdId": "6af4da345c76ce4907cb87fd",
+    "status": "BOUGHT",
+    "quantity": "1 Beutel"
+  },
+  {
+    "name": "Kartoffeln",
+    "householdId": "6af4da345c76ce4907cb87fe",
+    "status": "OPEN",
+    "notes": "Festkochend"
+  },
+  {
+    "name": "Zwiebeln",
+    "householdId": "6af4da345c76ce4907cb87ff",
+    "status": "BOUGHT",
+    "quantity": "500 g",
+    "notes": "Rote oder gelbe sind beide okay"
+  },
+  {
+    "name": "Knoblauch",
+    "householdId": "6af4da345c76ce4907cb8800",
+    "status": "OPEN"
+  },
+  {
+    "name": "Olivenöl",
+    "householdId": "6af4da345c76ce4907cb8801",
+    "status": "BOUGHT",
+    "quantity": "1 Flasche"
+  },
+  {
+    "name": "Kaffee",
+    "householdId": "6af4da345c76ce4907cb8802",
+    "status": "OPEN",
+    "notes": "Gemahlen für die Filtermaschine"
+  },
+  {
+    "name": "Tee",
+    "householdId": "6af4da345c76ce4907cb8803",
+    "status": "BOUGHT",
+    "quantity": "1 Packung",
+    "notes": "Pfefferminze"
+  },
+  {
+    "name": "Mineralwasser",
+    "householdId": "6af4d8843c23bd0b8133a306",
+    "status": "BOUGHT"
+  },
+  {
+    "name": "Haferdrink",
+    "householdId": "6af4da345c76ce4907cb87f1",
+    "status": "OPEN",
+    "quantity": "2 L"
+  },
+  {
+    "name": "Toilettenpapier",
+    "householdId": "6af4da345c76ce4907cb87f2",
+    "status": "BOUGHT",
+    "notes": "Bitte Recyclingpapier"
+  },
+  {
+    "name": "Küchenpapier",
+    "householdId": "6af4da345c76ce4907cb87f3",
+    "status": "OPEN",
+    "quantity": "2 Rollen",
+    "notes": ""
+  },
+  {
+    "name": "Spülmittel",
+    "householdId": "6af4da345c76ce4907cb87f4",
+    "status": "BOUGHT"
+  },
+  {
+    "name": "Waschmittel",
+    "householdId": "6af4da345c76ce4907cb87f5",
+    "status": "OPEN",
+    "quantity": "1 Packung"
+  },
+  {
+    "name": "Müllsäcke",
+    "householdId": "6af4da345c76ce4907cb87f6",
+    "status": "BOUGHT",
+    "notes": "Passend für den Kücheneimer"
+  },
+  {
+    "name": "Schwämme",
+    "householdId": "6af4da345c76ce4907cb87f7",
+    "status": "OPEN",
+    "quantity": "3 Stück",
+    "notes": "Für Küche und Bad getrennt verwenden"
+  },
+  {
+    "name": "Salz",
+    "householdId": "6af4da345c76ce4907cb87f8",
+    "status": "BOUGHT",
+    "quantity": "",
+    "notes": ""
+  },
+  {
+    "name": "Pfeffer",
+    "householdId": "6af4da345c76ce4907cb87f9",
+    "status": "OPEN",
+    "quantity": "1 Glas",
+    "notes": "Schwarzer Pfeffer, ganze Körner"
+  }
+]

@@ -1,0 +1,97 @@
+[
+  {
+    "name": "WG Stadtgarten",
+    "address": "Beispielstrasse 12",
+    "place": "Zürich"
+  },
+  {
+    "name": "WG Abendsonne",
+    "address": "Musterweg 8",
+    "place": "Bern"
+  },
+  {
+    "name": "WG Rheinblick",
+    "address": "Beispielgasse 24",
+    "place": "Basel"
+  },
+  {
+    "name": "WG Bergluft",
+    "address": "Musterstrasse 5",
+    "place": "Chur"
+  },
+  {
+    "name": "WG Seebrise",
+    "address": "Beispielweg 17",
+    "place": "Luzern"
+  },
+  {
+    "name": "WG Feierabend",
+    "address": "Musterplatz 3",
+    "place": "St. Gallen"
+  },
+  {
+    "name": "WG Gleiswechsel",
+    "address": "Beispielstrasse 31",
+    "place": "Olten"
+  },
+  {
+    "name": "WG Aareperle",
+    "address": "Mustergasse 9",
+    "place": "Aarau"
+  },
+  {
+    "name": "WG Altstadt",
+    "address": "Beispielplatz 6",
+    "place": "Schaffhausen"
+  },
+  {
+    "name": "WG Morgenrot",
+    "address": "Musterweg 14",
+    "place": "Frauenfeld"
+  },
+  {
+    "name": "WG Sonnenstube",
+    "address": "Via Esempio 11",
+    "place": "Lugano"
+  },
+  {
+    "name": "WG Alpenblick",
+    "address": "Beispielstrasse 22",
+    "place": "Thun"
+  },
+  {
+    "name": "WG Zusammenhalt",
+    "address": "Musterstrasse 19",
+    "place": "Biel"
+  },
+  {
+    "name": "WG Feierlaune",
+    "address": "Rue Exemple 7",
+    "place": "Lausanne"
+  },
+  {
+    "name": "WG Seepanorama",
+    "address": "Rue Exemple 28",
+    "place": "Neuchâtel"
+  },
+  {
+    "name": "WG Brückentreff",
+    "address": "Musterweg 4",
+    "place": "Baden"
+  },
+  {
+    "name": "WG Kochrunde",
+    "address": "Beispielgasse 16",
+    "place": "Solothurn"
+  },
+  {
+    "name": "WG Freiraum",
+    "address": "Musterplatz 10",
+    "place": "Zug"
+  },
+  {
+    "name": "WG Grünes Dach",
+    "address": "Beispielweg 25",
+    "place": "Uster"
+  }
+]

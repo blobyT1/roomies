@@ -19,8 +19,10 @@ public class Household {
 
     @NonNull 
     private String name;
+
     @NonNull
     private String address;
+    
     @NonNull
     private String place;
 
