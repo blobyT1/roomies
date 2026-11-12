@@ -1,0 +1,33 @@
+package ch.zhaw.roomies.model;
+
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+
+@NoArgsConstructor
+@RequiredArgsConstructor
+@Getter
+@Document("shoppingItem")
+public class ShoppingItem {
+    @Id
+    private String id;
+
+    @NonNull
+    private String name;
+
+    @Setter
+    private String quantity;
+
+    @Setter
+    private String notes = "";
+
+    private ShoppingItemStatus status = ShoppingItemStatus.OPEN;
+
+    @NonNull
+    private String householdId;
+}
