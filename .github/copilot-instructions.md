@@ -62,13 +62,13 @@ Roomies has the following planned domain entities:
 
 ## 5. Business Workflows and States
 
-- **Chore:** `OPEN` → `ASSIGNED` → `IN_PROGRESS` → `DONE` (validate the exact permitted transitions against business requirements when necessary).
-- **ExpenseShare:** `OPEN` → `PAID`; `OVERDUE` may be derived from an unpaid share and an expired deadline.
+- **Chore:** `OPEN` → `ASSIGNED` → `DONE`; `ChoreStatus` contains exactly these three values.
+- **ExpenseShare:** `OPEN` → `PAID`; `ExpenseShareStatus` contains exactly these two values. Overdue may be derived from an unpaid share and an expired deadline.
 - **ShoppingItem:** `OPEN` → `BOUGHT`.
 - Use enums for defined states and validate allowed state transitions in the service layer.
 - Chores and payments must retain both their deadlines and actual completion or payment timestamps in a traceable manner.
 - The planned rotation logic for recurring chores must not be silently replaced with arbitrary assignments.
-- Handle monetary values in Java using `BigDecimal`, never `double` or `float`. Use consistent currency information (preferably CHF for the MVP).
+- Handle monetary values in Java using `Double`/`double`, not `BigDecimal`. Calculate expense-share allocations using integer cents internally. Use consistent currency information (preferably CHF for the MVP).
 - The sum of `ExpenseShare` amounts must equal the expense amount being distributed; handle rounding rules explicitly.
 - Prevent unauthorized or duplicate changes to statuses and points.
 
@@ -121,6 +121,7 @@ Roomies has the following planned domain entities:
 - Prefer straightforward, maintainable solutions that are easy to explain during an oral examination over unnecessary abstractions.
 - Use consistent English names for Java classes, methods, variables, API paths, and TypeScript identifiers. Write project documentation and business-domain explanations in German.
 - Backend: Separate controllers (HTTP), services (business logic), repositories (data access), and DTOs (API contracts).
+- Generate Java constructors with Lombok (`@NoArgsConstructor`, `@RequiredArgsConstructor` with `@NonNull`, or `@AllArgsConstructor` as appropriate); do not write constructors manually.
 - Use input validation, consistent HTTP status codes, clear error responses, and centralized handling of common exceptions.
 - Avoid exposing database entities directly as API request objects without proper control.
 - Frontend: Follow SvelteKit conventions, use reusable components, understandable forms, and loading/error states.

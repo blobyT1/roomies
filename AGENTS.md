@@ -60,7 +60,7 @@ Rules:
 - Technical identifiers and references belong in code, but **not** as conceptual attributes in the ER diagram.
 - Track the actual state and completion timestamps needed for scoring. Apply validation to state transitions.
 
-Typical states: `Chore`: `OPEN`, `ASSIGNED`, `IN_PROGRESS`, `DONE`; `ExpenseShare`: `OPEN`, `PAID` (overdue can be derived from deadline); `ShoppingItem`: `OPEN`, `BOUGHT`. Confirm the existing implementation before adding or changing status values.
+Allowed states: `ChoreStatus` contains exactly `OPEN`, `ASSIGNED`, `DONE`; `ExpenseShareStatus` contains exactly `OPEN`, `PAID` (overdue can be derived from deadline); `ShoppingItem`: `OPEN`, `BOUGHT`. Confirm the existing implementation before adding or changing status values.
 
 ## 4. Authentication, roles, and data protection
 
@@ -105,7 +105,7 @@ Reward approved, measurable voluntary contributions or organizing work. **Do not
 
 ## 6. Expenses and money
 
-- Use `BigDecimal` for currency amounts in Java, not `float` or `double`.
+- Use Java `Double`/`double` for monetary amounts, not `BigDecimal`. Calculate expense-share allocations using integer cents internally.
 - Maintain a clear distinction between the person who recorded an expense, who paid it, and who owes an expense share.
 - Validate that allocated shares sum to the original expense total, with explicit rounding behavior.
 - Payments have deadlines and payment timestamps, used for Reliability calculations.
@@ -129,6 +129,7 @@ Do not let the AI register other members, assign Auth0 roles, create real debts 
 - Give a short plan for multi-file or risky changes; keep straightforward fixes lightweight.
 - Make the smallest coherent change. Avoid unrelated refactors, new dependencies, and speculative features.
 - Backend: keep HTTP controllers, DTOs, domain services, repositories, and validation responsibilities clear.
+- Generate Java constructors with Lombok (`@NoArgsConstructor`, `@RequiredArgsConstructor` with `@NonNull`, or `@AllArgsConstructor` as appropriate); do not write constructors manually.
 - Frontend: use existing SvelteKit conventions, reusable components, accessible forms, loading states, and error handling.
 - Use English code identifiers and API names; project README and user-facing documentation should normally remain in German.
 - Preserve existing work from GitHub Copilot or other contributors. Never overwrite or undo unrelated changes.
