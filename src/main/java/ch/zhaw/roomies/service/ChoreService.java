@@ -1,0 +1,94 @@
+package ch.zhaw.roomies.service;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Optional;
+
+import org.springframework.stereotype.Service;
+
+import ch.zhaw.roomies.model.Chore;
+import ch.zhaw.roomies.model.ChoreStatus;
+import ch.zhaw.roomies.model.Member;
+import ch.zhaw.roomies.repository.ChoreRepository;
+import ch.zhaw.roomies.repository.HouseholdRepository;
+import ch.zhaw.roomies.repository.MemberRepository;
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class ChoreService {
+    private final ChoreRepository choreRepository;
+    private final HouseholdRepository householdRepository;
+    private final MemberRepository memberRepository;
+
+    public Optional<Chore> createChore(String title, Integer points, LocalDate deadline,
+            String householdId, String notes) {
+        if (title == null || title.isBlank() || points == null || points <= 0
+                || deadline == null || householdId == null || householdId.isBlank()) {
+            throw new IllegalArgumentException("Title, positive points, deadline and householdId are required.");
+        }
+
+        if (!householdRepository.existsById(householdId)) {
+            return Optional.empty();
+        }
+
+        Chore chore = new Chore(title, points, deadline, householdId);
+        chore.setNotes(notes == null ? "" : notes);
+        return Optional.of(choreRepository.save(chore));
+    }
+
+    public Optional<Chore> assignChore(String id, String memberId) {
+        if (memberId == null || memberId.isBlank()) {
+            throw new IllegalArgumentException("MemberId is required.");
+        }
+
+        Optional<Chore> choreResult = choreRepository.findById(id);
+        if (choreResult.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Optional<Member> memberResult = memberRepository.findById(memberId);
+        if (memberResult.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Chore chore = choreResult.get();
+        Member member = memberResult.get();
+        if (chore.getStatus() != ChoreStatus.OPEN
+                || !chore.getHouseholdId().equals(member.getHouseholdId())) {
+            throw new IllegalArgumentException("Only open chores can be assigned to a member of the same household.");
+        }
+
+        chore.setAssignedMemberId(memberId);
+        chore.setStatus(ChoreStatus.ASSIGNED);
+        return Optional.of(choreRepository.save(chore));
+    }
+
+    public Optional<Chore> completeChore(String id, String memberId) {
+        if (memberId == null || memberId.isBlank()) {
+            throw new IllegalArgumentException("MemberId is required.");
+        }
+
+        Optional<Chore> choreResult = choreRepository.findById(id);
+        if (choreResult.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Optional<Member> memberResult = memberRepository.findById(memberId);
+        if (memberResult.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Chore chore = choreResult.get();
+        Member member = memberResult.get();
+        if (chore.getStatus() != ChoreStatus.ASSIGNED
+                || !memberId.equals(chore.getAssignedMemberId())
+                || !chore.getHouseholdId().equals(member.getHouseholdId())) {
+            throw new IllegalArgumentException("Only the assigned member of the same household can complete an assigned chore.");
+        }
+
+        chore.setStatus(ChoreStatus.DONE);
+        chore.setCompletedAt(LocalDateTime.now());
+        return Optional.of(choreRepository.save(chore));
+    }
+}
