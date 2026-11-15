@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -16,8 +17,8 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.zhaw.roomies.model.ShoppingItem;
 import ch.zhaw.roomies.model.ShoppingItemCreateDTO;
 import ch.zhaw.roomies.model.ShoppingItemStatus;
-import ch.zhaw.roomies.repository.HouseholdRepository;
 import ch.zhaw.roomies.repository.ShoppingItemRepository;
+import ch.zhaw.roomies.service.ShoppingItemService;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -26,25 +27,22 @@ import lombok.RequiredArgsConstructor;
 public class ShoppingItemController {
 
     private final ShoppingItemRepository shoppingItemRepository;
-    private final HouseholdRepository householdRepository;
+    private final ShoppingItemService shoppingItemService;
 
     @PostMapping
     public ResponseEntity<ShoppingItem> createShoppingItem(@RequestBody ShoppingItemCreateDTO shoppingItemDTO) {
-        if (shoppingItemDTO.getName() == null || shoppingItemDTO.getName().isBlank()
-                || shoppingItemDTO.getHouseholdId() == null || shoppingItemDTO.getHouseholdId().isBlank()) {
+        try {
+            Optional<ShoppingItem> shoppingItem = shoppingItemService.createShoppingItem(
+                    shoppingItemDTO.getName(), shoppingItemDTO.getQuantity(),
+                    shoppingItemDTO.getNotes(), shoppingItemDTO.getHouseholdId());
+            if (shoppingItem.isPresent()) {
+                return new ResponseEntity<>(shoppingItem.get(), HttpStatus.CREATED);
+            } else {
+                return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+            }
+        } catch (IllegalArgumentException e) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
-
-        if (!householdRepository.existsById(shoppingItemDTO.getHouseholdId())) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-
-        ShoppingItem shoppingItem = new ShoppingItem(shoppingItemDTO.getName(), shoppingItemDTO.getHouseholdId());
-        shoppingItem.setQuantity(shoppingItemDTO.getQuantity());
-        shoppingItem.setNotes(shoppingItemDTO.getNotes() == null ? "" : shoppingItemDTO.getNotes());
-
-        ShoppingItem savedShoppingItem = shoppingItemRepository.save(shoppingItem);
-        return new ResponseEntity<>(savedShoppingItem, HttpStatus.CREATED);
     }
 
     @GetMapping
@@ -83,4 +81,18 @@ public class ShoppingItemController {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
     }
-} 
+
+    @PutMapping("/{id}/buy")
+    public ResponseEntity<ShoppingItem> buyShoppingItem(@PathVariable String id) {
+        try {
+            Optional<ShoppingItem> shoppingItem = shoppingItemService.buyShoppingItem(id);
+            if (shoppingItem.isPresent()) {
+                return new ResponseEntity<>(shoppingItem.get(), HttpStatus.OK);
+            } else {
+                return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+            }
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+    }
+}

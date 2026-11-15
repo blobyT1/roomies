@@ -30,6 +30,7 @@ public class ShoppingItem {
     private String notes = "";
 
     //cannot be set by user, default value is OPEN
+    @Setter
     private ShoppingItemStatus status = ShoppingItemStatus.OPEN;
 
     @NonNull
