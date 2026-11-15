@@ -30,7 +30,8 @@ public class ExpenseController {
     public ResponseEntity<Expense> createExpense(@RequestBody ExpenseCreateDTO expenseDTO) {
         try {
             Optional<Expense> expense = expenseService.createExpense(expenseDTO.getTitle(), expenseDTO.getAmount(),
-                    expenseDTO.getDate(), expenseDTO.getDeadline(), expenseDTO.getNotes(), expenseDTO.getCreatedByMemberId());
+                    expenseDTO.getDate(), expenseDTO.getDeadline(), expenseDTO.getNotes(),
+                    expenseDTO.getCreatedByMemberId(), expenseDTO.getMemberIds());
             if (expense.isPresent()) {
                 return new ResponseEntity<>(expense.get(), HttpStatus.CREATED);
             } else {

@@ -1,6 +1,7 @@
 package ch.zhaw.roomies.model;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,4 +15,5 @@ public class ExpenseCreateDTO {
     private LocalDate deadline;
     private String notes = "";
     private String createdByMemberId;
+    private List<String> memberIds;
 }
