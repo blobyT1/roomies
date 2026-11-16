@@ -2,12 +2,14 @@ package ch.zhaw.roomies.service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
 import ch.zhaw.roomies.model.Chore;
 import ch.zhaw.roomies.model.ChoreStatus;
+import ch.zhaw.roomies.model.ChoreStatusAggregationDTO;
 import ch.zhaw.roomies.model.Member;
 import ch.zhaw.roomies.repository.ChoreRepository;
 import ch.zhaw.roomies.repository.HouseholdRepository;
@@ -20,6 +22,18 @@ public class ChoreService {
     private final ChoreRepository choreRepository;
     private final HouseholdRepository householdRepository;
     private final MemberRepository memberRepository;
+
+    public Optional<List<ChoreStatusAggregationDTO>> getStatusAggregation(String householdId) {
+        if (householdId == null || householdId.isBlank()) {
+            throw new IllegalArgumentException("HouseholdId is required.");
+        }
+
+        if (!householdRepository.existsById(householdId)) {
+            return Optional.empty();
+        }
+
+        return Optional.of(choreRepository.aggregateStatusByHouseholdId(householdId));
+    }
 
     public Optional<Chore> createChore(String title, Integer points, LocalDate deadline,
             String householdId, String notes) {
