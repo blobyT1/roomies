@@ -1,19 +1,35 @@
 package ch.zhaw.roomies.service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
 import ch.zhaw.roomies.model.ExpenseShare;
+import ch.zhaw.roomies.model.ExpenseSharePaymentAggregationDTO;
 import ch.zhaw.roomies.model.ExpenseShareStatus;
 import ch.zhaw.roomies.repository.ExpenseShareRepository;
+import ch.zhaw.roomies.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
 public class ExpenseShareService {
     private final ExpenseShareRepository expenseShareRepository;
+    private final MemberRepository memberRepository;
+
+    public Optional<List<ExpenseSharePaymentAggregationDTO>> getPaymentAggregation(String memberId) {
+        if (memberId == null || memberId.isBlank()) {
+            throw new IllegalArgumentException("MemberId is required.");
+        }
+
+        if (!memberRepository.existsById(memberId)) {
+            return Optional.empty();
+        }
+
+        return Optional.of(expenseShareRepository.aggregatePaymentsByMemberId(memberId));
+    }
 
     public Optional<ExpenseShare> payExpenseShare(String id, String memberId) {
         if (memberId == null || memberId.isBlank()) {

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import ch.zhaw.roomies.model.ExpenseShare;
+import ch.zhaw.roomies.model.ExpenseSharePaymentAggregationDTO;
 import ch.zhaw.roomies.model.ExpenseSharePaymentDTO;
 import ch.zhaw.roomies.repository.ExpenseShareRepository;
 import ch.zhaw.roomies.service.ExpenseShareService;
@@ -25,6 +26,20 @@ import lombok.RequiredArgsConstructor;
 public class ExpenseShareController {
     private final ExpenseShareService expenseShareService;
     private final ExpenseShareRepository expenseShareRepository;
+
+    @GetMapping("/aggregation/payments")
+    public ResponseEntity<List<ExpenseSharePaymentAggregationDTO>> getPaymentAggregation(@RequestParam String memberId) {
+        try {
+            Optional<List<ExpenseSharePaymentAggregationDTO>> aggregation = expenseShareService.getPaymentAggregation(memberId);
+            if (aggregation.isPresent()) {
+                return new ResponseEntity<>(aggregation.get(), HttpStatus.OK);
+            } else {
+                return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+            }
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+    }
 
     @GetMapping
     public ResponseEntity<List<ExpenseShare>> getAllExpenseShares(
