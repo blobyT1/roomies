@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.zhaw.roomies.model.Chore;
 import ch.zhaw.roomies.model.ChoreCreateDTO;
 import ch.zhaw.roomies.model.ChoreStatus;
+import ch.zhaw.roomies.model.ChoreStatusAggregationDTO;
 import ch.zhaw.roomies.repository.ChoreRepository;
 import ch.zhaw.roomies.service.ChoreService;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +28,20 @@ import lombok.RequiredArgsConstructor;
 public class ChoreController {
     private final ChoreService choreService;
     private final ChoreRepository choreRepository;
+
+    @GetMapping("/aggregation/status")
+    public ResponseEntity<List<ChoreStatusAggregationDTO>> getStatusAggregation(@RequestParam String householdId) {
+        try {
+            Optional<List<ChoreStatusAggregationDTO>> aggregation = choreService.getStatusAggregation(householdId);
+            if (aggregation.isPresent()) {
+                return new ResponseEntity<>(aggregation.get(), HttpStatus.OK);
+            } else {
+                return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+            }
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
+    }
 
     @PostMapping
     public ResponseEntity<Chore> createChore(@RequestBody ChoreCreateDTO choreDTO) {
