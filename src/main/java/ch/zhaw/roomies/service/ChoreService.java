@@ -22,6 +22,7 @@ public class ChoreService {
     private final ChoreRepository choreRepository;
     private final HouseholdRepository householdRepository;
     private final MemberRepository memberRepository;
+    private final ChoreRotationService choreRotationService;
 
     public Optional<List<ChoreStatusAggregationDTO>> getStatusAggregation(String householdId) {
         if (householdId == null || householdId.isBlank()) {
@@ -99,6 +100,10 @@ public class ChoreService {
                 || !memberId.equals(chore.getAssignedMemberId())
                 || !chore.getHouseholdId().equals(member.getHouseholdId())) {
             throw new IllegalArgumentException("Only the assigned member of the same household can complete an assigned chore.");
+        }
+
+        if (chore.getRotationId() != null) {
+            return Optional.of(choreRotationService.completeOccurrence(chore));
         }
 
         chore.setStatus(ChoreStatus.DONE);
