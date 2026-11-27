@@ -1,0 +1,3593 @@
+[
+    {
+        "_id":  {
+                    "$oid":  "6b087062bbd9b21cd1dd44de"
+                },
+        "householdId":  "6af4d8843c23bd0b8133a306",
+        "title":  "Küche auf Wochenstand bringen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "",
+        "weekday":  "MONDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8825",
+                                 "6af647145c76ce4907cb8826",
+                                 "6afcf39dcce0bcc39aa90f55"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-29T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062ee1b380166a64eae"
+                },
+        "householdId":  "6af4d8843c23bd0b8133a306",
+        "title":  "Abfallrunde übernehmen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Abfälle trennen, volle Behälter leeren und neue Säcke einsetzen. Glas und Papier gemäss örtlichen Sammelregeln abgeben.",
+        "weekday":  "TUESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8826",
+                                 "6afcf39dcce0bcc39aa90f55",
+                                 "6af647145c76ce4907cb8825"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-30T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706258373017e88b4bfa"
+                },
+        "householdId":  "6af4d8843c23bd0b8133a306",
+        "title":  "Gemeinsame Lebensmittel durchsehen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Gemeinsame Lebensmittel auf Haltbarkeit prüfen und Verschüttetes auswischen. Persönliche Lebensmittel nur nach Rücksprache entsorgen.",
+        "weekday":  "WEDNESDAY",
+        "orderedMemberIds":  [
+                                 "6afcf39dcce0bcc39aa90f55",
+                                 "6af647145c76ce4907cb8825",
+                                 "6af647145c76ce4907cb8826"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-12-01T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062bc0f2af5f4024280"
+                },
+        "householdId":  "6af4d8843c23bd0b8133a306",
+        "title":  "Handtücher und Lappen der WG wechseln",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "",
+        "weekday":  "THURSDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8825",
+                                 "6af647145c76ce4907cb8826",
+                                 "6afcf39dcce0bcc39aa90f55"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-25T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870626279ffe1cb854d4d"
+                },
+        "householdId":  "6af4d8843c23bd0b8133a306",
+        "title":  "Türgriffe und Lichtschalter abwischen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Türklinken, Lichtschalter und gemeinsam genutzte Schrankgriffe mit einem geeigneten, leicht feuchten Tuch abwischen.",
+        "weekday":  "FRIDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8826",
+                                 "6afcf39dcce0bcc39aa90f55",
+                                 "6af647145c76ce4907cb8825"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-26T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870624b75b62947484d23"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f1",
+        "title":  "Badezimmer gründlich putzen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "WC, Waschbecken, Dusche und Spiegel reinigen; danach den Boden kurz nachwischen.",
+        "weekday":  "TUESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8828",
+                                 "6af647145c76ce4907cb8829",
+                                 "6af647145c76ce4907cb8827"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-30T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706266d727978d644723"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f1",
+        "title":  "Gemeinschaftsküche putzen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Arbeitsflächen, Herd und Spülbecken reinigen. Krümel unter den gemeinsam genutzten Geräten entfernen.",
+        "weekday":  "WEDNESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8829",
+                                 "6af647145c76ce4907cb8827",
+                                 "6af647145c76ce4907cb8828"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-12-01T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870627188659bb3804a24"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f1",
+        "title":  "Staubsaugen und feucht aufnehmen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "",
+        "weekday":  "THURSDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8827",
+                                 "6af647145c76ce4907cb8828",
+                                 "6af647145c76ce4907cb8829"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-25T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706291685577cd3b4c3e"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f1",
+        "title":  "Müll und Recycling wegbringen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Abfälle trennen, volle Behälter leeren und neue Säcke einsetzen. Glas und Papier gemäss örtlichen Sammelregeln abgeben.",
+        "weekday":  "FRIDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8828",
+                                 "6af647145c76ce4907cb8829",
+                                 "6af647145c76ce4907cb8827"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-26T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706236ceb80b33e54d32"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f1",
+        "title":  "Kühlschrank-Check machen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Gemeinsame Lebensmittel auf Haltbarkeit prüfen und Verschüttetes auswischen. Persönliche Lebensmittel nur nach Rücksprache entsorgen.",
+        "weekday":  "SATURDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8829",
+                                 "6af647145c76ce4907cb8827",
+                                 "6af647145c76ce4907cb8828"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-27T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062f88a912d402442b8"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f1",
+        "title":  "Küchentücher und Badvorleger auffrischen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "",
+        "weekday":  "SUNDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8827",
+                                 "6af647145c76ce4907cb8828",
+                                 "6af647145c76ce4907cb8829"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-28T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062c4fb141d15534666"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f2",
+        "title":  "Sanitärbereich sauber machen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "WC, Waschbecken, Dusche und Spiegel reinigen; danach den Boden kurz nachwischen.",
+        "weekday":  "WEDNESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb882c",
+                                 "6af647145c76ce4907cb882d",
+                                 "6af647145c76ce4907cb882a",
+                                 "6af647145c76ce4907cb882b"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-12-01T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062aae8a4b5866c46ea"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f2",
+        "title":  "Küche gründlich sauber machen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "",
+        "weekday":  "THURSDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb882d",
+                                 "6af647145c76ce4907cb882a",
+                                 "6af647145c76ce4907cb882b",
+                                 "6af647145c76ce4907cb882c"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-25T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062b79de2be043c4c32"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f2",
+        "title":  "Gemeinschaftsböden saugen und wischen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Nur gemeinsam genutzte Räume reinigen; private Zimmer bleiben bei ihren Bewohnern.",
+        "weekday":  "FRIDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb882a",
+                                 "6af647145c76ce4907cb882b",
+                                 "6af647145c76ce4907cb882c",
+                                 "6af647145c76ce4907cb882d"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-26T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870624c5e212767ae4f08"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f2",
+        "title":  "Abfallrunde übernehmen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Abfälle trennen, volle Behälter leeren und neue Säcke einsetzen. Glas und Papier gemäss örtlichen Sammelregeln abgeben.",
+        "weekday":  "SATURDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb882b",
+                                 "6af647145c76ce4907cb882c",
+                                 "6af647145c76ce4907cb882d",
+                                 "6af647145c76ce4907cb882a"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-27T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062ac0dd2230a674009"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f2",
+        "title":  "Gemeinsame Lebensmittel durchsehen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "",
+        "weekday":  "SUNDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb882c",
+                                 "6af647145c76ce4907cb882d",
+                                 "6af647145c76ce4907cb882a",
+                                 "6af647145c76ce4907cb882b"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-28T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062912f9596f33546be"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f2",
+        "title":  "Türklinken und häufig genutzte Griffe reinigen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Türklinken, Lichtschalter und gemeinsam genutzte Schrankgriffe mit einem geeigneten, leicht feuchten Tuch abwischen.",
+        "weekday":  "MONDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb882d",
+                                 "6af647145c76ce4907cb882a",
+                                 "6af647145c76ce4907cb882b",
+                                 "6af647145c76ce4907cb882c"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-29T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062fa4b3b3b096f42e1"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f2",
+        "title":  "Gemeinschaftsflächen aufräumen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Gemeinsame Gegenstände an ihren Platz bringen und Durchgänge freihalten. Persönliche Sachen nicht ungefragt entsorgen.",
+        "weekday":  "TUESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb882a",
+                                 "6af647145c76ce4907cb882b",
+                                 "6af647145c76ce4907cb882c",
+                                 "6af647145c76ce4907cb882d"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-30T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062d351096f22274226"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f3",
+        "title":  "WC, Waschbecken und Dusche reinigen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "",
+        "weekday":  "THURSDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8831",
+                                 "6af647145c76ce4907cb8832",
+                                 "6af647145c76ce4907cb882e",
+                                 "6af647145c76ce4907cb882f",
+                                 "6af647145c76ce4907cb8830"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-25T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062303279e1742c4cc6"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f3",
+        "title":  "Küche auf Wochenstand bringen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Arbeitsflächen, Herd und Spülbecken reinigen. Krümel unter den gemeinsam genutzten Geräten entfernen.",
+        "weekday":  "FRIDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8832",
+                                 "6af647145c76ce4907cb882e",
+                                 "6af647145c76ce4907cb882f",
+                                 "6af647145c76ce4907cb8830",
+                                 "6af647145c76ce4907cb8831"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-26T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706226913c37664340f8"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f3",
+        "title":  "Bodenrunde in der WG",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Nur gemeinsam genutzte Räume reinigen; private Zimmer bleiben bei ihren Bewohnern.",
+        "weekday":  "SATURDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb882e",
+                                 "6af647145c76ce4907cb882f",
+                                 "6af647145c76ce4907cb8830",
+                                 "6af647145c76ce4907cb8831",
+                                 "6af647145c76ce4907cb8832"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-27T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062892946eeca084ac0"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f3",
+        "title":  "Kehricht, PET und Altpapier entsorgen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "",
+        "weekday":  "SUNDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb882f",
+                                 "6af647145c76ce4907cb8830",
+                                 "6af647145c76ce4907cb8831",
+                                 "6af647145c76ce4907cb8832",
+                                 "6af647145c76ce4907cb882e"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-28T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062d1ba0aa5c64349e8"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f3",
+        "title":  "Frischecheck und Kühlschrankpflege",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Gemeinsame Lebensmittel auf Haltbarkeit prüfen und Verschüttetes auswischen. Persönliche Lebensmittel nur nach Rücksprache entsorgen.",
+        "weekday":  "MONDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8830",
+                                 "6af647145c76ce4907cb8831",
+                                 "6af647145c76ce4907cb8832",
+                                 "6af647145c76ce4907cb882e",
+                                 "6af647145c76ce4907cb882f"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-29T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706235342f311da141fd"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f4",
+        "title":  "Bad und WC reinigen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "WC, Waschbecken, Dusche und Spiegel reinigen; danach den Boden kurz nachwischen.",
+        "weekday":  "FRIDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8833",
+                                 "6af647145c76ce4907cb8834"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-26T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870622398ee5a85b34fc8"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f4",
+        "title":  "Küchenflächen und Herd reinigen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Arbeitsflächen, Herd und Spülbecken reinigen. Krümel unter den gemeinsam genutzten Geräten entfernen.",
+        "weekday":  "SATURDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8834",
+                                 "6af647145c76ce4907cb8833"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-27T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870627c6c8d7d8eec4baa"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f4",
+        "title":  "Flur und gemeinsame Räume reinigen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "",
+        "weekday":  "SUNDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8833",
+                                 "6af647145c76ce4907cb8834"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-28T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062d01807a0173c4c3b"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f4",
+        "title":  "Gemeinsame Abfälle und Wertstoffe entsorgen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Abfälle trennen, volle Behälter leeren und neue Säcke einsetzen. Glas und Papier gemäss örtlichen Sammelregeln abgeben.",
+        "weekday":  "MONDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8834",
+                                 "6af647145c76ce4907cb8833"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-29T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706229d41bbc3fe74e8c"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f4",
+        "title":  "Kühlschrank kontrollieren und auswischen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Gemeinsame Lebensmittel auf Haltbarkeit prüfen und Verschüttetes auswischen. Persönliche Lebensmittel nur nach Rücksprache entsorgen.",
+        "weekday":  "TUESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8833",
+                                 "6af647145c76ce4907cb8834"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-30T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706254b466f15acb4802"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f4",
+        "title":  "Staubrunde durch die Gemeinschaftsräume",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "",
+        "weekday":  "WEDNESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8834",
+                                 "6af647145c76ce4907cb8833"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-12-01T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870627bb0c5653d054ceb"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f5",
+        "title":  "Badezimmer gründlich putzen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "WC, Waschbecken, Dusche und Spiegel reinigen; danach den Boden kurz nachwischen.",
+        "weekday":  "SATURDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8837",
+                                 "6af647145c76ce4907cb8835",
+                                 "6af647145c76ce4907cb8836"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-27T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706252ed61b73aee486c"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f5",
+        "title":  "Gemeinschaftsküche putzen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "",
+        "weekday":  "SUNDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8835",
+                                 "6af647145c76ce4907cb8836",
+                                 "6af647145c76ce4907cb8837"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-28T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062b068281383e742d9"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f5",
+        "title":  "Staubsaugen und feucht aufnehmen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Nur gemeinsam genutzte Räume reinigen; private Zimmer bleiben bei ihren Bewohnern.",
+        "weekday":  "MONDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8836",
+                                 "6af647145c76ce4907cb8837",
+                                 "6af647145c76ce4907cb8835"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-29T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062d4fda15cef1245ab"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f5",
+        "title":  "Müll und Recycling wegbringen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Abfälle trennen, volle Behälter leeren und neue Säcke einsetzen. Glas und Papier gemäss örtlichen Sammelregeln abgeben.",
+        "weekday":  "TUESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8837",
+                                 "6af647145c76ce4907cb8835",
+                                 "6af647145c76ce4907cb8836"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-30T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870626a6507048d1e464d"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f5",
+        "title":  "Kühlschrank-Check machen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "",
+        "weekday":  "WEDNESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8835",
+                                 "6af647145c76ce4907cb8836",
+                                 "6af647145c76ce4907cb8837"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-12-01T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706227aaec0ee9e2469e"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f5",
+        "title":  "Küchentücher und Badvorleger auffrischen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Gemeinsam genutzte Tücher und Lappen wechseln und passend waschen; saubere Textilien bereitstellen.",
+        "weekday":  "THURSDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8836",
+                                 "6af647145c76ce4907cb8837",
+                                 "6af647145c76ce4907cb8835"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-25T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870624847fbfe5591474b"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f5",
+        "title":  "Türklinken und häufig genutzte Griffe reinigen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Türklinken, Lichtschalter und gemeinsam genutzte Schrankgriffe mit einem geeigneten, leicht feuchten Tuch abwischen.",
+        "weekday":  "FRIDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8837",
+                                 "6af647145c76ce4907cb8835",
+                                 "6af647145c76ce4907cb8836"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-26T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870625c1003ea2a35442b"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f6",
+        "title":  "Sanitärbereich sauber machen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "",
+        "weekday":  "SUNDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb883a",
+                                 "6af647145c76ce4907cb883b",
+                                 "6af647145c76ce4907cb8838",
+                                 "6af647145c76ce4907cb8839"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-28T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870626d79b081876e45f8"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f6",
+        "title":  "Küche gründlich sauber machen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Arbeitsflächen, Herd und Spülbecken reinigen. Krümel unter den gemeinsam genutzten Geräten entfernen.",
+        "weekday":  "MONDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb883b",
+                                 "6af647145c76ce4907cb8838",
+                                 "6af647145c76ce4907cb8839",
+                                 "6af647145c76ce4907cb883a"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-29T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062d2790fe0c6e04310"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f6",
+        "title":  "Gemeinschaftsböden saugen und wischen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Nur gemeinsam genutzte Räume reinigen; private Zimmer bleiben bei ihren Bewohnern.",
+        "weekday":  "TUESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8838",
+                                 "6af647145c76ce4907cb8839",
+                                 "6af647145c76ce4907cb883a",
+                                 "6af647145c76ce4907cb883b"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-30T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062ef39dc1470464376"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f6",
+        "title":  "Abfallrunde übernehmen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "",
+        "weekday":  "WEDNESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8839",
+                                 "6af647145c76ce4907cb883a",
+                                 "6af647145c76ce4907cb883b",
+                                 "6af647145c76ce4907cb8838"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-12-01T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870624938fc60b0014ce7"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f6",
+        "title":  "Gemeinsame Lebensmittel durchsehen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Gemeinsame Lebensmittel auf Haltbarkeit prüfen und Verschüttetes auswischen. Persönliche Lebensmittel nur nach Rücksprache entsorgen.",
+        "weekday":  "THURSDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb883a",
+                                 "6af647145c76ce4907cb883b",
+                                 "6af647145c76ce4907cb8838",
+                                 "6af647145c76ce4907cb8839"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-25T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062050e87e77a68443a"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f7",
+        "title":  "WC, Waschbecken und Dusche reinigen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "WC, Waschbecken, Dusche und Spiegel reinigen; danach den Boden kurz nachwischen.",
+        "weekday":  "MONDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb883e",
+                                 "6af647145c76ce4907cb883f",
+                                 "6af647145c76ce4907cb8840",
+                                 "6af647145c76ce4907cb883c",
+                                 "6af647145c76ce4907cb883d"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-29T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062d4a2aed4243e4814"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f7",
+        "title":  "Küche auf Wochenstand bringen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Arbeitsflächen, Herd und Spülbecken reinigen. Krümel unter den gemeinsam genutzten Geräten entfernen.",
+        "weekday":  "TUESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb883f",
+                                 "6af647145c76ce4907cb8840",
+                                 "6af647145c76ce4907cb883c",
+                                 "6af647145c76ce4907cb883d",
+                                 "6af647145c76ce4907cb883e"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-30T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062d953517a222f4d40"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f7",
+        "title":  "Bodenrunde in der WG",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "",
+        "weekday":  "WEDNESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8840",
+                                 "6af647145c76ce4907cb883c",
+                                 "6af647145c76ce4907cb883d",
+                                 "6af647145c76ce4907cb883e",
+                                 "6af647145c76ce4907cb883f"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-12-01T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062760a36a9d97440a9"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f7",
+        "title":  "Kehricht, PET und Altpapier entsorgen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Abfälle trennen, volle Behälter leeren und neue Säcke einsetzen. Glas und Papier gemäss örtlichen Sammelregeln abgeben.",
+        "weekday":  "THURSDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb883c",
+                                 "6af647145c76ce4907cb883d",
+                                 "6af647145c76ce4907cb883e",
+                                 "6af647145c76ce4907cb883f",
+                                 "6af647145c76ce4907cb8840"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-25T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062073d1973767b41b5"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f7",
+        "title":  "Frischecheck und Kühlschrankpflege",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Gemeinsame Lebensmittel auf Haltbarkeit prüfen und Verschüttetes auswischen. Persönliche Lebensmittel nur nach Rücksprache entsorgen.",
+        "weekday":  "FRIDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb883d",
+                                 "6af647145c76ce4907cb883e",
+                                 "6af647145c76ce4907cb883f",
+                                 "6af647145c76ce4907cb8840",
+                                 "6af647145c76ce4907cb883c"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-26T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062a15e0f5ecb0f4e65"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f7",
+        "title":  "Gemeinschaftsflächen aufräumen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "",
+        "weekday":  "SATURDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb883e",
+                                 "6af647145c76ce4907cb883f",
+                                 "6af647145c76ce4907cb8840",
+                                 "6af647145c76ce4907cb883c",
+                                 "6af647145c76ce4907cb883d"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-27T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870622af3f8e2818b460f"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f8",
+        "title":  "Bad und WC reinigen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "WC, Waschbecken, Dusche und Spiegel reinigen; danach den Boden kurz nachwischen.",
+        "weekday":  "TUESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8841",
+                                 "6af647145c76ce4907cb8842"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-30T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062e693a34917ca4cff"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f8",
+        "title":  "Küchenflächen und Herd reinigen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "",
+        "weekday":  "WEDNESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8842",
+                                 "6af647145c76ce4907cb8841"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-12-01T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062cc4920b1fa314369"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f8",
+        "title":  "Flur und gemeinsame Räume reinigen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Nur gemeinsam genutzte Räume reinigen; private Zimmer bleiben bei ihren Bewohnern.",
+        "weekday":  "THURSDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8841",
+                                 "6af647145c76ce4907cb8842"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-25T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062ce75414d8fe44daf"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f8",
+        "title":  "Gemeinsame Abfälle und Wertstoffe entsorgen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Abfälle trennen, volle Behälter leeren und neue Säcke einsetzen. Glas und Papier gemäss örtlichen Sammelregeln abgeben.",
+        "weekday":  "FRIDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8842",
+                                 "6af647145c76ce4907cb8841"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-26T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062dc31f415f2b24f12"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f8",
+        "title":  "Kühlschrank kontrollieren und auswischen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "",
+        "weekday":  "SATURDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8841",
+                                 "6af647145c76ce4907cb8842"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-27T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706259860425ebe04b05"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f8",
+        "title":  "Staubrunde durch die Gemeinschaftsräume",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Erreichbare Regale, Fensterbänke und gemeinsam genutzte Ablagen feucht abstauben.",
+        "weekday":  "SUNDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8842",
+                                 "6af647145c76ce4907cb8841"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-28T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062af41e46902f04d04"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f8",
+        "title":  "Küchentücher und Badvorleger auffrischen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Gemeinsam genutzte Tücher und Lappen wechseln und passend waschen; saubere Textilien bereitstellen.",
+        "weekday":  "MONDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8841",
+                                 "6af647145c76ce4907cb8842"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-29T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062b4ff05650fd64b3d"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f9",
+        "title":  "Badezimmer gründlich putzen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "",
+        "weekday":  "WEDNESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8843",
+                                 "6af647145c76ce4907cb8844",
+                                 "6af647145c76ce4907cb8845"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-12-01T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706230c4ddac208c4e6e"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f9",
+        "title":  "Gemeinschaftsküche putzen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Arbeitsflächen, Herd und Spülbecken reinigen. Krümel unter den gemeinsam genutzten Geräten entfernen.",
+        "weekday":  "THURSDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8844",
+                                 "6af647145c76ce4907cb8845",
+                                 "6af647145c76ce4907cb8843"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-25T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062f0400a9b86a84233"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f9",
+        "title":  "Staubsaugen und feucht aufnehmen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Nur gemeinsam genutzte Räume reinigen; private Zimmer bleiben bei ihren Bewohnern.",
+        "weekday":  "FRIDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8845",
+                                 "6af647145c76ce4907cb8843",
+                                 "6af647145c76ce4907cb8844"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-26T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062fc6c922dea0d4dd9"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f9",
+        "title":  "Müll und Recycling wegbringen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "",
+        "weekday":  "SATURDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8843",
+                                 "6af647145c76ce4907cb8844",
+                                 "6af647145c76ce4907cb8845"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-27T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706287913d06acb7463b"
+                },
+        "householdId":  "6af4da345c76ce4907cb87f9",
+        "title":  "Kühlschrank-Check machen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Gemeinsame Lebensmittel auf Haltbarkeit prüfen und Verschüttetes auswischen. Persönliche Lebensmittel nur nach Rücksprache entsorgen.",
+        "weekday":  "SUNDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8844",
+                                 "6af647145c76ce4907cb8845",
+                                 "6af647145c76ce4907cb8843"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-28T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706251c73957c91c48ad"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fa",
+        "title":  "Sanitärbereich sauber machen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "WC, Waschbecken, Dusche und Spiegel reinigen; danach den Boden kurz nachwischen.",
+        "weekday":  "THURSDAY",
+        "orderedMemberIds":  [
+                                 "6af64450d83643527b75e1e9",
+                                 "6af647145c76ce4907cb8846",
+                                 "6af647145c76ce4907cb8847",
+                                 "6af647145c76ce4907cb8848",
+                                 "6af647145c76ce4907cb8849"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-25T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062ea27242f58434045"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fa",
+        "title":  "Küche gründlich sauber machen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Arbeitsflächen, Herd und Spülbecken reinigen. Krümel unter den gemeinsam genutzten Geräten entfernen.",
+        "weekday":  "FRIDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8846",
+                                 "6af647145c76ce4907cb8847",
+                                 "6af647145c76ce4907cb8848",
+                                 "6af647145c76ce4907cb8849",
+                                 "6af64450d83643527b75e1e9"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-26T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062dafe8a913a4040c3"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fa",
+        "title":  "Gemeinschaftsböden saugen und wischen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "",
+        "weekday":  "SATURDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8847",
+                                 "6af647145c76ce4907cb8848",
+                                 "6af647145c76ce4907cb8849",
+                                 "6af64450d83643527b75e1e9",
+                                 "6af647145c76ce4907cb8846"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-27T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870623112e6c32c8c4464"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fa",
+        "title":  "Abfallrunde übernehmen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Abfälle trennen, volle Behälter leeren und neue Säcke einsetzen. Glas und Papier gemäss örtlichen Sammelregeln abgeben.",
+        "weekday":  "SUNDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8848",
+                                 "6af647145c76ce4907cb8849",
+                                 "6af64450d83643527b75e1e9",
+                                 "6af647145c76ce4907cb8846",
+                                 "6af647145c76ce4907cb8847"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-28T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062fff8f59d229c4ffb"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fa",
+        "title":  "Gemeinsame Lebensmittel durchsehen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Gemeinsame Lebensmittel auf Haltbarkeit prüfen und Verschüttetes auswischen. Persönliche Lebensmittel nur nach Rücksprache entsorgen.",
+        "weekday":  "MONDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8849",
+                                 "6af64450d83643527b75e1e9",
+                                 "6af647145c76ce4907cb8846",
+                                 "6af647145c76ce4907cb8847",
+                                 "6af647145c76ce4907cb8848"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-29T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062245d038840204776"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fa",
+        "title":  "Türklinken und häufig genutzte Griffe reinigen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "",
+        "weekday":  "TUESDAY",
+        "orderedMemberIds":  [
+                                 "6af64450d83643527b75e1e9",
+                                 "6af647145c76ce4907cb8846",
+                                 "6af647145c76ce4907cb8847",
+                                 "6af647145c76ce4907cb8848",
+                                 "6af647145c76ce4907cb8849"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-30T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706235ab9a891b11483c"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fb",
+        "title":  "WC, Waschbecken und Dusche reinigen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "WC, Waschbecken, Dusche und Spiegel reinigen; danach den Boden kurz nachwischen.",
+        "weekday":  "FRIDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb884b",
+                                 "6af647145c76ce4907cb884c",
+                                 "6af647145c76ce4907cb884d",
+                                 "6af647145c76ce4907cb884e",
+                                 "6af647145c76ce4907cb884a"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-26T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062f03b637890a64fa2"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fb",
+        "title":  "Küche auf Wochenstand bringen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "",
+        "weekday":  "SATURDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb884c",
+                                 "6af647145c76ce4907cb884d",
+                                 "6af647145c76ce4907cb884e",
+                                 "6af647145c76ce4907cb884a",
+                                 "6af647145c76ce4907cb884b"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-27T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062882f4cc0493c4d17"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fb",
+        "title":  "Bodenrunde in der WG",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Nur gemeinsam genutzte Räume reinigen; private Zimmer bleiben bei ihren Bewohnern.",
+        "weekday":  "SUNDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb884d",
+                                 "6af647145c76ce4907cb884e",
+                                 "6af647145c76ce4907cb884a",
+                                 "6af647145c76ce4907cb884b",
+                                 "6af647145c76ce4907cb884c"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-28T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870629a44bff0d4f44746"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fb",
+        "title":  "Kehricht, PET und Altpapier entsorgen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Abfälle trennen, volle Behälter leeren und neue Säcke einsetzen. Glas und Papier gemäss örtlichen Sammelregeln abgeben.",
+        "weekday":  "MONDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb884e",
+                                 "6af647145c76ce4907cb884a",
+                                 "6af647145c76ce4907cb884b",
+                                 "6af647145c76ce4907cb884c",
+                                 "6af647145c76ce4907cb884d"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-29T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870620ef61ed9785a4037"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fb",
+        "title":  "Frischecheck und Kühlschrankpflege",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "",
+        "weekday":  "TUESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb884a",
+                                 "6af647145c76ce4907cb884b",
+                                 "6af647145c76ce4907cb884c",
+                                 "6af647145c76ce4907cb884d",
+                                 "6af647145c76ce4907cb884e"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-30T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870627d111c401bb04191"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fb",
+        "title":  "Gemeinschaftsflächen aufräumen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Gemeinsame Gegenstände an ihren Platz bringen und Durchgänge freihalten. Persönliche Sachen nicht ungefragt entsorgen.",
+        "weekday":  "WEDNESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb884b",
+                                 "6af647145c76ce4907cb884c",
+                                 "6af647145c76ce4907cb884d",
+                                 "6af647145c76ce4907cb884e",
+                                 "6af647145c76ce4907cb884a"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-12-01T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062ba0e97caba984ead"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fb",
+        "title":  "Staubrunde durch die Gemeinschaftsräume",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Erreichbare Regale, Fensterbänke und gemeinsam genutzte Ablagen feucht abstauben.",
+        "weekday":  "THURSDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb884c",
+                                 "6af647145c76ce4907cb884d",
+                                 "6af647145c76ce4907cb884e",
+                                 "6af647145c76ce4907cb884a",
+                                 "6af647145c76ce4907cb884b"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-25T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062b21a0283cd904c89"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fc",
+        "title":  "Bad und WC reinigen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "",
+        "weekday":  "SATURDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb884f",
+                                 "6af647145c76ce4907cb8850"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-27T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062c88d224cf3274bca"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fc",
+        "title":  "Küchenflächen und Herd reinigen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Arbeitsflächen, Herd und Spülbecken reinigen. Krümel unter den gemeinsam genutzten Geräten entfernen.",
+        "weekday":  "SUNDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8850",
+                                 "6af647145c76ce4907cb884f"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-28T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062ef582eea514345b0"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fc",
+        "title":  "Flur und gemeinsame Räume reinigen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Nur gemeinsam genutzte Räume reinigen; private Zimmer bleiben bei ihren Bewohnern.",
+        "weekday":  "MONDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb884f",
+                                 "6af647145c76ce4907cb8850"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-29T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706225317393424b44c2"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fc",
+        "title":  "Gemeinsame Abfälle und Wertstoffe entsorgen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "",
+        "weekday":  "TUESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8850",
+                                 "6af647145c76ce4907cb884f"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-30T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870627a9289975d1a4e3f"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fc",
+        "title":  "Kühlschrank kontrollieren und auswischen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Gemeinsame Lebensmittel auf Haltbarkeit prüfen und Verschüttetes auswischen. Persönliche Lebensmittel nur nach Rücksprache entsorgen.",
+        "weekday":  "WEDNESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb884f",
+                                 "6af647145c76ce4907cb8850"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-12-01T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706227e3887db4864d82"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fd",
+        "title":  "Badezimmer gründlich putzen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "WC, Waschbecken, Dusche und Spiegel reinigen; danach den Boden kurz nachwischen.",
+        "weekday":  "SUNDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8852",
+                                 "6af647145c76ce4907cb8853",
+                                 "6af647145c76ce4907cb8851"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-28T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870628fbe3cab8786417c"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fd",
+        "title":  "Gemeinschaftsküche putzen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Arbeitsflächen, Herd und Spülbecken reinigen. Krümel unter den gemeinsam genutzten Geräten entfernen.",
+        "weekday":  "MONDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8853",
+                                 "6af647145c76ce4907cb8851",
+                                 "6af647145c76ce4907cb8852"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-29T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062659f6b00360f4880"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fd",
+        "title":  "Staubsaugen und feucht aufnehmen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "",
+        "weekday":  "TUESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8851",
+                                 "6af647145c76ce4907cb8852",
+                                 "6af647145c76ce4907cb8853"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-30T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870628c314b2e91004c2f"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fd",
+        "title":  "Müll und Recycling wegbringen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Abfälle trennen, volle Behälter leeren und neue Säcke einsetzen. Glas und Papier gemäss örtlichen Sammelregeln abgeben.",
+        "weekday":  "WEDNESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8852",
+                                 "6af647145c76ce4907cb8853",
+                                 "6af647145c76ce4907cb8851"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-12-01T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062efe1bd8d5caf4669"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fd",
+        "title":  "Kühlschrank-Check machen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Gemeinsame Lebensmittel auf Haltbarkeit prüfen und Verschüttetes auswischen. Persönliche Lebensmittel nur nach Rücksprache entsorgen.",
+        "weekday":  "THURSDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8853",
+                                 "6af647145c76ce4907cb8851",
+                                 "6af647145c76ce4907cb8852"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-25T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062dd294ce6db0e497a"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fd",
+        "title":  "Küchentücher und Badvorleger auffrischen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "",
+        "weekday":  "FRIDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8851",
+                                 "6af647145c76ce4907cb8852",
+                                 "6af647145c76ce4907cb8853"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-26T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870624c8d9dbb55b04d42"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fe",
+        "title":  "Sanitärbereich sauber machen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "WC, Waschbecken, Dusche und Spiegel reinigen; danach den Boden kurz nachwischen.",
+        "weekday":  "MONDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8856",
+                                 "6af647145c76ce4907cb8857",
+                                 "6af647145c76ce4907cb8854",
+                                 "6af647145c76ce4907cb8855"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-29T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062e94d1b5577114045"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fe",
+        "title":  "Küche gründlich sauber machen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "",
+        "weekday":  "TUESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8857",
+                                 "6af647145c76ce4907cb8854",
+                                 "6af647145c76ce4907cb8855",
+                                 "6af647145c76ce4907cb8856"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-30T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870625ff98205bfa24722"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fe",
+        "title":  "Gemeinschaftsböden saugen und wischen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Nur gemeinsam genutzte Räume reinigen; private Zimmer bleiben bei ihren Bewohnern.",
+        "weekday":  "WEDNESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8854",
+                                 "6af647145c76ce4907cb8855",
+                                 "6af647145c76ce4907cb8856",
+                                 "6af647145c76ce4907cb8857"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-12-01T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870620b37bcc694f14867"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fe",
+        "title":  "Abfallrunde übernehmen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Abfälle trennen, volle Behälter leeren und neue Säcke einsetzen. Glas und Papier gemäss örtlichen Sammelregeln abgeben.",
+        "weekday":  "THURSDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8855",
+                                 "6af647145c76ce4907cb8856",
+                                 "6af647145c76ce4907cb8857",
+                                 "6af647145c76ce4907cb8854"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-25T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706214bc30bcce914122"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fe",
+        "title":  "Gemeinsame Lebensmittel durchsehen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "",
+        "weekday":  "FRIDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8856",
+                                 "6af647145c76ce4907cb8857",
+                                 "6af647145c76ce4907cb8854",
+                                 "6af647145c76ce4907cb8855"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-26T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062d4e86a8bb2544d88"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fe",
+        "title":  "Türklinken und häufig genutzte Griffe reinigen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Türklinken, Lichtschalter und gemeinsam genutzte Schrankgriffe mit einem geeigneten, leicht feuchten Tuch abwischen.",
+        "weekday":  "SATURDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8857",
+                                 "6af647145c76ce4907cb8854",
+                                 "6af647145c76ce4907cb8855",
+                                 "6af647145c76ce4907cb8856"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-27T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062145be7aeba3c4688"
+                },
+        "householdId":  "6af4da345c76ce4907cb87fe",
+        "title":  "Gemeinschaftsflächen aufräumen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Gemeinsame Gegenstände an ihren Platz bringen und Durchgänge freihalten. Persönliche Sachen nicht ungefragt entsorgen.",
+        "weekday":  "SUNDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8854",
+                                 "6af647145c76ce4907cb8855",
+                                 "6af647145c76ce4907cb8856",
+                                 "6af647145c76ce4907cb8857"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-28T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870626c670133bf304a7e"
+                },
+        "householdId":  "6af4da345c76ce4907cb87ff",
+        "title":  "WC, Waschbecken und Dusche reinigen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "",
+        "weekday":  "TUESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8858",
+                                 "6af647145c76ce4907cb8859",
+                                 "6af647145c76ce4907cb885a",
+                                 "6af647145c76ce4907cb885b",
+                                 "6af647145c76ce4907cb885c"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-30T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870625f46a06589bf47b7"
+                },
+        "householdId":  "6af4da345c76ce4907cb87ff",
+        "title":  "Küche auf Wochenstand bringen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Arbeitsflächen, Herd und Spülbecken reinigen. Krümel unter den gemeinsam genutzten Geräten entfernen.",
+        "weekday":  "WEDNESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8859",
+                                 "6af647145c76ce4907cb885a",
+                                 "6af647145c76ce4907cb885b",
+                                 "6af647145c76ce4907cb885c",
+                                 "6af647145c76ce4907cb8858"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-12-01T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062294043d6123a48e2"
+                },
+        "householdId":  "6af4da345c76ce4907cb87ff",
+        "title":  "Bodenrunde in der WG",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Nur gemeinsam genutzte Räume reinigen; private Zimmer bleiben bei ihren Bewohnern.",
+        "weekday":  "THURSDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb885a",
+                                 "6af647145c76ce4907cb885b",
+                                 "6af647145c76ce4907cb885c",
+                                 "6af647145c76ce4907cb8858",
+                                 "6af647145c76ce4907cb8859"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-25T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087062b36a08f51f274b6c"
+                },
+        "householdId":  "6af4da345c76ce4907cb87ff",
+        "title":  "Kehricht, PET und Altpapier entsorgen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "",
+        "weekday":  "FRIDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb885b",
+                                 "6af647145c76ce4907cb885c",
+                                 "6af647145c76ce4907cb8858",
+                                 "6af647145c76ce4907cb8859",
+                                 "6af647145c76ce4907cb885a"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-26T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706267a5e5984bc84c08"
+                },
+        "householdId":  "6af4da345c76ce4907cb87ff",
+        "title":  "Frischecheck und Kühlschrankpflege",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Gemeinsame Lebensmittel auf Haltbarkeit prüfen und Verschüttetes auswischen. Persönliche Lebensmittel nur nach Rücksprache entsorgen.",
+        "weekday":  "SATURDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb885c",
+                                 "6af647145c76ce4907cb8858",
+                                 "6af647145c76ce4907cb8859",
+                                 "6af647145c76ce4907cb885a",
+                                 "6af647145c76ce4907cb885b"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-27T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087063c52699d681f54809"
+                },
+        "householdId":  "6af4da345c76ce4907cb8800",
+        "title":  "Bad und WC reinigen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "WC, Waschbecken, Dusche und Spiegel reinigen; danach den Boden kurz nachwischen.",
+        "weekday":  "WEDNESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb885d",
+                                 "6af647145c76ce4907cb885e"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-12-01T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087063d384a9e381fd4988"
+                },
+        "householdId":  "6af4da345c76ce4907cb8800",
+        "title":  "Küchenflächen und Herd reinigen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Arbeitsflächen, Herd und Spülbecken reinigen. Krümel unter den gemeinsam genutzten Geräten entfernen.",
+        "weekday":  "THURSDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb885e",
+                                 "6af647145c76ce4907cb885d"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-25T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087063a7487a143b5b4a67"
+                },
+        "householdId":  "6af4da345c76ce4907cb8800",
+        "title":  "Flur und gemeinsame Räume reinigen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "",
+        "weekday":  "FRIDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb885d",
+                                 "6af647145c76ce4907cb885e"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-26T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706353f0b923347f465e"
+                },
+        "householdId":  "6af4da345c76ce4907cb8800",
+        "title":  "Gemeinsame Abfälle und Wertstoffe entsorgen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Abfälle trennen, volle Behälter leeren und neue Säcke einsetzen. Glas und Papier gemäss örtlichen Sammelregeln abgeben.",
+        "weekday":  "SATURDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb885e",
+                                 "6af647145c76ce4907cb885d"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-27T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870637483b21c311644aa"
+                },
+        "householdId":  "6af4da345c76ce4907cb8800",
+        "title":  "Kühlschrank kontrollieren und auswischen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Gemeinsame Lebensmittel auf Haltbarkeit prüfen und Verschüttetes auswischen. Persönliche Lebensmittel nur nach Rücksprache entsorgen.",
+        "weekday":  "SUNDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb885d",
+                                 "6af647145c76ce4907cb885e"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-28T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870630be916997834403a"
+                },
+        "householdId":  "6af4da345c76ce4907cb8800",
+        "title":  "Staubrunde durch die Gemeinschaftsräume",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "",
+        "weekday":  "MONDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb885e",
+                                 "6af647145c76ce4907cb885d"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-29T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087063bc10cdbf5a57446b"
+                },
+        "householdId":  "6af4da345c76ce4907cb8801",
+        "title":  "Badezimmer gründlich putzen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "WC, Waschbecken, Dusche und Spiegel reinigen; danach den Boden kurz nachwischen.",
+        "weekday":  "THURSDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8861",
+                                 "6af647145c76ce4907cb885f",
+                                 "6af647145c76ce4907cb8860"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-25T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087063ac44a12cd0634fe6"
+                },
+        "householdId":  "6af4da345c76ce4907cb8801",
+        "title":  "Gemeinschaftsküche putzen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "",
+        "weekday":  "FRIDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb885f",
+                                 "6af647145c76ce4907cb8860",
+                                 "6af647145c76ce4907cb8861"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-26T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087063a5d9ceb0606b4eb2"
+                },
+        "householdId":  "6af4da345c76ce4907cb8801",
+        "title":  "Staubsaugen und feucht aufnehmen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Nur gemeinsam genutzte Räume reinigen; private Zimmer bleiben bei ihren Bewohnern.",
+        "weekday":  "SATURDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8860",
+                                 "6af647145c76ce4907cb8861",
+                                 "6af647145c76ce4907cb885f"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-27T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087063654c27e3d96b489d"
+                },
+        "householdId":  "6af4da345c76ce4907cb8801",
+        "title":  "Müll und Recycling wegbringen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Abfälle trennen, volle Behälter leeren und neue Säcke einsetzen. Glas und Papier gemäss örtlichen Sammelregeln abgeben.",
+        "weekday":  "SUNDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8861",
+                                 "6af647145c76ce4907cb885f",
+                                 "6af647145c76ce4907cb8860"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-28T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087063f4d127362f6b4741"
+                },
+        "householdId":  "6af4da345c76ce4907cb8801",
+        "title":  "Kühlschrank-Check machen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "",
+        "weekday":  "MONDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb885f",
+                                 "6af647145c76ce4907cb8860",
+                                 "6af647145c76ce4907cb8861"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-29T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706310ae845926404899"
+                },
+        "householdId":  "6af4da345c76ce4907cb8801",
+        "title":  "Küchentücher und Badvorleger auffrischen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Gemeinsam genutzte Tücher und Lappen wechseln und passend waschen; saubere Textilien bereitstellen.",
+        "weekday":  "TUESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8860",
+                                 "6af647145c76ce4907cb8861",
+                                 "6af647145c76ce4907cb885f"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-30T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706394400bee79e2456c"
+                },
+        "householdId":  "6af4da345c76ce4907cb8801",
+        "title":  "Türklinken und häufig genutzte Griffe reinigen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Türklinken, Lichtschalter und gemeinsam genutzte Schrankgriffe mit einem geeigneten, leicht feuchten Tuch abwischen.",
+        "weekday":  "WEDNESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8861",
+                                 "6af647145c76ce4907cb885f",
+                                 "6af647145c76ce4907cb8860"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-12-01T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870639b3c11f9ff09476a"
+                },
+        "householdId":  "6af4da345c76ce4907cb8802",
+        "title":  "Sanitärbereich sauber machen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "",
+        "weekday":  "FRIDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8864",
+                                 "6af647145c76ce4907cb8865",
+                                 "6af647145c76ce4907cb8862",
+                                 "6af647145c76ce4907cb8863"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-26T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087063a81924a696964a66"
+                },
+        "householdId":  "6af4da345c76ce4907cb8802",
+        "title":  "Küche gründlich sauber machen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Arbeitsflächen, Herd und Spülbecken reinigen. Krümel unter den gemeinsam genutzten Geräten entfernen.",
+        "weekday":  "SATURDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8865",
+                                 "6af647145c76ce4907cb8862",
+                                 "6af647145c76ce4907cb8863",
+                                 "6af647145c76ce4907cb8864"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-27T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706392eb1e45ebdd4e47"
+                },
+        "householdId":  "6af4da345c76ce4907cb8802",
+        "title":  "Gemeinschaftsböden saugen und wischen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Nur gemeinsam genutzte Räume reinigen; private Zimmer bleiben bei ihren Bewohnern.",
+        "weekday":  "SUNDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8862",
+                                 "6af647145c76ce4907cb8863",
+                                 "6af647145c76ce4907cb8864",
+                                 "6af647145c76ce4907cb8865"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-28T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870634510a49b72e740fc"
+                },
+        "householdId":  "6af4da345c76ce4907cb8802",
+        "title":  "Abfallrunde übernehmen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "",
+        "weekday":  "MONDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8863",
+                                 "6af647145c76ce4907cb8864",
+                                 "6af647145c76ce4907cb8865",
+                                 "6af647145c76ce4907cb8862"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-29T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870636457cdf02e4a428e"
+                },
+        "householdId":  "6af4da345c76ce4907cb8802",
+        "title":  "Gemeinsame Lebensmittel durchsehen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Gemeinsame Lebensmittel auf Haltbarkeit prüfen und Verschüttetes auswischen. Persönliche Lebensmittel nur nach Rücksprache entsorgen.",
+        "weekday":  "TUESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8864",
+                                 "6af647145c76ce4907cb8865",
+                                 "6af647145c76ce4907cb8862",
+                                 "6af647145c76ce4907cb8863"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-30T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706397df3a0e2fdd45e1"
+                },
+        "householdId":  "6af4da345c76ce4907cb8803",
+        "title":  "WC, Waschbecken und Dusche reinigen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "WC, Waschbecken, Dusche und Spiegel reinigen; danach den Boden kurz nachwischen.",
+        "weekday":  "SATURDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb886a",
+                                 "6af647145c76ce4907cb8866",
+                                 "6af647145c76ce4907cb8867",
+                                 "6af647145c76ce4907cb8868",
+                                 "6af647145c76ce4907cb8869"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-27T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087063f62961340a7748db"
+                },
+        "householdId":  "6af4da345c76ce4907cb8803",
+        "title":  "Küche auf Wochenstand bringen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Arbeitsflächen, Herd und Spülbecken reinigen. Krümel unter den gemeinsam genutzten Geräten entfernen.",
+        "weekday":  "SUNDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8866",
+                                 "6af647145c76ce4907cb8867",
+                                 "6af647145c76ce4907cb8868",
+                                 "6af647145c76ce4907cb8869",
+                                 "6af647145c76ce4907cb886a"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-28T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870633381625461444798"
+                },
+        "householdId":  "6af4da345c76ce4907cb8803",
+        "title":  "Bodenrunde in der WG",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "",
+        "weekday":  "MONDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8867",
+                                 "6af647145c76ce4907cb8868",
+                                 "6af647145c76ce4907cb8869",
+                                 "6af647145c76ce4907cb886a",
+                                 "6af647145c76ce4907cb8866"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-29T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870639be276da94e349cb"
+                },
+        "householdId":  "6af4da345c76ce4907cb8803",
+        "title":  "Kehricht, PET und Altpapier entsorgen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Abfälle trennen, volle Behälter leeren und neue Säcke einsetzen. Glas und Papier gemäss örtlichen Sammelregeln abgeben.",
+        "weekday":  "TUESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8868",
+                                 "6af647145c76ce4907cb8869",
+                                 "6af647145c76ce4907cb886a",
+                                 "6af647145c76ce4907cb8866",
+                                 "6af647145c76ce4907cb8867"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-30T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706350b69789b85e4f96"
+                },
+        "householdId":  "6af4da345c76ce4907cb8803",
+        "title":  "Frischecheck und Kühlschrankpflege",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Gemeinsame Lebensmittel auf Haltbarkeit prüfen und Verschüttetes auswischen. Persönliche Lebensmittel nur nach Rücksprache entsorgen.",
+        "weekday":  "WEDNESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb8869",
+                                 "6af647145c76ce4907cb886a",
+                                 "6af647145c76ce4907cb8866",
+                                 "6af647145c76ce4907cb8867",
+                                 "6af647145c76ce4907cb8868"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-12-01T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087063d7ad80e4a7884e65"
+                },
+        "householdId":  "6af4da345c76ce4907cb8803",
+        "title":  "Gemeinschaftsflächen aufräumen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "",
+        "weekday":  "THURSDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb886a",
+                                 "6af647145c76ce4907cb8866",
+                                 "6af647145c76ce4907cb8867",
+                                 "6af647145c76ce4907cb8868",
+                                 "6af647145c76ce4907cb8869"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-25T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087063c72086bd16e34a56"
+                },
+        "householdId":  "6af62a32d83643527b75e1e0",
+        "title":  "Bad und WC reinigen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "WC, Waschbecken, Dusche und Spiegel reinigen; danach den Boden kurz nachwischen.",
+        "weekday":  "SUNDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb886b",
+                                 "6af647145c76ce4907cb886c"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-28T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706387ec09c431044e19"
+                },
+        "householdId":  "6af62a32d83643527b75e1e0",
+        "title":  "Küchenflächen und Herd reinigen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "",
+        "weekday":  "MONDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb886c",
+                                 "6af647145c76ce4907cb886b"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-29T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087063349d362d79394165"
+                },
+        "householdId":  "6af62a32d83643527b75e1e0",
+        "title":  "Flur und gemeinsame Räume reinigen",
+        "points":  {
+                       "$numberInt":  "2"
+                   },
+        "notes":  "Nur gemeinsam genutzte Räume reinigen; private Zimmer bleiben bei ihren Bewohnern.",
+        "weekday":  "TUESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb886b",
+                                 "6af647145c76ce4907cb886c"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-30T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b0870631455b5b801914690"
+                },
+        "householdId":  "6af62a32d83643527b75e1e0",
+        "title":  "Gemeinsame Abfälle und Wertstoffe entsorgen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Abfälle trennen, volle Behälter leeren und neue Säcke einsetzen. Glas und Papier gemäss örtlichen Sammelregeln abgeben.",
+        "weekday":  "WEDNESDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb886c",
+                                 "6af647145c76ce4907cb886b"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-12-01T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706396b84ed8a6274767"
+                },
+        "householdId":  "6af62a32d83643527b75e1e0",
+        "title":  "Kühlschrank kontrollieren und auswischen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "",
+        "weekday":  "THURSDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb886b",
+                                 "6af647145c76ce4907cb886c"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-25T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b08706343ab8143b2744e95"
+                },
+        "householdId":  "6af62a32d83643527b75e1e0",
+        "title":  "Staubrunde durch die Gemeinschaftsräume",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Erreichbare Regale, Fensterbänke und gemeinsam genutzte Ablagen feucht abstauben.",
+        "weekday":  "FRIDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb886c",
+                                 "6af647145c76ce4907cb886b"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-26T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    },
+    {
+        "_id":  {
+                    "$oid":  "6b087063ad39e5a3c1f045dc"
+                },
+        "householdId":  "6af62a32d83643527b75e1e0",
+        "title":  "Küchentücher und Badvorleger auffrischen",
+        "points":  {
+                       "$numberInt":  "1"
+                   },
+        "notes":  "Gemeinsam genutzte Tücher und Lappen wechseln und passend waschen; saubere Textilien bereitstellen.",
+        "weekday":  "SATURDAY",
+        "orderedMemberIds":  [
+                                 "6af647145c76ce4907cb886b",
+                                 "6af647145c76ce4907cb886c"
+                             ],
+        "nextMemberIndex":  {
+                                "$numberInt":  "0"
+                            },
+        "nextDueDate":  {
+                            "$date":  "2026-11-27T23:00:00.000Z"
+                        },
+        "currentChoreId":  null,
+        "active":  true,
+        "version":  {
+                        "$numberLong":  "0"
+                    }
+    }
+]

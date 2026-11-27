@@ -440,3 +440,18 @@ Die KI verarbeitet diese Angaben und erstellt einen strukturierten Vorschlag mit
 Der generierte Entwurf kann vor der Übernahme überprüft und angepasst werden. Nach der Bestätigung wird die WG erstellt und ein Einladungscode für die weiteren WG-Mitglieder bereitgestellt.
 
 Ziel dieser Funktion ist es, die Erstellung einer neuen WG mit möglichst geringem manuellem Aufwand zu ermöglichen.
+
+# Implementierung
+
+## Backend-Authentifizierung
+
+Das Spring-Boot-Backend validiert Auth0-Access-Tokens als OAuth2 Resource Server.
+Die bestehenden API-Endpunkte benötigen einen gültigen RS256-Bearer-Token mit
+passendem Issuer und der Audience `https://api.roomies.example`.
+Konfiguration, Postman-Beispiele und Testumfang stehen in
+[Backend-Authentifizierung](doc/backend-authentication.md); Platzhalter für die
+benötigten Umgebungsvariablen enthält [.env.example](.env.example).
+
+Die Tokenweitergabe aus dem separaten Frontend, Member-Zuordnung und
+Household-/Rollenrechte folgen in weiteren Issues. Frontend-Anfragen ohne Token
+erhalten bis dahin HTTP 401.
