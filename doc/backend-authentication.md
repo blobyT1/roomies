@@ -13,12 +13,15 @@ Diese Umgebungsvariablen vor dem Backend-Start setzen:
 MONGODB_URI=deine-bisherige-mongodb-verbindungszeichenfolge
 AUTH0_DOMAIN=dein-tatsaechlicher-tenant.eu.auth0.com
 AUTH0_AUDIENCE=https://api.roomies.example
+ROOMIES_DEMO_SUB=auth0|replace-with-your-user-id
 ```
 
 `.env.example` enthält ausschliesslich Platzhalter. Die echte `.env` bleibt
-ignoriert und wird nicht verändert. Spring Boot lädt `.env` nicht automatisch:
-die Werte über die vorhandene IDE-Run-Konfiguration oder die Prozessumgebung
-bereitstellen. Für die Authentifizierung ist kein Auth0-Client-Secret im Backend
+ignoriert und wird nicht überschrieben. Die Startkonfiguration lädt die gemeinsame
+`.env` zusammen mit `.env.demo` oder `.env.real` für Modus, Datenbank und Port.
+Java lädt `.env` nicht automatisch; die VS-Code-Konfiguration setzt `envFile`
+explizit, die JAR-Variante verwendet einen Spring-Konfigurationsimport.
+Für die Authentifizierung ist kein Auth0-Client-Secret im Backend
 nötig. Fehlende Konfiguration wird nicht durch einen ungeschützten Modus ersetzt.
 
 `AUTH0_DOMAIN` ist nur der Hostname des tatsächlichen Auth0-Tenants, ohne
@@ -40,8 +43,11 @@ nicht die Auth0-Client-ID und nicht die lokale Backend-URL.
 
 `SecurityConfiguration` konfiguriert eine zentrale `SecurityFilterChain`:
 
-- Alle bestehenden Controller benötigen Authentifizierung; noch keine Rollenchecks.
+- Alle bestehenden Controller benötigen Authentifizierung. In DEMO muss die
+  verifizierte Auth0-`sub` zusätzlich `ROOMIES_DEMO_SUB` entsprechen. In REAL
+  werden gültig authentifizierte Benutzer ohne manuelle Freigabe akzeptiert.
 - Fehlender, ungültiger oder nicht vertrauenswürdiger Bearer-Token ergibt HTTP 401.
+- Ein gültiger Token einer anderen Identität ergibt in DEMO HTTP 403.
 - Keine Form- oder Basic-Anmeldung und keine eigene Passwortverwaltung.
 - `SessionCreationPolicy.STATELESS`: Jeder API-Aufruf benötigt seinen Token;
   eine erfolgreiche Anfrage erzeugt keine Login-Session für spätere Aufrufe.
@@ -95,7 +101,7 @@ einen ausschliesslich in den Testquellen vorhandenen Beispielcontroller.
    Authorization: Bearer <ACCESS_TOKEN>
    ```
 
-5. Dieselbe GET-Anfrage erneut senden: Mit gültigem Token und erreichbarer MongoDB
+5. Dieselbe GET-Anfrage erneut senden: Mit gültigem Token, in DEMO passender `sub` und erreichbarer MongoDB
    wird die bisherige Haushaltsliste mit HTTP **200** geliefert.
 6. Einen veränderten oder ausreichend lange abgelaufenen Token einsetzen:
    Erwartet wird **401**. Die Standard-Uhrentoleranz beim Ablauf berücksichtigen.
@@ -155,21 +161,23 @@ kann dabei eine lokale Verbindungswarnung ausgeben; es werden keine Daten abgefr
 
 ## Nächste Issues und Grenzen
 
-Das Frontend sendet seinen Auth0-Access-Token noch nicht an das Backend. Seine
-API-Aufrufe erhalten deshalb vorerst **401**, wie für diesen Entwicklungsschritt
-vorgesehen. Im nächsten Frontend-Issue sind API-Audience, Tokenbeschaffung und
-Weitergabe des Bearer-Headers umzusetzen. Bei direkten Browseraufrufen auf eine
+Frontend-Aufrufe ohne gültigen Bearer-Token erhalten **401**. In DEMO erhalten
+andere Identitäten trotz gültigem Token **403**. Die Tokenweitergabe und Auswahl
+der Zielumgebung werden im separaten Frontend gepflegt. Bei direkten Browseraufrufen auf eine
 andere Origin muss zudem eine passende CORS-Konfiguration abgestimmt werden;
 dieses Issue fügt keine pauschale Freigabe von Origins hinzu.
 
 Noch nicht implementiert: Zuordnung von `sub` zu Member, Household-Onboarding,
-Household-Isolation und Rollenrechte sowie Trennung von Demo- und Nutzerdaten.
-Jeder für diese API gültig authentifizierte Benutzer kann zunächst die bestehenden
-Endpunkte erreichen. Clientseitige Member-IDs bleiben bis zum Folgeissue Teil der
+Household-Isolation und Rollenrechte. Die Trennung von Demo- und Nutzerdaten
+erfolgt über separat konfigurierte Instanzen und Datenbanken. DEMO bleibt privat,
+REAL akzeptiert gültig authentifizierte Benutzer ohne Allowlist. Clientseitige Member-IDs bleiben bis zum Folgeissue Teil der
 bisherigen lokalen Geschäftslogik und sind noch kein Identitätsnachweis.
 
 Die automatisierten Tests verwenden echte lokale Signaturen, aber keinen echten
 Auth0-Tenant. Ein tatsächlicher Auth0-/Postman-End-to-End-Test bleibt manuell.
+
+Startkonfiguration und die private DEMO-Regel stehen in
+[DEMO und REAL getrennt betreiben](demo-real-environments.md).
 
 ## Technische Referenzen
 

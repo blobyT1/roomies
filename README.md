@@ -452,6 +452,18 @@ Konfiguration, Postman-Beispiele und Testumfang stehen in
 [Backend-Authentifizierung](doc/backend-authentication.md); Platzhalter für die
 benötigten Umgebungsvariablen enthält [.env.example](.env.example).
 
-Die Tokenweitergabe aus dem separaten Frontend, Member-Zuordnung und
-Household-/Rollenrechte folgen in weiteren Issues. Frontend-Anfragen ohne Token
-erhalten bis dahin HTTP 401.
+Frontend-Anfragen ohne gültigen Token erhalten HTTP 401. Die Tokenweitergabe
+wird im separaten Frontend gepflegt; Member-Zuordnung und Household-/Rollenrechte
+folgen in weiteren Issues.
+
+## DEMO und REAL
+
+Dieselbe Anwendung kann als zwei getrennte Prozesse betrieben werden:
+`DEMO` mit der bestehenden Datenbank `Roomies` und `REAL` mit `RoomiesReal`.
+Die gemeinsamen Auth0-/MongoDB-Werte stehen in `.env`; `.env.demo` und `.env.real`
+enthalten nur Modus, Datenbank und Port. Ungültige Datenbankzuordnungen verhindern
+den Start. DEMO ist über `ROOMIES_DEMO_SUB` auf die eigene Auth0-Identität beschränkt;
+REAL akzeptiert alle gültig authentifizierten Benutzer ohne manuelle Freigabeliste.
+
+Beispielkonfigurationen, Startanleitungen für Windows/VS Code und Testumfang
+stehen in [DEMO und REAL getrennt betreiben](doc/demo-real-environments.md).

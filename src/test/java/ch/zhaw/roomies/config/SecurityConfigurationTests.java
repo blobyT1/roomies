@@ -66,9 +66,13 @@ import org.springframework.data.mongodb.core.MongoTemplate;
         ExpenseShareController.class, MongoTestController.class
 }, properties = {
         "AUTH0_DOMAIN=roomies-test.invalid",
-        "AUTH0_AUDIENCE=https://api.roomies.example"
+        "AUTH0_AUDIENCE=https://api.roomies.example",
+        "ROOMIES_MODE=DEMO",
+        "ROOMIES_DB_NAME=Roomies",
+        "ROOMIES_DEMO_SUB=auth0|test-user"
 })
-@Import({SecurityConfiguration.class, SecurityConfigurationTests.IdentityController.class})
+@Import({SecurityConfiguration.class, RoomiesEnvironmentConfiguration.class,
+        SecurityConfigurationTests.IdentityController.class})
 class SecurityConfigurationTests {
     private static final String ISSUER = "https://roomies-test.invalid/";
     private static final String AUDIENCE = "https://api.roomies.example";
@@ -199,6 +203,74 @@ class SecurityConfigurationTests {
     @Test
     void unsignedTokenReturns401() throws Exception {
         assertRejected(new PlainJWT(claims().build()).serialize());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "/api/households", "/api/members", "/api/shopping-items", "/api/chores",
+            "/api/chore-rotations?householdId=wg", "/api/expenses", "/api/expense-shares",
+            "/api/chores/aggregation/status?householdId=wg",
+            "/api/expense-shares/aggregation/payments?memberId=member", "/testmongodb"
+    })
+    void validTokenFromSubjectOutsideEnvironmentReturns403BeforeDataAccess(String path) throws Exception {
+        String token = sign(claims().subject("auth0|real-environment-user").build());
+        mvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(households, members, shoppingItems, chores, expenses, shares,
+                memberService, shoppingItemService, choreService, rotationService, expenseService, shareService, mongoTemplate);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "POST /api/households", "POST /api/members", "POST /api/shopping-items",
+            "POST /api/chores", "POST /api/chore-rotations", "POST /api/expenses",
+            "PUT /api/chores/chore/assign?memberId=member",
+            "PUT /api/chores/chore/complete?memberId=member",
+            "PUT /api/shopping-items/item/buy", "PUT /api/expense-shares/share/pay"
+    })
+    void unauthorizedSubjectCannotWriteEvenWithValidJwt(String methodAndPath) throws Exception {
+        String[] parts = methodAndPath.split(" ", 2);
+        String token = sign(claims().subject("auth0|real-environment-user").build());
+        mvc.perform(request(HttpMethod.valueOf(parts[0]), parts[1])
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(households, memberService, shoppingItemService, choreService,
+                rotationService, expenseService, shareService);
+    }
+
+    @Test
+    void clientHeadersAndParametersCannotOverrideVerifiedSubject() throws Exception {
+        String token = sign(claims().subject("auth0|not-allowed").claim("email", "allowed@example.org").build());
+        mvc.perform(get("/api/households").header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .header("X-Auth0-Subject", SUBJECT).header("X-Roomies-Mode", "DEMO")
+                .param("memberId", SUBJECT).param("householdId", "wg").param("sub", SUBJECT))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(households);
+    }
+
+    @Test
+    void missingSubjectInOtherwiseValidJwtReturns403() throws Exception {
+        mvc.perform(get("/api/households").header(HttpHeaders.AUTHORIZATION,
+                "Bearer " + sign(claims().subject(null).build())))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(households);
+    }
+
+    @Test
+    void subjectMatchingIsCaseSensitive() throws Exception {
+        mvc.perform(get("/api/households").header(HttpHeaders.AUTHORIZATION,
+                "Bearer " + sign(claims().subject("auth0|TEST-USER").build())))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(households);
+    }
+
+    @Test
+    void anotherSubjectCannotAccessPrivateDemo() throws Exception {
+        String token = sign(claims().subject("google-oauth2|other-allowed-user").build());
+        mvc.perform(get("/api/households").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(households);
     }
 
     @Test
