@@ -1,5 +1,9 @@
 package ch.zhaw.roomies.model;
 
+import java.time.LocalDateTime;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -28,4 +32,22 @@ public class Member {
     private String householdId;
 
     private String auth0UserId;
+    private MemberStatus status = MemberStatus.ACTIVE;
+    private LocalDateTime leftAt;
+
+    public MemberStatus getStatus() {
+        return status == null ? MemberStatus.ACTIVE : status;
+    }
+
+    @JsonIgnore
+    public boolean isActive() {
+        return getStatus() == MemberStatus.ACTIVE;
+    }
+
+    public static Member linkedToAuth0(String name, String email, String householdId, String subject, MemberRole role) {
+        Member member = new Member(name, email, householdId);
+        member.auth0UserId = subject;
+        member.role = role;
+        return member;
+    }
 }

@@ -13,12 +13,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import ch.zhaw.roomies.model.ShoppingItem;
 import ch.zhaw.roomies.model.ShoppingItemCreateDTO;
 import ch.zhaw.roomies.model.ShoppingItemStatus;
 import ch.zhaw.roomies.repository.ShoppingItemRepository;
 import ch.zhaw.roomies.service.ShoppingItemService;
+import ch.zhaw.roomies.service.HouseholdAccessService;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -28,9 +30,11 @@ public class ShoppingItemController {
 
     private final ShoppingItemRepository shoppingItemRepository;
     private final ShoppingItemService shoppingItemService;
+    private final HouseholdAccessService access;
 
     @PostMapping
     public ResponseEntity<ShoppingItem> createShoppingItem(@RequestBody ShoppingItemCreateDTO shoppingItemDTO) {
+        access.checkMembership(shoppingItemDTO.getHouseholdId());
         try {
             Optional<ShoppingItem> shoppingItem = shoppingItemService.createShoppingItem(
                     shoppingItemDTO.getName(), shoppingItemDTO.getQuantity(),
@@ -58,6 +62,17 @@ public class ShoppingItemController {
             }
         }
 
+        if (access.isReal()) {
+            if (householdId == null) {
+                List<String> ids = access.householdIds();
+                if (ids.isEmpty()) {
+                    return ResponseEntity.ok(List.of());
+                }
+                return ResponseEntity.ok(itemStatus == null ? shoppingItemRepository.findByHouseholdIdIn(ids)
+                        : shoppingItemRepository.findByHouseholdIdInAndStatus(ids, itemStatus));
+            }
+            access.requireMember(householdId);
+        }
         List<ShoppingItem> shoppingItems;
         if (householdId != null && itemStatus != null) {
             shoppingItems = shoppingItemRepository.findByHouseholdIdAndStatus(householdId, itemStatus);
@@ -76,6 +91,7 @@ public class ShoppingItemController {
     public ResponseEntity<ShoppingItem> getShoppingItemById(@PathVariable String id) {
         Optional<ShoppingItem> shoppingItem = shoppingItemRepository.findById(id);
         if (shoppingItem.isPresent()) {
+            access.checkMembership(shoppingItem.get().getHouseholdId());
             return new ResponseEntity<>(shoppingItem.get(), HttpStatus.OK);
         } else {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
@@ -84,6 +100,11 @@ public class ShoppingItemController {
 
     @PutMapping("/{id}/buy")
     public ResponseEntity<ShoppingItem> buyShoppingItem(@PathVariable String id) {
+        if (access.isReal()) {
+            ShoppingItem item = shoppingItemRepository.findById(id)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+            access.requireMember(item.getHouseholdId());
+        }
         try {
             Optional<ShoppingItem> shoppingItem = shoppingItemService.buyShoppingItem(id);
             if (shoppingItem.isPresent()) {

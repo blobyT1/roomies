@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import com.mongodb.client.result.UpdateResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -27,13 +28,16 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.transaction.support.TransactionOperations;
 
+import ch.zhaw.roomies.config.RoomiesEnvironment;
 import ch.zhaw.roomies.model.Chore;
 import ch.zhaw.roomies.model.ChoreRotation;
 import ch.zhaw.roomies.model.ChoreRotationCreateDTO;
 import ch.zhaw.roomies.model.ChoreStatus;
 import ch.zhaw.roomies.model.ChoreStatusAggregationDTO;
 import ch.zhaw.roomies.model.Member;
+import ch.zhaw.roomies.model.MemberStatus;
 import ch.zhaw.roomies.repository.ChoreRepository;
 import ch.zhaw.roomies.repository.ChoreRotationRepository;
 import ch.zhaw.roomies.repository.HouseholdRepository;
@@ -46,6 +50,8 @@ class ChoreRotationServiceTests {
     private final MemberRepository members = mock(MemberRepository.class);
     private final MongoTemplate mongo = mock(MongoTemplate.class);
     private final Clock clock = mock(Clock.class);
+    private final MemberEligibility demoEligibility =
+            new MemberEligibility(new RoomiesEnvironment("DEMO", "Roomies", ""), members, Optional.empty());
     private final Map<String, ChoreRotation> rotationDocuments = new HashMap<>();
     private final Map<String, Chore> choreDocuments = new HashMap<>();
     private ChoreRotationService service;
@@ -58,8 +64,8 @@ class ChoreRotationServiceTests {
         setTime("2026-11-22T12:00:00"); // Sunday, Zurich.
         when(clock.getZone()).thenReturn(ZoneId.of("Europe/Zurich"));
         when(clock.instant()).thenAnswer(invocation -> now.atZone(clock.getZone()).toInstant());
-        service = new ChoreRotationService(rotations, chores, households, members, mongo, clock);
-        choreService = new ChoreService(chores, households, members, service);
+        service = new ChoreRotationService(rotations, chores, households, members, mongo, clock, demoEligibility);
+        choreService = new ChoreService(chores, households, members, service, demoEligibility);
         when(households.existsById("wg")).thenReturn(true);
         for (String id : List.of("anna", "luca", "max", "sarah")) {
             when(members.findById(id)).thenReturn(Optional.of(new Member(id, id + "@example.org", "wg")));
@@ -280,7 +286,7 @@ class ChoreRotationServiceTests {
         ChoreRotation rotation = service.createRotation(request()).orElseThrow();
         setTime("2026-12-16T12:00:00");
         service.processDueRotations();
-        new ChoreRotationService(rotations, chores, households, members, mongo, clock).processDueRotations();
+        new ChoreRotationService(rotations, chores, households, members, mongo, clock, demoEligibility).processDueRotations();
         service.processDueRotations();
         ChoreRotation current = rotationDocuments.get(rotation.getId());
         assertEquals(LocalDate.of(2026, 12, 14), current.getNextDueDate());
@@ -395,6 +401,139 @@ class ChoreRotationServiceTests {
         now = LocalDateTime.parse(localTime);
     }
 
+    @Test
+    void reassignsCurrentChoreThenSkipsInactiveMembersInFutureWeeksWithoutDuplicateOccurrences() {
+        Map<String, Member> roster = useRealEligibility();
+        setTime("2026-11-23T10:00:00");
+        ChoreRotation plan = service.createRotation(request()).orElseThrow();
+        Chore initial = copy(choreDocuments.get(plan.getCurrentChoreId()));
+        deactivate(roster.get("anna"));
+        deactivate(roster.get("luca"));
+        service.handleInactiveMember("wg", "anna");
+
+        Chore same = choreDocuments.get(initial.getId());
+        assertEquals(List.of("anna", "luca", "max", "sarah"), rotationDocuments.get(plan.getId()).getOrderedMemberIds());
+        assertEquals(2, rotationDocuments.get(plan.getId()).getNextMemberIndex());
+        assertEquals("max", same.getAssignedMemberId());
+        assertEquals(initial.getDeadline(), same.getDeadline());
+        assertEquals(initial.getTitle(), same.getTitle());
+        assertEquals(ChoreStatus.ASSIGNED, same.getStatus());
+        assertEquals(1, choreDocuments.size());
+        service.processDueRotations();
+        assertEquals(1, choreDocuments.size());
+
+        choreService.completeChore(same.getId(), "max").orElseThrow();
+        assertEquals(3, rotationDocuments.get(plan.getId()).getNextMemberIndex());
+        assertEquals(LocalDate.of(2026, 11, 30), rotationDocuments.get(plan.getId()).getNextDueDate());
+        setTime("2026-11-30T10:00:00");
+        service.processDueRotations();
+        service.processDueRotations();
+        ChoreRotation next = rotationDocuments.get(plan.getId());
+        assertEquals("sarah", choreDocuments.get(next.getCurrentChoreId()).getAssignedMemberId());
+        choreService.completeChore(next.getCurrentChoreId(), "sarah").orElseThrow();
+        assertEquals(2, rotationDocuments.get(plan.getId()).getNextMemberIndex());
+        assertEquals(ChoreStatus.DONE, choreDocuments.get(initial.getId()).getStatus());
+        assertEquals("max", choreDocuments.get(initial.getId()).getAssignedMemberId());
+        assertEquals(2, choreDocuments.size());
+    }
+
+    @Test
+    void rotationPausesWithSameOpenChoreIfNobodyRemainsEligible() {
+        Map<String, Member> roster = useRealEligibility();
+        setTime("2026-11-23T10:00:00");
+        ChoreRotation plan = service.createRotation(request()).orElseThrow();
+        for (Member member : roster.values()) {
+            deactivate(member);
+        }
+        service.handleInactiveMember("wg", "anna");
+        Chore current = choreDocuments.get(plan.getCurrentChoreId());
+        assertEquals(ChoreStatus.OPEN, current.getStatus());
+        assertNull(current.getAssignedMemberId());
+        assertEquals(plan.getNextDueDate(), current.getDeadline());
+        assertFalse(rotationDocuments.get(plan.getId()).isActive());
+        assertEquals(plan.getCurrentChoreId(), rotationDocuments.get(plan.getId()).getCurrentChoreId());
+        setTime("2026-12-07T10:00:00");
+        service.processDueRotations();
+        assertEquals(1, choreDocuments.size());
+    }
+
+    @Test
+    void schedulerSkipsInactiveMemberAtClaimAndDoesNotAlterCompletedHistory() {
+        Map<String, Member> roster = useRealEligibility();
+        ChoreRotation plan = service.createRotation(request()).orElseThrow();
+        deactivate(roster.get("anna"));
+        setTime("2026-11-23T10:00:00");
+        service.processDueRotations();
+        Chore original = choreDocuments.get(rotationDocuments.get(plan.getId()).getCurrentChoreId());
+        assertEquals("luca", original.getAssignedMemberId());
+        choreService.completeChore(original.getId(), "luca").orElseThrow();
+        LocalDateTime completedAt = original.getCompletedAt();
+        deactivate(roster.get("luca"));
+        service.handleInactiveMember("wg", "luca");
+        assertEquals(ChoreStatus.DONE, original.getStatus());
+        assertEquals("luca", original.getAssignedMemberId());
+        assertNotNull(completedAt);
+        assertEquals(completedAt, original.getCompletedAt());
+        verify(mongo, never()).updateFirst(any(Query.class), any(Update.class), eq(Chore.class));
+    }
+
+    @Test
+    void cannotCreateRotationWithAnInactiveMember() {
+        Map<String, Member> roster = useRealEligibility();
+        deactivate(roster.get("luca"));
+        assertThrows(IllegalArgumentException.class, () -> service.createRotation(request()));
+        verify(rotations, never()).save(any(ChoreRotation.class));
+        verify(chores, never()).insert(any(Chore.class));
+    }
+
+    private Map<String, Member> useRealEligibility() {
+        Map<String, Member> roster = new HashMap<>();
+        for (String id : List.of("anna", "luca", "max", "sarah")) {
+            Member member = new Member(id, id + "@example.org", "wg");
+            ReflectionTestUtils.setField(member, "id", id);
+            roster.put(id, member);
+            when(members.findById(id)).thenReturn(Optional.of(member));
+            when(members.touchActiveMember(id)).thenAnswer(call -> member.isActive() ? 1L : 0L);
+        }
+        when(members.findAllById(any())).thenAnswer(call -> {
+            List<Member> result = new ArrayList<>();
+            for (String id : call.<Iterable<String>>getArgument(0)) {
+                result.add(roster.get(id));
+            }
+            return result;
+        });
+        when(rotations.findActivePlansForMember(eq("wg"), anyString())).thenAnswer(call ->
+                rotationDocuments.values().stream()
+                        .filter(plan -> plan.isActive() && plan.getOrderedMemberIds().contains(call.<String>getArgument(1)))
+                        .map(this::copy).toList());
+        when(mongo.updateFirst(any(Query.class), any(Update.class), eq(Chore.class))).thenAnswer(call -> {
+            var query = call.getArgument(0, Query.class).getQueryObject();
+            var operations = call.getArgument(1, Update.class).getUpdateObject();
+            Chore chore = choreDocuments.get(query.getString("_id"));
+            assertEquals(chore.getRotationId(), query.getString("rotationId"));
+            assertEquals(ChoreStatus.ASSIGNED, query.get("status"));
+            assertEquals(chore.getAssignedMemberId(), query.getString("assignedMemberId"));
+            var changes = operations.get("$set", org.bson.Document.class);
+            if (changes.containsKey("status")) {
+                chore.setStatus(changes.get("status", ChoreStatus.class));
+                assertTrue(operations.get("$unset", org.bson.Document.class).containsKey("assignedMemberId"));
+                chore.setAssignedMemberId(null);
+            } else {
+                chore.setAssignedMemberId(changes.getString("assignedMemberId"));
+            }
+            return UpdateResult.acknowledged(1, 1L, null);
+        });
+        var eligibility = new MemberEligibility(new RoomiesEnvironment("REAL", "RoomiesReal", ""), members,
+                Optional.of(TransactionOperations.withoutTransaction()));
+        service = new ChoreRotationService(rotations, chores, households, members, mongo, clock, eligibility);
+        choreService = new ChoreService(chores, households, members, service, eligibility);
+        return roster;
+    }
+
+    private void deactivate(Member member) {
+        ReflectionTestUtils.setField(member, "status", MemberStatus.INACTIVE);
+    }
+
     private ChoreRotationCreateDTO request() {
         ChoreRotationCreateDTO dto = new ChoreRotationCreateDTO();
         ReflectionTestUtils.setField(dto, "title", "Clean WC");
@@ -413,6 +552,9 @@ class ChoreRotationServiceTests {
         copy.setNotes(original.getNotes());
         copy.setNextMemberIndex(original.getNextMemberIndex());
         copy.setCurrentChoreId(original.getCurrentChoreId());
+        if (!original.isActive()) {
+            copy.pause();
+        }
         return copy;
     }
 

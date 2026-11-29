@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.zhaw.roomies.model.ChoreRotation;
 import ch.zhaw.roomies.model.ChoreRotationCreateDTO;
 import ch.zhaw.roomies.service.ChoreRotationService;
+import ch.zhaw.roomies.service.HouseholdAccessService;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -22,9 +23,11 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ChoreRotationController {
     private final ChoreRotationService choreRotationService;
+    private final HouseholdAccessService access;
 
     @PostMapping
     public ResponseEntity<ChoreRotation> createRotation(@RequestBody ChoreRotationCreateDTO dto) {
+        access.checkMembership(dto.getHouseholdId());
         try {
             Optional<ChoreRotation> rotation = choreRotationService.createRotation(dto);
             return rotation.map(value -> new ResponseEntity<>(value, HttpStatus.CREATED))
@@ -36,6 +39,7 @@ public class ChoreRotationController {
 
     @GetMapping
     public ResponseEntity<List<ChoreRotation>> getRotations(@RequestParam String householdId) {
+        access.checkMembership(householdId);
         try {
             Optional<List<ChoreRotation>> rotations = choreRotationService.getRotations(householdId);
             return rotations.map(value -> new ResponseEntity<>(value, HttpStatus.OK))

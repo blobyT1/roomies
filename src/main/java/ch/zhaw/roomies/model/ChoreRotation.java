@@ -55,4 +55,8 @@ public class ChoreRotation {
     // Prevent two processes from advancing or claiming the same plan independently.
     @Version
     private Long version;
+
+    public void pause() {
+        active = false;
+    }
 }

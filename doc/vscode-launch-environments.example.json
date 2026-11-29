@@ -1,0 +1,23 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Roomies DEMO (8080)",
+      "request": "launch",
+      "mainClass": "ch.zhaw.roomies.RoomiesApplication",
+      "projectName": "roomies",
+      "envFile": ["${workspaceFolder}/.env", "${workspaceFolder}/.env.demo"],
+      "console": "integratedTerminal"
+    },
+    {
+      "type": "java",
+      "name": "Roomies REAL (8081)",
+      "request": "launch",
+      "mainClass": "ch.zhaw.roomies.RoomiesApplication",
+      "projectName": "roomies",
+      "envFile": ["${workspaceFolder}/.env", "${workspaceFolder}/.env.real"],
+      "console": "integratedTerminal"
+    }
+  ]
+}

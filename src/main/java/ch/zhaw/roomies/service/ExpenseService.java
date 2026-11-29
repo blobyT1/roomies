@@ -23,6 +23,7 @@ public class ExpenseService {
     private final ExpenseRepository expenseRepository;
     private final MemberRepository memberRepository;
     private final ExpenseShareRepository expenseShareRepository;
+    private final MemberEligibility eligibility;
 
     public Optional<Expense> createExpense(String title, Double amount, LocalDate date,
             LocalDate deadline, String notes, String createdByMemberId) {
@@ -30,6 +31,11 @@ public class ExpenseService {
     }
 
     public Optional<Expense> createExpense(String title, Double amount, LocalDate date,
+            LocalDate deadline, String notes, String createdByMemberId, List<String> memberIds) {
+        return eligibility.execute(() -> create(title, amount, date, deadline, notes, createdByMemberId, memberIds));
+    }
+
+    private Optional<Expense> create(String title, Double amount, LocalDate date,
             LocalDate deadline, String notes, String createdByMemberId, List<String> memberIds) {
         if (title == null || title.isBlank() || amount == null || !Double.isFinite(amount) || amount <= 0
                 || date == null || createdByMemberId == null || createdByMemberId.isBlank()) {
@@ -66,6 +72,7 @@ public class ExpenseService {
                 if (!creator.get().getHouseholdId().equals(member.get().getHouseholdId())) {
                     throw new IllegalArgumentException("Selected members must belong to the creator's household.");
                 }
+                eligibility.lockActive(member.get().getId());
             }
 
             long totalCents = toCents(amount);
@@ -82,9 +89,11 @@ public class ExpenseService {
             }
         }
 
+        if (memberIds == null || !memberIds.contains(createdByMemberId)) {
+            eligibility.lockActive(createdByMemberId);
+        }
         Expense expense = new Expense(null, title, amount, date, deadline,
                 notes == null ? "" : notes, createdByMemberId);
-        // Expense and shares are separate writes; there is no multi-document transaction yet.
         Expense savedExpense = expenseRepository.save(expense);
         if (memberIds != null) {
             List<ExpenseShare> shares = new ArrayList<>();

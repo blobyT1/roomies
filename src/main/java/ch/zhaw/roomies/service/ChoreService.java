@@ -23,6 +23,7 @@ public class ChoreService {
     private final HouseholdRepository householdRepository;
     private final MemberRepository memberRepository;
     private final ChoreRotationService choreRotationService;
+    private final MemberEligibility eligibility;
 
     public Optional<List<ChoreStatusAggregationDTO>> getStatusAggregation(String householdId) {
         if (householdId == null || householdId.isBlank()) {
@@ -53,6 +54,10 @@ public class ChoreService {
     }
 
     public Optional<Chore> assignChore(String id, String memberId) {
+        return eligibility.execute(() -> assign(id, memberId));
+    }
+
+    private Optional<Chore> assign(String id, String memberId) {
         if (memberId == null || memberId.isBlank()) {
             throw new IllegalArgumentException("MemberId is required.");
         }
@@ -74,12 +79,20 @@ public class ChoreService {
             throw new IllegalArgumentException("Only open chores can be assigned to a member of the same household.");
         }
 
+        if (eligibility.isReal() && chore.getRotationId() != null) {
+            throw new IllegalArgumentException("Recurring chores are assigned by their rotation.");
+        }
+        eligibility.lockActive(member.getId());
         chore.setAssignedMemberId(memberId);
         chore.setStatus(ChoreStatus.ASSIGNED);
         return Optional.of(choreRepository.save(chore));
     }
 
     public Optional<Chore> completeChore(String id, String memberId) {
+        return eligibility.execute(() -> complete(id, memberId));
+    }
+
+    private Optional<Chore> complete(String id, String memberId) {
         if (memberId == null || memberId.isBlank()) {
             throw new IllegalArgumentException("MemberId is required.");
         }
@@ -102,6 +115,7 @@ public class ChoreService {
             throw new IllegalArgumentException("Only the assigned member of the same household can complete an assigned chore.");
         }
 
+        eligibility.lockActive(member.getId());
         if (chore.getRotationId() != null) {
             return Optional.of(choreRotationService.completeOccurrence(chore));
         }
