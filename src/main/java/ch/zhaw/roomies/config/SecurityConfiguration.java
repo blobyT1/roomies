@@ -40,6 +40,31 @@ public class SecurityConfiguration {
                                 pathPattern(HttpMethod.GET, "/api/onboarding/memberships"),
                                 pathPattern(HttpMethod.POST, "/api/onboarding/households/{id}/join-code/rotate"))
                                 .access(verifiedUser);
+                        authorize.requestMatchers(
+                                pathPattern(HttpMethod.GET, "/api/households"),
+                                pathPattern(HttpMethod.GET, "/api/households/{id}"),
+                                pathPattern(HttpMethod.GET, "/api/members"),
+                                pathPattern(HttpMethod.GET, "/api/members/{id}"),
+                                pathPattern(HttpMethod.GET, "/api/chores"),
+                                pathPattern(HttpMethod.POST, "/api/chores"),
+                                pathPattern(HttpMethod.GET, "/api/chores/{id}"),
+                                pathPattern(HttpMethod.GET, "/api/chores/aggregation/status"),
+                                pathPattern(HttpMethod.PUT, "/api/chores/{id}/assign"),
+                                pathPattern(HttpMethod.PUT, "/api/chores/{id}/complete"),
+                                pathPattern(HttpMethod.GET, "/api/chore-rotations"),
+                                pathPattern(HttpMethod.POST, "/api/chore-rotations"),
+                                pathPattern(HttpMethod.GET, "/api/shopping-items"),
+                                pathPattern(HttpMethod.POST, "/api/shopping-items"),
+                                pathPattern(HttpMethod.GET, "/api/shopping-items/{id}"),
+                                pathPattern(HttpMethod.PUT, "/api/shopping-items/{id}/buy"),
+                                pathPattern(HttpMethod.GET, "/api/expenses"),
+                                pathPattern(HttpMethod.POST, "/api/expenses"),
+                                pathPattern(HttpMethod.GET, "/api/expenses/{id}"),
+                                pathPattern(HttpMethod.GET, "/api/expense-shares"),
+                                pathPattern(HttpMethod.GET, "/api/expense-shares/{id}"),
+                                pathPattern(HttpMethod.GET, "/api/expense-shares/aggregation/payments"),
+                                pathPattern(HttpMethod.PUT, "/api/expense-shares/{id}/pay"))
+                                .access(verifiedUser);
                         authorize.anyRequest().denyAll();
                     } else {
                         authorize.requestMatchers(pathPattern("/api/onboarding/**")).denyAll();

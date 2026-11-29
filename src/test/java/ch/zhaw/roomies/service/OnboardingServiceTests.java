@@ -37,6 +37,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
 import ch.zhaw.roomies.model.Household;
+import ch.zhaw.roomies.config.RoomiesEnvironment;
 import ch.zhaw.roomies.model.Member;
 import ch.zhaw.roomies.model.MemberRole;
 import ch.zhaw.roomies.model.OnboardingRequests.CreateHousehold;
@@ -52,8 +53,9 @@ class OnboardingServiceTests {
     private final HouseholdRepository households = mock(HouseholdRepository.class);
     private final MemberRepository members = mock(MemberRepository.class);
     private final MongoTemplate mongo = mock(MongoTemplate.class);
+    private final HouseholdAccessService access = new HouseholdAccessService(new RoomiesEnvironment("REAL", "RoomiesReal", ""), members);
     private final OnboardingService onboarding =
-            new OnboardingService(households, members, mongo, TransactionOperations.withoutTransaction(), codes, clock);
+            new OnboardingService(households, members, mongo, TransactionOperations.withoutTransaction(), codes, clock, access);
 
     @Test
     void createsHouseholdAndInitialAdminWithVerifiedSubject() {
@@ -88,7 +90,7 @@ class OnboardingServiceTests {
         ClientSession session = mock(ClientSession.class);
         when(factory.getSession(any(ClientSessionOptions.class))).thenReturn(session);
         var transactional = new OnboardingService(households, members, mongo,
-                new TransactionTemplate(new MongoTransactionManager(factory)), codes, clock);
+                new TransactionTemplate(new MongoTransactionManager(factory)), codes, clock, access);
         when(households.insert(any(Household.class))).thenReturn(household("wg"));
         when(members.insert(any(Member.class))).thenThrow(new DataAccessResourceFailureException("write failed"));
 

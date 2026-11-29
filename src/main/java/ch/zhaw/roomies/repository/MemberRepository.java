@@ -1,5 +1,6 @@
 package ch.zhaw.roomies.repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -10,6 +11,8 @@ import ch.zhaw.roomies.model.Member;
 import ch.zhaw.roomies.model.MemberRole;
 
 public interface MemberRepository extends MongoRepository<Member, String> {
+    List<Member> findByHouseholdIdIn(Collection<String> householdIds);
+
     List<Member> findByHouseholdId(String householdId);
 
     List<Member> findByRole(MemberRole role);

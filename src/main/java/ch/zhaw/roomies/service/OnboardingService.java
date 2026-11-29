@@ -48,6 +48,7 @@ public class OnboardingService {
     private final TransactionOperations onboardingTransactions;
     private final HouseholdJoinCodes joinCodes;
     private final Clock clock;
+    private final HouseholdAccessService access;
 
     public CreatedHousehold createHousehold(String subject, CreateHousehold request) {
         String displayName = required(request.displayName(), "displayName", 120);
@@ -113,10 +114,7 @@ public class OnboardingService {
     }
 
     public JoinCode rotateJoinCode(String subject, String householdId) {
-        if (members.findByAuth0UserIdAndHouseholdId(subject, householdId)
-                .filter(member -> member.getRole() == MemberRole.ADMIN).isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Household admin membership required.");
-        }
+        access.requireAdmin(subject, householdId);
         JoinCode code = joinCodes.generate();
         return withRetry(status -> {
             var result = mongo.updateFirst(Query.query(Criteria.where("_id").is(householdId)).collation(Collation.simple()),

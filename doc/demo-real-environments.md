@@ -8,8 +8,8 @@ Modus und Port unterscheiden sich. Die API-URLs und Rotationsregeln bleiben glei
 - **DEMO:** Nur die einmalig konfigurierte Auth0-User-ID `ROOMIES_DEMO_SUB` darf zugreifen.
   Andere gültig authentifizierte Benutzer erhalten HTTP 403.
 - **REAL:** Alle Benutzer mit gültigem Auth0-Access-Token und einer nichtleeren `sub`
-  dürfen die Onboarding-Routen verwenden. Die bisherigen REAL-Routen bleiben
-  bis zur vollständigen WG-Autorisierung gesperrt.
+  dürfen die Onboarding-Routen verwenden. Die freigegebenen REAL-Funktionen für
+  WG-Daten prüfen zusätzlich Mitgliedschaft, Rolle und eigene Member-ID je nach Aktion.
 - Fehlende, abgelaufene oder ungültige Tokens ergeben in beiden Instanzen HTTP 401.
 
 Die zentrale SecurityFilterChain verwendet ausschliesslich die verifizierte JWT-Identität.
@@ -125,8 +125,9 @@ Die Konfiguration erzwingt die Trennung auch dann, wenn die URI einen anderen Da
    an Port 8081 aufrufen. Beide liefern HTTP 401.
 2. Mit dem Demo-Token liefert `GET /api/households` in DEMO die Demo-Haushalte.
    Mit einem anderen gültigen Token liefert DEMO HTTP 403.
-3. REAL liefert für `GET /api/households` trotz gültigem Token HTTP 403.
-   Die persönliche Mitgliedschaftsliste liegt unter `GET /api/onboarding/memberships`.
+3. Mit gültigem Token liefert REAL unter `GET /api/households` nur eigene WGs.
+   Ohne Mitgliedschaft liefert es `[]`. Die eigene Rolle und Member-ID stehen
+   unter `GET /api/onboarding/memberships`.
 4. Den REAL-Ablauf gemäss [WG-Onboarding](household-onboarding.md) prüfen.
    Beim REAL-Start legt MongoDB bei Bedarf die Collections für Haushalt und Member an,
    damit die Unique-Indizes vor den ersten Transaktionen bereitstehen.
@@ -141,9 +142,7 @@ nur temporäre Beispieldateien; echte Secrets werden nicht gelesen. MongoDB-Zugr
 gemockt, JWT-Signaturen werden mit lokalen Testschlüsseln geprüft. Die bestehenden
 Controller- und Rotationstests bleiben erhalten.
 
-REAL unterstützt jetzt die Gründung und den Beitritt zu einer WG sowie deren
-Einladungscode-Verwaltung. Eine nächste Aufgabe ergänzt WG- und Rollenprüfungen
-für die gesperrten REAL-Endpunkte.
+Für REAL gelten die [WG-Berechtigungen](household-authorization.md).
 
 Referenzen: [VS-Code-Java: mehrere envFile-Dateien](https://github.com/microsoft/vscode-java-debug/blob/main/Configuration.md),
 [Spring Boot: explizite Konfigurationsimporte](https://docs.spring.io/spring-boot/reference/features/external-config.html).

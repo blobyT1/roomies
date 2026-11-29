@@ -35,6 +35,8 @@ import ch.zhaw.roomies.model.OnboardingResponses.CreatedHousehold;
 import ch.zhaw.roomies.model.OnboardingResponses.JoinedHousehold;
 import ch.zhaw.roomies.model.Household;
 import ch.zhaw.roomies.repository.HouseholdRepository;
+import ch.zhaw.roomies.repository.MemberRepository;
+import ch.zhaw.roomies.service.HouseholdAccessService;
 import ch.zhaw.roomies.service.OnboardingService;
 
 import java.time.Instant;
@@ -44,17 +46,18 @@ class EnvironmentAccessIsolationTests {
     @CsvSource({
             "DEMO,Roomies,auth0|demo-user,200",
             "DEMO,Roomies,auth0|real-user,403",
-            "REAL,RoomiesReal,auth0|demo-user,403",
-            "REAL,RoomiesReal,auth0|newly-registered-user,403",
-            "REAL,RoomiesReal,google-oauth2|new-user,403"
+            "REAL,RoomiesReal,auth0|demo-user,200",
+            "REAL,RoomiesReal,auth0|newly-registered-user,200",
+            "REAL,RoomiesReal,google-oauth2|new-user,200"
     })
-    void legacyHouseholdRouteIsPrivateInDemoAndBlockedInReal(
+    void householdRouteIsPrivateInDemoAndReturnsEmptyForNewRealUsers(
             String mode, String database, String subject, int expectedStatus) {
         HouseholdRepository repository = mock(HouseholdRepository.class);
         when(repository.findAll()).thenReturn(List.of());
         new WebApplicationContextRunner()
                 .withUserConfiguration(SecurityConfiguration.class, RoomiesEnvironmentConfiguration.class, TestMvc.class)
                 .withBean(HouseholdRepository.class, () -> repository)
+                .withBean(MemberRepository.class, () -> mock(MemberRepository.class))
                 .withBean(OnboardingService.class, () -> mock(OnboardingService.class))
                 .withBean(JwtDecoder.class, () -> mock(JwtDecoder.class))
                 .withPropertyValues("roomies.mode=" + mode, "ROOMIES_DB_NAME=" + database,
@@ -67,7 +70,7 @@ class EnvironmentAccessIsolationTests {
                     verifyNoInteractions(repository);
                     mvc.perform(get("/api/households").with(jwt().jwt(token -> token.subject(subject))))
                             .andExpect(status().is(expectedStatus));
-                    if (expectedStatus == 200) {
+                    if (expectedStatus == 200 && "DEMO".equals(mode)) {
                         verify(repository).findAll();
                     } else {
                         verifyNoInteractions(repository);
@@ -97,6 +100,7 @@ class EnvironmentAccessIsolationTests {
         new WebApplicationContextRunner()
                 .withUserConfiguration(SecurityConfiguration.class, RoomiesEnvironmentConfiguration.class, TestMvc.class)
                 .withBean(HouseholdRepository.class, () -> repository)
+                .withBean(MemberRepository.class, () -> mock(MemberRepository.class))
                 .withBean(OnboardingService.class, () -> service)
                 .withBean(JwtDecoder.class, () -> decoder)
                 .withPropertyValues("roomies.mode=" + mode, "ROOMIES_DB_NAME=" + database,
@@ -116,13 +120,9 @@ class EnvironmentAccessIsolationTests {
                         return;
                     }
                     usingOnboarding(mvc, root, subject, service);
-                    for (String legacy : List.of("/api/households", "/api/members", "/api/shopping-items",
-                            "/api/chores", "/api/chore-rotations", "/api/expenses", "/api/expense-shares",
-                            "/api/chores/aggregation/status", "/api/expense-shares/aggregation/payments", "/testmongodb")) {
-                        mvc.perform(get(legacy).with(authenticated)).andExpect(status().isForbidden());
-                    }
+                    mvc.perform(get("/testmongodb").with(authenticated)).andExpect(status().isForbidden());
                     mvc.perform(post("/api/households").with(authenticated)).andExpect(status().isForbidden());
-                    mvc.perform(put("/api/chores/id/complete").with(authenticated)).andExpect(status().isForbidden());
+                    mvc.perform(post("/api/members").with(authenticated)).andExpect(status().isForbidden());
                     mvc.perform(get(root + "/unlisted").with(authenticated)).andExpect(status().isForbidden());
                     mvc.perform(put(root + "/memberships").with(authenticated)).andExpect(status().isForbidden());
                     verifyNoInteractions(repository);
@@ -158,7 +158,7 @@ class EnvironmentAccessIsolationTests {
 
     @TestConfiguration(proxyBeanMethods = false)
     @EnableWebMvc
-    @Import({HouseholdController.class, OnboardingController.class})
+    @Import({HouseholdController.class, OnboardingController.class, HouseholdAccessService.class})
     static class TestMvc {
     }
 }

@@ -17,6 +17,7 @@ import ch.zhaw.roomies.model.Member;
 import ch.zhaw.roomies.model.MemberCreateDTO;
 import ch.zhaw.roomies.model.MemberRole;
 import ch.zhaw.roomies.repository.MemberRepository;
+import ch.zhaw.roomies.service.HouseholdAccessService;
 import ch.zhaw.roomies.service.MemberService;
 import lombok.RequiredArgsConstructor;
 
@@ -26,6 +27,7 @@ import lombok.RequiredArgsConstructor;
 public class MemberController {
     private final MemberService memberService;
     private final MemberRepository memberRepository;
+    private final HouseholdAccessService access;
 
     @PostMapping
     public ResponseEntity<Member> createMember(@RequestBody MemberCreateDTO memberDTO) {
@@ -57,6 +59,14 @@ public class MemberController {
             }
         }
 
+        if (access.isReal()) {
+            if (householdId == null) {
+                MemberRole filter = memberRole;
+                return ResponseEntity.ok(access.authorizedMembers(null).stream()
+                        .filter(member -> filter == null || member.getRole() == filter).toList());
+            }
+            access.requireMember(householdId);
+        }
         List<Member> members;
         if (householdId != null && memberRole != null) {
             members = memberRepository.findByHouseholdIdAndRole(householdId, memberRole);
@@ -75,6 +85,7 @@ public class MemberController {
     public ResponseEntity<Member> getMemberById(@PathVariable String id) {
         Optional<Member> member = memberRepository.findById(id);
         if (member.isPresent()) {
+            access.checkMembership(member.get().getHouseholdId());
             return new ResponseEntity<>(member.get(), HttpStatus.OK);
         } else {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);

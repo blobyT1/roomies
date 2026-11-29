@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.zhaw.roomies.model.Household;
 import ch.zhaw.roomies.model.HouseholdCreateDTO;
 import ch.zhaw.roomies.repository.HouseholdRepository;
+import ch.zhaw.roomies.service.HouseholdAccessService;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -22,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class HouseholdController {
     private final HouseholdRepository householdRepository;
+    private final HouseholdAccessService access;
 
     @PostMapping
     public ResponseEntity<Household> createHousehold(@RequestBody HouseholdCreateDTO householdDTO) {
@@ -38,12 +40,19 @@ public class HouseholdController {
 
     @GetMapping
     public ResponseEntity<List<Household>> getAllHouseholds() {
-        List<Household> households = householdRepository.findAll();
+        List<Household> households;
+        if (access.isReal()) {
+            var ids = access.householdIds();
+            households = ids.isEmpty() ? List.of() : householdRepository.findAllById(ids);
+        } else {
+            households = householdRepository.findAll();
+        }
         return new ResponseEntity<>(households, HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<Household> getHouseholdById(@PathVariable String id) {
+        access.checkMembership(id);
         Optional<Household> household = householdRepository.findById(id);
         if (household.isPresent()) {
             return new ResponseEntity<>(household.get(), HttpStatus.OK);

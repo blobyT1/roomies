@@ -25,6 +25,7 @@ import ch.zhaw.roomies.model.ChoreStatus;
 import ch.zhaw.roomies.repository.ChoreRepository;
 import ch.zhaw.roomies.service.ChoreRotationService;
 import ch.zhaw.roomies.service.ChoreService;
+import ch.zhaw.roomies.service.HouseholdAccessService;
 
 class ChoreRotationControllerTests {
     private final ChoreRotationService rotations = mock(ChoreRotationService.class);
@@ -34,8 +35,9 @@ class ChoreRotationControllerTests {
 
     @BeforeEach
     void setUp() {
-        mvc = MockMvcBuilders.standaloneSetup(new ChoreRotationController(rotations),
-                new ChoreController(chores, choreRepository)).build();
+        var demoAccess = mock(HouseholdAccessService.class);
+        mvc = MockMvcBuilders.standaloneSetup(new ChoreRotationController(rotations, demoAccess),
+                new ChoreController(chores, choreRepository, demoAccess)).build();
     }
 
     @Test

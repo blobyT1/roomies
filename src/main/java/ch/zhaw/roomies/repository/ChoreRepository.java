@@ -1,5 +1,6 @@
 package ch.zhaw.roomies.repository;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.mongodb.repository.Aggregation;
@@ -10,6 +11,10 @@ import ch.zhaw.roomies.model.ChoreStatus;
 import ch.zhaw.roomies.model.ChoreStatusAggregationDTO;
 
 public interface ChoreRepository extends MongoRepository<Chore, String> {
+    List<Chore> findByHouseholdIdIn(Collection<String> householdIds);
+
+    List<Chore> findByHouseholdIdInAndStatus(Collection<String> householdIds, ChoreStatus status);
+
     List<Chore> findByHouseholdId(String householdId);
 
     List<Chore> findByAssignedMemberId(String assignedMemberId);

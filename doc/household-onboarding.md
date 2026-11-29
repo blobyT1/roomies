@@ -136,7 +136,7 @@ anschliessend **201**.
   ein Replica Set oder einen unterstützten Sharded Cluster.
   [MongoDB-Referenz zu Transaktionen](https://www.mongodb.com/docs/manual/core/transactions/)
 
-Ohne gültigen Token geben beide Umgebungen **401** zurück. Für gültige Tokens
-erlaubt REAL derzeit nur die vier angegebenen Methoden und Pfade. Die bisherigen
-REAL-Routen liefern **403**, bis die WG-Autorisierung umgesetzt ist. DEMO behält
-die bisherige Auth0-Zugriffsregel und sperrt die neuen Onboarding-Routen.
+Ohne gültigen Token geben beide Umgebungen **401** zurück. Nach der Gründung oder
+dem Beitritt stehen in REAL die freigegebenen WG-Funktionen für die eigene WG
+zur Verfügung. DEMO behält die Auth0-Zugriffsregel und sperrt die Onboarding-Routen.
+[WG-Berechtigungen](household-authorization.md)

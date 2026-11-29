@@ -463,8 +463,10 @@ Dieselbe Anwendung kann als zwei getrennte Prozesse betrieben werden:
 Die gemeinsamen Auth0-/MongoDB-Werte stehen in `.env`; `.env.demo` und `.env.real`
 enthalten nur Modus, Datenbank und Port. Ungültige Datenbankzuordnungen verhindern
 den Start. DEMO ist über `ROOMIES_DEMO_SUB` auf die eigene Auth0-Identität beschränkt;
-REAL akzeptiert gültig authentifizierte Benutzer auf den vier Onboarding-Routen.
-Die bisherigen REAL-API-Routen bleiben bis zur WG-Autorisierung gesperrt.
+REAL stellt Onboarding und WG-gebundene API-Funktionen bereit. Bei Zugriffen
+auf WG-Daten prüft das Backend die Mitgliedschaft und die nötigen Rechte anhand
+der verifizierten Auth0-Identität. Die Regeln und Postman-Beispiele stehen unter
+[WG-Berechtigungen](doc/household-authorization.md).
 
 Beispielkonfigurationen, Startanleitungen für Windows/VS Code und Testumfang
 stehen in [DEMO und REAL getrennt betreiben](doc/demo-real-environments.md).

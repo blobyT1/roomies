@@ -71,7 +71,7 @@ import org.springframework.data.mongodb.core.MongoTemplate;
         "ROOMIES_DB_NAME=Roomies",
         "ROOMIES_DEMO_SUB=auth0|test-user"
 })
-@Import({SecurityConfiguration.class, RoomiesEnvironmentConfiguration.class,
+@Import({SecurityConfiguration.class, RoomiesEnvironmentConfiguration.class, HouseholdAccessService.class,
         SecurityConfigurationTests.IdentityController.class})
 class SecurityConfigurationTests {
     private static final String ISSUER = "https://roomies-test.invalid/";
