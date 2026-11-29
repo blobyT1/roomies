@@ -18,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 public class ExpenseShareService {
     private final ExpenseShareRepository expenseShareRepository;
     private final MemberRepository memberRepository;
+    private final MemberEligibility eligibility;
 
     public Optional<List<ExpenseSharePaymentAggregationDTO>> getPaymentAggregation(String memberId) {
         if (memberId == null || memberId.isBlank()) {
@@ -32,6 +33,10 @@ public class ExpenseShareService {
     }
 
     public Optional<ExpenseShare> payExpenseShare(String id, String memberId) {
+        return eligibility.execute(() -> pay(id, memberId));
+    }
+
+    private Optional<ExpenseShare> pay(String id, String memberId) {
         if (memberId == null || memberId.isBlank()) {
             throw new IllegalArgumentException("MemberId is required.");
         }
@@ -46,6 +51,7 @@ public class ExpenseShareService {
             throw new IllegalArgumentException("Only the assigned member can confirm an open expense share.");
         }
 
+        eligibility.lockActive(memberId);
         share.setStatus(ExpenseShareStatus.PAID);
         share.setPaidAt(LocalDateTime.now());
         return Optional.of(expenseShareRepository.save(share));

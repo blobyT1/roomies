@@ -13,6 +13,7 @@ kann in mehreren WGs Mitglied sein und in jeder eine andere Rolle haben.
 | Eigene zugewiesene Chores abschliessen und eigene Ausgabenanteile bezahlen | Ja | Ja |
 | Ausgaben für die eigene Member-ID erfassen und mit Members derselben WG teilen | Ja | Ja |
 | Einladungscode der eigenen WG ersetzen | Nein | Ja |
+| Aktive MEMBER derselben WG [deaktivieren](member-deactivation.md) | Nein | Ja |
 
 WG-Gründung und Beitritt laufen über die Onboarding-API. Die bisherigen
 `POST /api/households` und `POST /api/members` sind in REAL auch für ADMIN gesperrt.
@@ -22,7 +23,7 @@ durch. Weitere Routen wie `/testmongodb` bleiben in REAL gesperrt.
 ## Datenumfang
 
 - Ungefilterte Listen für Haushalte, Members, Chores, Einkäufe, Ausgaben und
-  Ausgabenanteile liefern nur Datensätze aus den eigenen WGs. Ohne Mitgliedschaft
+  Ausgabenanteile liefern nur Datensätze aus WGs mit aktiver Mitgliedschaft. Ohne aktive Mitgliedschaft
   liefern diese Listen `[]`. Vorhandene Filter gelten innerhalb dieser Auswahl.
 - Chore-Rotationen und die Chore-Statusaggregation erwarten weiterhin
   `householdId`. Bei einem Abruf per Ressourcen-ID prüft das Backend die

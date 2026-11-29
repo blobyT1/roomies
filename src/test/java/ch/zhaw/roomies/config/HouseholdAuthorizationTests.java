@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -17,6 +18,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -24,6 +27,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import org.springframework.transaction.support.TransactionOperations;
 
 import ch.zhaw.roomies.controller.*;
 import ch.zhaw.roomies.model.*;
@@ -35,7 +39,8 @@ import ch.zhaw.roomies.service.*;
         properties = {"ROOMIES_MODE=REAL", "ROOMIES_DB_NAME=RoomiesReal",
                 "AUTH0_DOMAIN=roomies-test.invalid", "AUTH0_AUDIENCE=https://api.roomies.example"})
 @Import({SecurityConfiguration.class, RoomiesEnvironmentConfiguration.class, HouseholdAccessService.class,
-        MemberService.class, ChoreService.class, ShoppingItemService.class, ExpenseService.class, ExpenseShareService.class})
+        MemberService.class, ChoreService.class, ShoppingItemService.class, ExpenseService.class, ExpenseShareService.class,
+        MemberEligibility.class, ChoreRotationConfiguration.class, HouseholdAuthorizationTests.MockTransactions.class})
 class HouseholdAuthorizationTests {
     private static final String SUBJECT = "auth0|test-member";
     private static final LocalDate DATE = LocalDate.of(2026, 11, 29);
@@ -63,6 +68,90 @@ class HouseholdAuthorizationTests {
         when(members.findByHouseholdId("a")).thenReturn(List.of(ownA, peerA));
         for (Member member : List.of(ownA, ownB, peerA, outsider)) {
             when(members.findById(member.getId())).thenReturn(Optional.of(member));
+            when(members.touchActiveMember(member.getId())).thenAnswer(call -> member.isActive() ? 1L : 0L);
+        }
+    }
+
+    @Test
+    void activeAdminDeactivatesMemberAndOnlyTheirOtherMembershipRetainsAccess() throws Exception {
+        when(members.findByAuth0UserIdAndHouseholdId("auth0|peer", "a")).thenReturn(Optional.of(peerA));
+        when(members.deactivateActiveMember(eq("me-a"), any(LocalDateTime.class))).thenAnswer(call -> {
+            ReflectionTestUtils.setField(ownA, "status", MemberStatus.INACTIVE);
+            ReflectionTestUtils.setField(ownA, "leftAt", call.getArgument(1));
+            return 1L;
+        });
+        RequestPostProcessor admin = jwt().jwt(token -> token.subject("auth0|peer"));
+        mvc.perform(put("/api/members/me-a/deactivate")).andExpect(status().isUnauthorized());
+        mvc.perform(put("/api/members/me-a/deactivate").with(admin)).andExpect(status().isNoContent())
+                .andExpect(content().string(""));
+        mvc.perform(put("/api/members/me-a/deactivate").with(admin)).andExpect(status().isConflict());
+        verify(members, times(1)).deactivateActiveMember(eq("me-a"), any(LocalDateTime.class));
+        verify(members, never()).deleteById(anyString());
+        verify(chores).reopenAssignedOneTimeChores("a", "me-a");
+        verify(chores, never()).save(any(Chore.class));
+        verify(rotations).handleInactiveMember("a", "me-a");
+        verifyNoInteractions(expenses, shares);
+
+        mvc.perform(get("/api/households/a").with(user())).andExpect(status().isForbidden());
+        when(households.findAllById(List.of("b"))).thenReturn(List.of(identified(new Household("WG B", "1", "ZH"), "b")));
+        mvc.perform(get("/api/households").with(user())).andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].id").value(org.hamcrest.Matchers.contains("b")));
+        mvc.perform(get("/api/members/me-a").with(admin)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("me-a")).andExpect(jsonPath("$.status").value("INACTIVE"))
+                .andExpect(jsonPath("$.leftAt").exists());
+        mvc.perform(get("/api/members/me-b").with(user())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ACTIVE"));
+
+        Expense oldExpense = expense("historical", "me-a");
+        ExpenseShare openDebt = share("open-debt", "historical", "me-a");
+        when(expenses.findById("historical")).thenReturn(Optional.of(oldExpense));
+        when(shares.findById("open-debt")).thenReturn(Optional.of(openDebt));
+        mvc.perform(get("/api/expenses/historical").with(admin)).andExpect(status().isOk());
+        mvc.perform(get("/api/expense-shares/open-debt").with(admin)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("OPEN")).andExpect(jsonPath("$.amountShare").value(5.0))
+                .andExpect(jsonPath("$.memberId").value("me-a"));
+        pay("open-debt", "me-a").andExpect(status().isForbidden());
+        verify(shares, never()).save(any(ExpenseShare.class));
+    }
+
+    @Test
+    void deactivationRequiresActiveAdminInTheSameWgAndCannotTargetAdmins() throws Exception {
+        Member secondAdmin = member("admin-a", "a", "auth0|another-admin", MemberRole.ADMIN);
+        Member secondMember = member("other-b", "b", "auth0|another-member", MemberRole.MEMBER);
+        Member foreignMember = member("foreign-member", "foreign", "auth0|foreign", MemberRole.MEMBER);
+        when(members.findById("admin-a")).thenReturn(Optional.of(secondAdmin));
+        when(members.findById("other-b")).thenReturn(Optional.of(secondMember));
+        when(members.findById("foreign-member")).thenReturn(Optional.of(foreignMember));
+        when(members.findByAuth0UserIdAndHouseholdId("auth0|peer", "a")).thenReturn(Optional.of(peerA));
+        RequestPostProcessor admin = jwt().jwt(token -> token.subject("auth0|peer"));
+        mvc.perform(put("/api/members/other-b/deactivate").with(user())).andExpect(status().isForbidden());
+        mvc.perform(put("/api/members/peer-a/deactivate").with(admin)).andExpect(status().isForbidden());
+        mvc.perform(put("/api/members/admin-a/deactivate").with(admin)).andExpect(status().isForbidden());
+        mvc.perform(put("/api/members/foreign-member/deactivate").with(admin)).andExpect(status().isForbidden());
+        mvc.perform(put("/api/members/missing/deactivate").with(admin)).andExpect(status().isNotFound());
+        ReflectionTestUtils.setField(peerA, "status", MemberStatus.INACTIVE);
+        mvc.perform(put("/api/members/me-a/deactivate").with(admin)).andExpect(status().isForbidden());
+        verify(members, never()).deactivateActiveMember(anyString(), any());
+        verifyNoInteractions(chores, rotations);
+    }
+
+    @Test
+    void inactiveMembersAreRejectedForNewAssignmentsAndExpenseShares() throws Exception {
+        ReflectionTestUtils.setField(peerA, "status", MemberStatus.INACTIVE);
+        when(chores.findById("chore")).thenReturn(Optional.of(chore("chore", "a")));
+        mvc.perform(put("/api/chores/chore/assign").param("memberId", "peer-a").with(user()))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/expenses").with(user()).contentType(MediaType.APPLICATION_JSON)
+                .content(expenseRequest("me-a", "peer-a"))).andExpect(status().isBadRequest());
+        verify(chores, never()).save(any(Chore.class));
+        verifyNoInteractions(expenses, shares);
+    }
+
+    @TestConfiguration(proxyBeanMethods = false)
+    static class MockTransactions {
+        @Bean
+        TransactionOperations testTransactions() {
+            return TransactionOperations.withoutTransaction();
         }
     }
 

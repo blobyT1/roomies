@@ -100,7 +100,7 @@ public class OnboardingService {
     }
 
     public List<Membership> memberships(String subject) {
-        List<Member> ownMembers = members.findByAuth0UserId(subject);
+        List<Member> ownMembers = members.findByAuth0UserId(subject).stream().filter(Member::isActive).toList();
         if (ownMembers.isEmpty()) {
             return List.of();
         }

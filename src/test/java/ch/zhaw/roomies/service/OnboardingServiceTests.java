@@ -40,6 +40,7 @@ import ch.zhaw.roomies.model.Household;
 import ch.zhaw.roomies.config.RoomiesEnvironment;
 import ch.zhaw.roomies.model.Member;
 import ch.zhaw.roomies.model.MemberRole;
+import ch.zhaw.roomies.model.MemberStatus;
 import ch.zhaw.roomies.model.OnboardingRequests.CreateHousehold;
 import ch.zhaw.roomies.model.OnboardingRequests.JoinHousehold;
 import ch.zhaw.roomies.repository.HouseholdRepository;
@@ -165,6 +166,19 @@ class OnboardingServiceTests {
     void existingMembershipReturnsConflictWithoutInsert() {
         stubCodeMatch();
         when(members.findByAuth0UserIdAndHouseholdId(SUBJECT, "wg")).thenReturn(Optional.of(member(MemberRole.MEMBER)));
+        assertStatus(HttpStatus.CONFLICT, () -> onboarding.join(SUBJECT, joinRequest(codes.generate().code())));
+        verify(members, never()).insert(any(Member.class));
+    }
+
+    @Test
+    void inactiveMembershipIsHiddenFromOnboardingButStillPreventsRejoining() {
+        Member inactive = member(MemberRole.MEMBER);
+        ReflectionTestUtils.setField(inactive, "status", MemberStatus.INACTIVE);
+        when(members.findByAuth0UserId(SUBJECT)).thenReturn(List.of(inactive));
+        assertTrue(onboarding.memberships(SUBJECT).isEmpty());
+        verifyNoInteractions(households);
+        stubCodeMatch();
+        when(members.findByAuth0UserIdAndHouseholdId(SUBJECT, "wg")).thenReturn(Optional.of(inactive));
         assertStatus(HttpStatus.CONFLICT, () -> onboarding.join(SUBJECT, joinRequest(codes.generate().code())));
         verify(members, never()).insert(any(Member.class));
     }

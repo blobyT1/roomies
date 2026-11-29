@@ -35,10 +35,16 @@ public class HouseholdAccessService {
         return requireMember(subject(), householdId);
     }
 
-    public void requireAdmin(String verifiedSubject, String householdId) {
-        if (requireMember(verifiedSubject, householdId).getRole() != MemberRole.ADMIN) {
+    public Member requireAdmin(String householdId) {
+        return requireAdmin(subject(), householdId);
+    }
+
+    public Member requireAdmin(String verifiedSubject, String householdId) {
+        Member member = requireMember(verifiedSubject, householdId);
+        if (member.getRole() != MemberRole.ADMIN) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
+        return member;
     }
 
     public void requireActingMember(String householdId, String requestedMemberId) {
@@ -64,7 +70,7 @@ public class HouseholdAccessService {
     }
 
     public List<String> householdIds() {
-        return members.findByAuth0UserId(subject()).stream().map(Member::getHouseholdId)
+        return members.findByAuth0UserId(subject()).stream().filter(Member::isActive).map(Member::getHouseholdId)
                 .filter(id -> id != null && !id.isBlank()).distinct().toList();
     }
 
@@ -82,6 +88,7 @@ public class HouseholdAccessService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Household ID is required.");
         }
         return members.findByAuth0UserIdAndHouseholdId(verifiedSubject, householdId)
+                .filter(Member::isActive)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN));
     }
 

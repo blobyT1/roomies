@@ -111,6 +111,13 @@ class SecurityConfigurationTests {
     @MockitoBean
     private MongoTemplate mongoTemplate;
 
+    @Test
+    void demoOwnerCannotDeactivateMembers() throws Exception {
+        mvc.perform(put("/api/members/member/deactivate").header(HttpHeaders.AUTHORIZATION, bearer()))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(memberService);
+    }
+
     @DynamicPropertySource
     static void localJwks(DynamicPropertyRegistry registry) {
         // Keep production issuer/audience/algorithm configuration and its real decoder.

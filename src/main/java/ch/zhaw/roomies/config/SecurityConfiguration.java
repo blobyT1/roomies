@@ -45,6 +45,7 @@ public class SecurityConfiguration {
                                 pathPattern(HttpMethod.GET, "/api/households/{id}"),
                                 pathPattern(HttpMethod.GET, "/api/members"),
                                 pathPattern(HttpMethod.GET, "/api/members/{id}"),
+                                pathPattern(HttpMethod.PUT, "/api/members/{id}/deactivate"),
                                 pathPattern(HttpMethod.GET, "/api/chores"),
                                 pathPattern(HttpMethod.POST, "/api/chores"),
                                 pathPattern(HttpMethod.GET, "/api/chores/{id}"),
@@ -67,7 +68,8 @@ public class SecurityConfiguration {
                                 .access(verifiedUser);
                         authorize.anyRequest().denyAll();
                     } else {
-                        authorize.requestMatchers(pathPattern("/api/onboarding/**")).denyAll();
+                        authorize.requestMatchers(pathPattern("/api/onboarding/**"),
+                                pathPattern(HttpMethod.PUT, "/api/members/{id}/deactivate")).denyAll();
                         authorize.anyRequest().access(verifiedUser);
                     }
                 })

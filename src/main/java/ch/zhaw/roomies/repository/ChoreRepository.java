@@ -5,6 +5,8 @@ import java.util.List;
 
 import org.springframework.data.mongodb.repository.Aggregation;
 import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.mongodb.repository.Query;
+import org.springframework.data.mongodb.repository.Update;
 
 import ch.zhaw.roomies.model.Chore;
 import ch.zhaw.roomies.model.ChoreStatus;
@@ -22,6 +24,10 @@ public interface ChoreRepository extends MongoRepository<Chore, String> {
     List<Chore> findByStatus(ChoreStatus status);
 
     List<Chore> findByHouseholdIdAndStatus(String householdId, ChoreStatus status);
+
+    @Query("{ 'householdId': ?0, 'assignedMemberId': ?1, 'status': 'ASSIGNED', 'rotationId': null, 'completedAt': null }")
+    @Update("{ '$set': { 'status': 'OPEN' }, '$unset': { 'assignedMemberId': '' } }")
+    long reopenAssignedOneTimeChores(String householdId, String memberId);
 
     @Aggregation(pipeline = {
             "{ '$match': { 'householdId': ?0 } }",
