@@ -1,0 +1,67 @@
+{
+  "info": {
+    "name": "Roomies – Monatlicher Roomie Score",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Setze householdId auf die WG-ID und accessToken lokal auf deinen Auth0-Zugriffstoken. Der Score summiert Chore Points, Shopping Points und Reliability Points. Der Fristtag zählt mit. Pünktliche Chores bringen 1 Reliability Point, pünktliche Ausgabenanteile 3. Einkäufe benötigen einen zugeordneten Käufer und gültige Punkte. In REAL wird der Käufer aus der aktiven Mitgliedschaft zum Token ermittelt. In DEMO ist memberId die ID eines Members aus derselben WG."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "realUrl", "value": "http://localhost:8081" },
+    { "key": "demoUrl", "value": "http://localhost:8080" },
+    { "key": "accessToken", "value": "" },
+    { "key": "householdId", "value": "" },
+    { "key": "month", "value": "2026-11" },
+    { "key": "shoppingItemId", "value": "" },
+    { "key": "demoMemberId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Leaderboard des aktuellen Monats (REAL)",
+      "request": {
+        "method": "GET",
+        "url": "{{realUrl}}/api/roomie-scores?householdId={{householdId}}"
+      }
+    },
+    {
+      "name": "Leaderboard eines bestimmten Monats (REAL)",
+      "request": {
+        "method": "GET",
+        "url": "{{realUrl}}/api/roomie-scores?householdId={{householdId}}&month={{month}}"
+      }
+    },
+    {
+      "name": "Einkauf mit Punkten erstellen (REAL)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{realUrl}}/api/shopping-items",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Hafermilch\",\n  \"quantity\": \"2 L\",\n  \"householdId\": \"{{householdId}}\",\n  \"points\": 3\n}"
+        },
+        "description": "Übernimm die zurückgegebene id als shoppingItemId."
+      }
+    },
+    {
+      "name": "Einkauf abschliessen (REAL)",
+      "request": {
+        "method": "PUT",
+        "url": "{{realUrl}}/api/shopping-items/{{shoppingItemId}}/buy",
+        "description": "Sende den Request mit leerem Body. Erneutes Kaufen derselben Position liefert 400."
+      }
+    },
+    {
+      "name": "Einkauf mit gewähltem Member abschliessen (DEMO)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{demoUrl}}/api/shopping-items/{{shoppingItemId}}/buy",
+        "body": { "mode": "raw", "raw": "{\n  \"memberId\": \"{{demoMemberId}}\"\n}" },
+        "description": "Verwende einen Token des konfigurierten DEMO-Kontos und die ID eines offenen DEMO-Einkaufs. Der Member muss zur WG dieses Einkaufs gehören."
+      }
+    }
+  ]
+}

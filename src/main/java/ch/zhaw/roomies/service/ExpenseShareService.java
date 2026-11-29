@@ -1,5 +1,6 @@
 package ch.zhaw.roomies.service;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -19,6 +20,7 @@ public class ExpenseShareService {
     private final ExpenseShareRepository expenseShareRepository;
     private final MemberRepository memberRepository;
     private final MemberEligibility eligibility;
+    private final Clock choreRotationClock;
 
     public Optional<List<ExpenseSharePaymentAggregationDTO>> getPaymentAggregation(String memberId) {
         if (memberId == null || memberId.isBlank()) {
@@ -53,7 +55,7 @@ public class ExpenseShareService {
 
         eligibility.lockActive(memberId);
         share.setStatus(ExpenseShareStatus.PAID);
-        share.setPaidAt(LocalDateTime.now());
+        share.setPaidAt(LocalDateTime.now(choreRotationClock));
         return Optional.of(expenseShareRepository.save(share));
     }
 }

@@ -1,5 +1,7 @@
 package ch.zhaw.roomies.model;
 
+import java.time.LocalDateTime;
+
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -36,4 +38,12 @@ public class ShoppingItem {
     @NonNull
     private String householdId;
 
+    @Setter
+    private Integer points;
+    private String boughtByMemberId;
+    private LocalDateTime boughtAt;
+
+    public static boolean isAllowedPoints(Integer points) {
+        return points != null && points >= 1 && points <= 5;
+    }
 }

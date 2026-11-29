@@ -1,5 +1,6 @@
 package ch.zhaw.roomies.repository;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 
@@ -24,6 +25,9 @@ public interface ChoreRepository extends MongoRepository<Chore, String> {
     List<Chore> findByStatus(ChoreStatus status);
 
     List<Chore> findByHouseholdIdAndStatus(String householdId, ChoreStatus status);
+
+    @Query("{ 'householdId': ?0, 'status': 'DONE', 'completedAt': { '$gte': ?1, '$lt': ?2 } }")
+    List<Chore> findCompletedInPeriod(String householdId, LocalDateTime start, LocalDateTime end);
 
     @Query("{ 'householdId': ?0, 'assignedMemberId': ?1, 'status': 'ASSIGNED', 'rotationId': null, 'completedAt': null }")
     @Update("{ '$set': { 'status': 'OPEN' }, '$unset': { 'assignedMemberId': '' } }")

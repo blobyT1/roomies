@@ -1,5 +1,6 @@
 package ch.zhaw.roomies.service;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -24,6 +25,7 @@ public class ChoreService {
     private final MemberRepository memberRepository;
     private final ChoreRotationService choreRotationService;
     private final MemberEligibility eligibility;
+    private final Clock choreRotationClock;
 
     public Optional<List<ChoreStatusAggregationDTO>> getStatusAggregation(String householdId) {
         if (householdId == null || householdId.isBlank()) {
@@ -39,9 +41,9 @@ public class ChoreService {
 
     public Optional<Chore> createChore(String title, Integer points, LocalDate deadline,
             String householdId, String notes) {
-        if (title == null || title.isBlank() || points == null || points <= 0
+        if (title == null || title.isBlank() || !Chore.isAllowedPoints(points)
                 || deadline == null || householdId == null || householdId.isBlank()) {
-            throw new IllegalArgumentException("Title, positive points, deadline and householdId are required.");
+            throw new IllegalArgumentException("Title, deadline, householdId and points (1, 3, 5, 10 or 15) are required.");
         }
 
         if (!householdRepository.existsById(householdId)) {
@@ -121,7 +123,7 @@ public class ChoreService {
         }
 
         chore.setStatus(ChoreStatus.DONE);
-        chore.setCompletedAt(LocalDateTime.now());
+        chore.setCompletedAt(LocalDateTime.now(choreRotationClock));
         return Optional.of(choreRepository.save(chore));
     }
 }

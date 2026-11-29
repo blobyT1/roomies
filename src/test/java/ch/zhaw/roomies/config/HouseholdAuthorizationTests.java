@@ -21,6 +21,10 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.mongodb.core.FindAndModifyOptions;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -35,7 +39,8 @@ import ch.zhaw.roomies.repository.*;
 import ch.zhaw.roomies.service.*;
 
 @WebMvcTest(controllers = {HouseholdController.class, MemberController.class, ChoreController.class,
-        ChoreRotationController.class, ShoppingItemController.class, ExpenseController.class, ExpenseShareController.class},
+        ChoreRotationController.class, ShoppingItemController.class, ExpenseController.class, ExpenseShareController.class,
+        RoomieScoreController.class},
         properties = {"ROOMIES_MODE=REAL", "ROOMIES_DB_NAME=RoomiesReal",
                 "AUTH0_DOMAIN=roomies-test.invalid", "AUTH0_AUDIENCE=https://api.roomies.example"})
 @Import({SecurityConfiguration.class, RoomiesEnvironmentConfiguration.class, HouseholdAccessService.class,
@@ -58,6 +63,8 @@ class HouseholdAuthorizationTests {
     @MockitoBean ShoppingItemRepository shopping;
     @MockitoBean ExpenseRepository expenses;
     @MockitoBean ExpenseShareRepository shares;
+    @MockitoBean MongoTemplate mongo;
+    @MockitoBean RoomieScoreService scores;
 
     @BeforeEach
     void memberships() {
@@ -220,7 +227,7 @@ class HouseholdAuthorizationTests {
         Chore open = chore("chore", "a");
         when(chores.findById("chore")).thenReturn(Optional.of(open));
         mvc.perform(post("/api/chores").with(user()).contentType(MediaType.APPLICATION_JSON).content("""
-                {"title":"WC","points":2,"deadline":"2026-11-29","householdId":"a"}
+                {"title":"WC","points":3,"deadline":"2026-11-29","householdId":"a"}
                 """)).andExpect(status().isCreated());
         mvc.perform(post("/api/chores").with(user()).contentType(MediaType.APPLICATION_JSON).content("""
                 {"title":"WC","points":2,"deadline":"2026-11-29","householdId":"foreign"}
@@ -266,6 +273,15 @@ class HouseholdAuthorizationTests {
         when(shopping.findByHouseholdIdIn(List.of("a", "b"))).thenReturn(List.of(a));
         when(shopping.save(any(ShoppingItem.class))).thenAnswer(call -> call.getArgument(0));
         when(households.existsById("b")).thenReturn(true);
+        when(mongo.findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class), eq(ShoppingItem.class)))
+                .thenAnswer(call -> {
+                    var purchase = call.<Update>getArgument(1).getUpdateObject().get("$set", org.bson.Document.class);
+                    ShoppingItem bought = identified(new ShoppingItem("Milk", "a"), "item-a");
+                    bought.setStatus(ShoppingItemStatus.BOUGHT);
+                    ReflectionTestUtils.setField(bought, "boughtByMemberId", purchase.get("boughtByMemberId"));
+                    ReflectionTestUtils.setField(bought, "boughtAt", purchase.get("boughtAt"));
+                    return bought;
+                }).thenReturn(null);
 
         mvc.perform(get("/api/shopping-items").with(user())).andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].id").value(org.hamcrest.Matchers.contains("item-a")));
@@ -274,11 +290,61 @@ class HouseholdAuthorizationTests {
         mvc.perform(post("/api/shopping-items").with(user()).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\"Milk\",\"householdId\":\"foreign\"}")).andExpect(status().isForbidden());
         mvc.perform(post("/api/shopping-items").with(user()).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"name\":\"Milk\",\"householdId\":\"b\"}")).andExpect(status().isCreated());
+                .content("{\"name\":\"Milk\",\"householdId\":\"b\"}")).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.points").value(1));
+        mvc.perform(put("/api/shopping-items/item-a/buy").with(user()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"memberId\":\"peer-a\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("BOUGHT"))
+                .andExpect(jsonPath("$.boughtByMemberId").value("me-a")).andExpect(jsonPath("$.boughtAt").exists());
         mvc.perform(put("/api/shopping-items/item-a/buy").with(user()))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("BOUGHT"));
+                .andExpect(status().isBadRequest());
+        ReflectionTestUtils.setField(ownA, "status", MemberStatus.INACTIVE);
+        mvc.perform(put("/api/shopping-items/item-a/buy").with(user())).andExpect(status().isForbidden());
+        verify(members, times(2)).touchActiveMember("me-a");
+        verify(mongo, times(2)).findAndModify(any(Query.class), any(Update.class),
+                any(FindAndModifyOptions.class), eq(ShoppingItem.class));
         verify(shopping, never()).save(foreign);
         verify(shopping, never()).findAll();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "6", "-1", "2.5", "null", "\"3\""})
+    void shoppingRejectsExplicitInvalidPoints(String points) throws Exception {
+        when(households.existsById("a")).thenReturn(true);
+        mvc.perform(post("/api/shopping-items").with(user()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"Milk\",\"householdId\":\"a\",\"points\":" + points + "}"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(shopping);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"2", "1.5"})
+    void choreCreationRejectsUnlistedAndFractionalPoints(String points) throws Exception {
+        when(households.existsById("a")).thenReturn(true);
+        mvc.perform(post("/api/chores").with(user()).contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"title":"WC","points":%s,"deadline":"2026-11-29","householdId":"a"}
+                        """.formatted(points)))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(chores);
+    }
+
+    @Test
+    void scoreEndpointRequiresActiveMembershipBeforeCalculatingAnyScores() throws Exception {
+        mvc.perform(get("/api/roomie-scores").param("householdId", "a")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/roomie-scores").with(user())).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/roomie-scores").param("householdId", "foreign").with(user()))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(scores);
+        when(scores.getLeaderboard("a", "2026-11")).thenReturn(List.of(new RoomieScoreLeaderboardEntry(
+                "me-a", "Anna", "a", "2026-11", 3, 2, 4, 9, 1, true)));
+        mvc.perform(get("/api/roomie-scores").param("householdId", "a").param("month", "2026-11").with(user()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].totalScore").value(9))
+                .andExpect(jsonPath("$[0].monthlyWinner").value(true));
+        ReflectionTestUtils.setField(ownA, "status", MemberStatus.INACTIVE);
+        mvc.perform(get("/api/roomie-scores").param("householdId", "a").with(user())).andExpect(status().isForbidden());
+        verify(scores).getLeaderboard("a", "2026-11");
+        verifyNoMoreInteractions(scores);
     }
 
     @Test
