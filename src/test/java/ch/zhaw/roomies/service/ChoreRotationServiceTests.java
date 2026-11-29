@@ -65,7 +65,7 @@ class ChoreRotationServiceTests {
         when(clock.getZone()).thenReturn(ZoneId.of("Europe/Zurich"));
         when(clock.instant()).thenAnswer(invocation -> now.atZone(clock.getZone()).toInstant());
         service = new ChoreRotationService(rotations, chores, households, members, mongo, clock, demoEligibility);
-        choreService = new ChoreService(chores, households, members, service, demoEligibility);
+        choreService = new ChoreService(chores, households, members, service, demoEligibility, clock);
         when(households.existsById("wg")).thenReturn(true);
         for (String id : List.of("anna", "luca", "max", "sarah")) {
             when(members.findById(id)).thenReturn(Optional.of(new Member(id, id + "@example.org", "wg")));
@@ -148,7 +148,7 @@ class ChoreRotationServiceTests {
         assertEquals(ChoreStatus.ASSIGNED, first.getStatus());
         assertEquals(rotation.getId(), first.getRotationId());
         assertEquals("Clean WC", first.getTitle());
-        assertEquals(2, first.getPoints());
+        assertEquals(3, first.getPoints());
         assertEquals("Use the blue cloth.", first.getNotes());
         assertEquals("wg", first.getHouseholdId());
         assertEquals(LocalDate.of(2026, 11, 23), first.getDeadline());
@@ -156,7 +156,7 @@ class ChoreRotationServiceTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"title-null", "title-blank", "points-null", "points-zero", "points-negative",
+    @ValueSource(strings = {"title-null", "title-blank", "points-null", "points-zero", "points-negative", "points-unlisted",
             "household-null", "household-blank", "weekday", "members-null", "members-empty", "one-member",
             "duplicate-member", "blank-member", "null-member"})
     void rejectsInvalidCreationBeforeSaving(String invalid) {
@@ -167,6 +167,7 @@ class ChoreRotationServiceTests {
             case "points-null" -> ReflectionTestUtils.setField(dto, "points", null);
             case "points-zero" -> ReflectionTestUtils.setField(dto, "points", 0);
             case "points-negative" -> ReflectionTestUtils.setField(dto, "points", -1);
+            case "points-unlisted" -> ReflectionTestUtils.setField(dto, "points", 2);
             case "household-null" -> ReflectionTestUtils.setField(dto, "householdId", null);
             case "household-blank" -> ReflectionTestUtils.setField(dto, "householdId", " ");
             case "weekday" -> ReflectionTestUtils.setField(dto, "weekday", null);
@@ -388,7 +389,7 @@ class ChoreRotationServiceTests {
         choreService.assignChore("ordinary", "anna").orElseThrow();
         choreService.completeChore("ordinary", "anna").orElseThrow();
         assertEquals(ChoreStatus.DONE, ordinary.getStatus());
-        assertNotNull(ordinary.getCompletedAt());
+        assertEquals(now, ordinary.getCompletedAt());
         assertThrows(IllegalArgumentException.class, () -> choreService.completeChore("ordinary", "anna"));
         List<ChoreStatusAggregationDTO> aggregation = List.of(new ChoreStatusAggregationDTO());
         when(chores.aggregateStatusByHouseholdId("wg")).thenReturn(aggregation);
@@ -526,7 +527,7 @@ class ChoreRotationServiceTests {
         var eligibility = new MemberEligibility(new RoomiesEnvironment("REAL", "RoomiesReal", ""), members,
                 Optional.of(TransactionOperations.withoutTransaction()));
         service = new ChoreRotationService(rotations, chores, households, members, mongo, clock, eligibility);
-        choreService = new ChoreService(chores, households, members, service, eligibility);
+        choreService = new ChoreService(chores, households, members, service, eligibility, clock);
         return roster;
     }
 
@@ -537,7 +538,7 @@ class ChoreRotationServiceTests {
     private ChoreRotationCreateDTO request() {
         ChoreRotationCreateDTO dto = new ChoreRotationCreateDTO();
         ReflectionTestUtils.setField(dto, "title", "Clean WC");
-        ReflectionTestUtils.setField(dto, "points", 2);
+        ReflectionTestUtils.setField(dto, "points", 3);
         ReflectionTestUtils.setField(dto, "householdId", "wg");
         ReflectionTestUtils.setField(dto, "weekday", DayOfWeek.MONDAY);
         ReflectionTestUtils.setField(dto, "memberIds", List.of("anna", "luca", "max", "sarah"));

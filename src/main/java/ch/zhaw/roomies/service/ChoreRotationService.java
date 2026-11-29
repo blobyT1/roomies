@@ -51,12 +51,12 @@ public class ChoreRotationService {
     private Optional<ChoreRotation> create(ChoreRotationCreateDTO dto) {
         List<String> memberIds = dto.getMemberIds();
         if (dto.getTitle() == null || dto.getTitle().isBlank()
-                || dto.getPoints() == null || dto.getPoints() <= 0
+                || !Chore.isAllowedPoints(dto.getPoints())
                 || dto.getHouseholdId() == null || dto.getHouseholdId().isBlank()
                 || dto.getWeekday() == null || memberIds == null || memberIds.size() < 2
                 || memberIds.stream().anyMatch(id -> id == null || id.isBlank())
                 || new HashSet<>(memberIds).size() != memberIds.size()) {
-            throw new IllegalArgumentException("Title, positive points, household, weekday and distinct members are required.");
+            throw new IllegalArgumentException("Title, household, weekday, distinct members and points (1, 3, 5, 10 or 15) are required.");
         }
 
         if (!householdRepository.existsById(dto.getHouseholdId())) {

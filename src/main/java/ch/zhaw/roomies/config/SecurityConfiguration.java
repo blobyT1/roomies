@@ -45,6 +45,7 @@ public class SecurityConfiguration {
                                 pathPattern(HttpMethod.GET, "/api/households/{id}"),
                                 pathPattern(HttpMethod.GET, "/api/members"),
                                 pathPattern(HttpMethod.GET, "/api/members/{id}"),
+                                pathPattern(HttpMethod.GET, "/api/roomie-scores"),
                                 pathPattern(HttpMethod.PUT, "/api/members/{id}/deactivate"),
                                 pathPattern(HttpMethod.GET, "/api/chores"),
                                 pathPattern(HttpMethod.POST, "/api/chores"),

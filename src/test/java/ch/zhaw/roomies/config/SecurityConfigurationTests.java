@@ -63,7 +63,7 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 @WebMvcTest(controllers = {
         HouseholdController.class, MemberController.class, ShoppingItemController.class,
         ChoreController.class, ChoreRotationController.class, ExpenseController.class,
-        ExpenseShareController.class, MongoTestController.class
+        ExpenseShareController.class, MongoTestController.class, RoomieScoreController.class
 }, properties = {
         "AUTH0_DOMAIN=roomies-test.invalid",
         "AUTH0_AUDIENCE=https://api.roomies.example",
@@ -108,6 +108,8 @@ class SecurityConfigurationTests {
     private ExpenseService expenseService;
     @MockitoBean
     private ExpenseShareService shareService;
+    @MockitoBean
+    private RoomieScoreService scoreService;
     @MockitoBean
     private MongoTemplate mongoTemplate;
 
@@ -278,6 +280,19 @@ class SecurityConfigurationTests {
         mvc.perform(get("/api/households").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(households);
+    }
+
+    @Test
+    void demoLeaderboardIsOnlyAvailableToConfiguredSubject() throws Exception {
+        var leaderboard = get("/api/roomie-scores").param("householdId", "wg");
+        mvc.perform(leaderboard).andExpect(status().isUnauthorized());
+        String otherToken = sign(claims().subject("auth0|other").build());
+        mvc.perform(leaderboard.header(HttpHeaders.AUTHORIZATION, "Bearer " + otherToken))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(scoreService);
+        when(scoreService.getLeaderboard("wg", null)).thenReturn(List.of());
+        mvc.perform(get("/api/roomie-scores").param("householdId", "wg").header(HttpHeaders.AUTHORIZATION, bearer()))
+                .andExpect(status().isOk()).andExpect(content().json("[]"));
     }
 
     @Test

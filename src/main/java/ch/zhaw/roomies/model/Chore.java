@@ -2,6 +2,7 @@ package ch.zhaw.roomies.model;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Set;
 
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -19,6 +20,8 @@ import lombok.Setter;
 @Getter
 @Document("chore")
 public class Chore {
+    private static final Set<Integer> ALLOWED_POINTS = Set.of(1, 3, 5, 10, 15);
+
     @Id
     private String id;
 
@@ -47,4 +50,8 @@ public class Chore {
     private LocalDateTime completedAt;
 
     private String rotationId;
+
+    public static boolean isAllowedPoints(Integer points) {
+        return points != null && ALLOWED_POINTS.contains(points);
+    }
 }

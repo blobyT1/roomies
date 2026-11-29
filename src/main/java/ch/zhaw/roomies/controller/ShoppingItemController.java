@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
 import ch.zhaw.roomies.model.ShoppingItem;
 import ch.zhaw.roomies.model.ShoppingItemCreateDTO;
@@ -38,7 +37,7 @@ public class ShoppingItemController {
         try {
             Optional<ShoppingItem> shoppingItem = shoppingItemService.createShoppingItem(
                     shoppingItemDTO.getName(), shoppingItemDTO.getQuantity(),
-                    shoppingItemDTO.getNotes(), shoppingItemDTO.getHouseholdId());
+                    shoppingItemDTO.getNotes(), shoppingItemDTO.getHouseholdId(), shoppingItemDTO.getPoints());
             if (shoppingItem.isPresent()) {
                 return new ResponseEntity<>(shoppingItem.get(), HttpStatus.CREATED);
             } else {
@@ -99,14 +98,11 @@ public class ShoppingItemController {
     }
 
     @PutMapping("/{id}/buy")
-    public ResponseEntity<ShoppingItem> buyShoppingItem(@PathVariable String id) {
-        if (access.isReal()) {
-            ShoppingItem item = shoppingItemRepository.findById(id)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-            access.requireMember(item.getHouseholdId());
-        }
+    public ResponseEntity<ShoppingItem> buyShoppingItem(@PathVariable String id,
+            @RequestBody(required = false) ShoppingItemBuyRequest request) {
         try {
-            Optional<ShoppingItem> shoppingItem = shoppingItemService.buyShoppingItem(id);
+            Optional<ShoppingItem> shoppingItem = shoppingItemService.buyShoppingItem(id,
+                    request == null ? null : request.memberId());
             if (shoppingItem.isPresent()) {
                 return new ResponseEntity<>(shoppingItem.get(), HttpStatus.OK);
             } else {
@@ -116,4 +112,6 @@ public class ShoppingItemController {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
     }
+
+    public record ShoppingItemBuyRequest(String memberId) {}
 }
