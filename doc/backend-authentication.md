@@ -45,7 +45,8 @@ nicht die Auth0-Client-ID und nicht die lokale Backend-URL.
 
 - Alle bestehenden Controller benötigen Authentifizierung. In DEMO muss die
   verifizierte Auth0-`sub` zusätzlich `ROOMIES_DEMO_SUB` entsprechen. In REAL
-  werden gültig authentifizierte Benutzer ohne manuelle Freigabe akzeptiert.
+  werden gültig authentifizierte Benutzer auf den Onboarding-Routen akzeptiert.
+  Die übrigen REAL-Routen liefern für angemeldete Benutzer vorerst HTTP 403.
 - Fehlender, ungültiger oder nicht vertrauenswürdiger Bearer-Token ergibt HTTP 401.
 - Ein gültiger Token einer anderen Identität ergibt in DEMO HTTP 403.
 - Keine Form- oder Basic-Anmeldung und keine eigene Passwortverwaltung.
@@ -167,11 +168,10 @@ der Zielumgebung werden im separaten Frontend gepflegt. Bei direkten Browseraufr
 andere Origin muss zudem eine passende CORS-Konfiguration abgestimmt werden;
 dieses Issue fügt keine pauschale Freigabe von Origins hinzu.
 
-Noch nicht implementiert: Zuordnung von `sub` zu Member, Household-Onboarding,
-Household-Isolation und Rollenrechte. Die Trennung von Demo- und Nutzerdaten
-erfolgt über separat konfigurierte Instanzen und Datenbanken. DEMO bleibt privat,
-REAL akzeptiert gültig authentifizierte Benutzer ohne Allowlist. Clientseitige Member-IDs bleiben bis zum Folgeissue Teil der
-bisherigen lokalen Geschäftslogik und sind noch kein Identitätsnachweis.
+Die Onboarding-API speichert die verifizierte `sub` in neuen Member-Dokumenten.
+Die nächste Aufgabe ergänzt WG-Isolation und Rollenrechte für die übrigen
+REAL-Endpunkte. Das Verfahren ist unter [WG-Onboarding](household-onboarding.md)
+beschrieben. Clientseitige Member-IDs sind Teil der bisherigen DEMO-Geschäftslogik.
 
 Die automatisierten Tests verwenden echte lokale Signaturen, aber keinen echten
 Auth0-Tenant. Ein tatsächlicher Auth0-/Postman-End-to-End-Test bleibt manuell.

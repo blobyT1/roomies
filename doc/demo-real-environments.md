@@ -8,7 +8,8 @@ Modus und Port unterscheiden sich. Die API-URLs und Rotationsregeln bleiben glei
 - **DEMO:** Nur die einmalig konfigurierte Auth0-User-ID `ROOMIES_DEMO_SUB` darf zugreifen.
   Andere gültig authentifizierte Benutzer erhalten HTTP 403.
 - **REAL:** Alle Benutzer mit gültigem Auth0-Access-Token und einer nichtleeren `sub`
-  dürfen zugreifen. Neue Benutzer benötigen keine manuelle Freigabe.
+  dürfen die Onboarding-Routen verwenden. Die bisherigen REAL-Routen bleiben
+  bis zur vollständigen WG-Autorisierung gesperrt.
 - Fehlende, abgelaufene oder ungültige Tokens ergeben in beiden Instanzen HTTP 401.
 
 Die zentrale SecurityFilterChain verwendet ausschliesslich die verifizierte JWT-Identität.
@@ -120,12 +121,15 @@ Die Konfiguration erzwingt die Trennung auch dann, wenn die URI einen anderen Da
 
 ## Manuell prüfen
 
-1. Ohne Token `/api/households` an Port 8080 und 8081 aufrufen: jeweils 401.
-2. Mit deinem echten API-Access-Token auf beiden Ports zugreifen: erfolgreicher Zugriff,
-   sofern dessen `sub` mit `ROOMIES_DEMO_SUB` übereinstimmt und MongoDB erreichbar ist.
-3. Mit einem anderen gültig angemeldeten Benutzer: DEMO 403, REAL erfolgreicher Zugriff.
-4. Eine leere REAL-Datenbank liefert `[]`; ein bewusster Schreibtest über Port 8081
-   darf nur in `RoomiesReal` erscheinen. Solche Atlas-Schreibtests wurden nicht ausgeführt.
+1. Ohne Token `/api/households` an Port 8080 und `/api/onboarding/memberships`
+   an Port 8081 aufrufen. Beide liefern HTTP 401.
+2. Mit dem Demo-Token liefert `GET /api/households` in DEMO die Demo-Haushalte.
+   Mit einem anderen gültigen Token liefert DEMO HTTP 403.
+3. REAL liefert für `GET /api/households` trotz gültigem Token HTTP 403.
+   Die persönliche Mitgliedschaftsliste liegt unter `GET /api/onboarding/memberships`.
+4. Den REAL-Ablauf gemäss [WG-Onboarding](household-onboarding.md) prüfen.
+   Beim REAL-Start legt MongoDB bei Bedarf die Collections für Haushalt und Member an,
+   damit die Unique-Indizes vor den ersten Transaktionen bereitstehen.
 5. Falsche Modus-/Datenbankpaare oder fehlende Demo-Identität müssen den Start abbrechen.
 
 ## Tests und Grenzen
@@ -137,11 +141,9 @@ nur temporäre Beispieldateien; echte Secrets werden nicht gelesen. MongoDB-Zugr
 gemockt, JWT-Signaturen werden mit lokalen Testschlüsseln geprüft. Die bestehenden
 Controller- und Rotationstests bleiben erhalten.
 
-Diese Freigabe für REAL ersetzt noch keine Member-Zuordnung, Household-Isolation oder
-Rollen-/Eigentümerprüfung. Bis zu diesen Folgeissues können gültig authentifizierte
-Benutzer die bestehenden REAL-API-Funktionen erreichen. Frontend-Auswahl, Join-Codes und
-Onboarding gehören nicht zu dieser Anpassung. Reale Auth0-/Atlas-End-to-End-Tests oder
-GUI-Starts beider Instanzen wurden nicht ausgeführt.
+REAL unterstützt jetzt die Gründung und den Beitritt zu einer WG sowie deren
+Einladungscode-Verwaltung. Eine nächste Aufgabe ergänzt WG- und Rollenprüfungen
+für die gesperrten REAL-Endpunkte.
 
 Referenzen: [VS-Code-Java: mehrere envFile-Dateien](https://github.com/microsoft/vscode-java-debug/blob/main/Configuration.md),
 [Spring Boot: explizite Konfigurationsimporte](https://docs.spring.io/spring-boot/reference/features/external-config.html).

@@ -28,4 +28,11 @@ public class Member {
     private String householdId;
 
     private String auth0UserId;
+
+    public static Member linkedToAuth0(String name, String email, String householdId, String subject, MemberRole role) {
+        Member member = new Member(name, email, householdId);
+        member.auth0UserId = subject;
+        member.role = role;
+        return member;
+    }
 }

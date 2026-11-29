@@ -453,8 +453,8 @@ Konfiguration, Postman-Beispiele und Testumfang stehen in
 benötigten Umgebungsvariablen enthält [.env.example](.env.example).
 
 Frontend-Anfragen ohne gültigen Token erhalten HTTP 401. Die Tokenweitergabe
-wird im separaten Frontend gepflegt; Member-Zuordnung und Household-/Rollenrechte
-folgen in weiteren Issues.
+wird im separaten Frontend gepflegt. Die Onboarding-API verknüpft neue
+Mitgliedschaften mit der verifizierten Auth0-Identität.
 
 ## DEMO und REAL
 
@@ -463,7 +463,11 @@ Dieselbe Anwendung kann als zwei getrennte Prozesse betrieben werden:
 Die gemeinsamen Auth0-/MongoDB-Werte stehen in `.env`; `.env.demo` und `.env.real`
 enthalten nur Modus, Datenbank und Port. Ungültige Datenbankzuordnungen verhindern
 den Start. DEMO ist über `ROOMIES_DEMO_SUB` auf die eigene Auth0-Identität beschränkt;
-REAL akzeptiert alle gültig authentifizierten Benutzer ohne manuelle Freigabeliste.
+REAL akzeptiert gültig authentifizierte Benutzer auf den vier Onboarding-Routen.
+Die bisherigen REAL-API-Routen bleiben bis zur WG-Autorisierung gesperrt.
 
 Beispielkonfigurationen, Startanleitungen für Windows/VS Code und Testumfang
 stehen in [DEMO und REAL getrennt betreiben](doc/demo-real-environments.md).
+
+Unter [WG-Onboarding](doc/household-onboarding.md) stehen die Endpunkte,
+Postman-Beispiele und die Voraussetzungen für MongoDB-Transaktionen in REAL.
