@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.domain.Sort.Direction;
@@ -28,6 +29,10 @@ import ch.zhaw.roomies.model.Expense;
 import ch.zhaw.roomies.model.ExpenseShare;
 import ch.zhaw.roomies.model.Member;
 import ch.zhaw.roomies.model.RoomieScore;
+import ch.zhaw.roomies.model.RoomieScoreBreakdown;
+import ch.zhaw.roomies.model.RoomieScoreBreakdown.Category;
+import ch.zhaw.roomies.model.RoomieScoreBreakdown.Entry;
+import ch.zhaw.roomies.model.RoomieScoreBreakdown.Reason;
 import ch.zhaw.roomies.model.RoomieScoreLeaderboardEntry;
 import ch.zhaw.roomies.model.ShoppingItem;
 import ch.zhaw.roomies.repository.ChoreRepository;
@@ -57,27 +62,25 @@ public class RoomieScoreService {
         String monthKey = requestedMonth.toString();
 
         Map<String, Member> roster = new HashMap<>();
-        Map<String, Points> points = new HashMap<>();
         for (Member member : members.findByHouseholdId(householdId)) {
             roster.put(member.getId(), member);
-            if (requestedMonth.equals(currentMonth) && member.isActive()) {
-                points.put(member.getId(), new Points());
-            }
         }
         if (roster.isEmpty()) {
             return List.of();
         }
-        for (RoomieScore existing : scores.findByHouseholdIdAndMonth(householdId, monthKey)) {
-            if (roster.containsKey(existing.getMemberId())) {
-                points.putIfAbsent(existing.getMemberId(), new Points());
+        Map<String, Points> points = calculatePoints(householdId, requestedMonth, roster.keySet(), roster.keySet());
+        if (requestedMonth.equals(currentMonth)) {
+            for (Member member : roster.values()) {
+                if (member.isActive()) {
+                    points.computeIfAbsent(member.getId(), id -> new Points());
+                }
             }
         }
-
-        LocalDateTime start = requestedMonth.atDay(1).atStartOfDay();
-        LocalDateTime end = requestedMonth.plusMonths(1).atDay(1).atStartOfDay();
-        addChorePoints(householdId, roster.keySet(), points, start, end);
-        addShoppingPoints(householdId, roster.keySet(), points, start, end);
-        addPaymentPoints(roster.keySet(), points, start, end);
+        for (RoomieScore existing : scores.findByHouseholdIdAndMonth(householdId, monthKey)) {
+            if (roster.containsKey(existing.getMemberId())) {
+                points.computeIfAbsent(existing.getMemberId(), id -> new Points());
+            }
+        }
 
         List<RoomieScoreLeaderboardEntry> leaderboard = rank(householdId, monthKey, roster, points);
         if (!leaderboard.isEmpty()) {
@@ -85,6 +88,30 @@ public class RoomieScoreService {
             leaderboard.forEach(this::store);
         }
         return leaderboard;
+    }
+
+    public RoomieScoreBreakdown getBreakdown(String householdId, String memberId, String month) {
+        YearMonth requestedMonth = month == null ? YearMonth.now(choreRotationClock) : parseMonth(month);
+        Set<String> householdMemberIds = members.findByHouseholdId(householdId).stream()
+                .map(Member::getId).collect(Collectors.toSet());
+        Points earned = calculatePoints(householdId, requestedMonth, Set.of(memberId), householdMemberIds)
+                .getOrDefault(memberId, new Points());
+        List<Entry> entries = earned.entries.stream()
+                .sorted(Comparator.comparing(Entry::occurredAt).reversed().thenComparing(Entry::id))
+                .toList();
+        return new RoomieScoreBreakdown(householdId, memberId, requestedMonth.toString(), earned.chore,
+                earned.shopping, earned.reliability, earned.total(), entries);
+    }
+
+    private Map<String, Points> calculatePoints(String householdId, YearMonth month, Set<String> memberIds,
+            Set<String> householdMemberIds) {
+        Map<String, Points> points = new HashMap<>();
+        LocalDateTime start = month.atDay(1).atStartOfDay();
+        LocalDateTime end = month.plusMonths(1).atDay(1).atStartOfDay();
+        addChorePoints(householdId, memberIds, points, start, end);
+        addShoppingPoints(householdId, memberIds, points, start, end);
+        addPaymentPoints(memberIds, householdMemberIds, points, start, end);
+        return points;
     }
 
     private static YearMonth parseMonth(String month) {
@@ -102,15 +129,18 @@ public class RoomieScoreService {
             LocalDateTime start, LocalDateTime end) {
         for (Chore chore : chores.findCompletedInPeriod(householdId, start, end)) {
             String assignee = chore.getAssignedMemberId();
-            if (!memberIds.contains(assignee) || chore.getCompletedAt() == null) {
+            LocalDateTime completedAt = chore.getCompletedAt();
+            if (assignee == null || !memberIds.contains(assignee) || completedAt == null) {
                 continue;
             }
             Points earned = points.computeIfAbsent(assignee, id -> new Points());
-            if (chore.getPoints() != null) {
-                earned.chore += chore.getPoints();
+            if (chore.getPoints() != null && chore.getPoints() != 0) {
+                earned.add(new Entry("chore:" + chore.getId() + ":completed", completedAt, chore.getTitle(),
+                        Category.CHORE, Reason.CHORE_COMPLETED, chore.getPoints()));
             }
-            if (isOnTime(chore.getCompletedAt(), chore.getDeadline())) {
-                earned.reliability++;
+            if (isOnTime(completedAt, chore.getDeadline())) {
+                earned.add(new Entry("chore:" + chore.getId() + ":on-time", completedAt, chore.getTitle(),
+                        Category.RELIABILITY, Reason.CHORE_ON_TIME, 1));
             }
         }
     }
@@ -118,14 +148,16 @@ public class RoomieScoreService {
     private void addShoppingPoints(String householdId, Set<String> memberIds, Map<String, Points> points,
             LocalDateTime start, LocalDateTime end) {
         for (ShoppingItem item : shoppingItems.findBoughtInPeriod(householdId, start, end)) {
-            if (item.getBoughtAt() != null && memberIds.contains(item.getBoughtByMemberId())
+            String buyer = item.getBoughtByMemberId();
+            if (item.getBoughtAt() != null && buyer != null && memberIds.contains(buyer)
                     && ShoppingItem.isAllowedPoints(item.getPoints())) {
-                points.computeIfAbsent(item.getBoughtByMemberId(), id -> new Points()).shopping += item.getPoints();
+                points.computeIfAbsent(buyer, id -> new Points()).add(new Entry("shopping:" + item.getId() + ":bought",
+                        item.getBoughtAt(), item.getName(), Category.SHOPPING, Reason.SHOPPING_BOUGHT, item.getPoints()));
             }
         }
     }
 
-    private void addPaymentPoints(Set<String> memberIds, Map<String, Points> points,
+    private void addPaymentPoints(Set<String> memberIds, Set<String> householdMemberIds, Map<String, Points> points,
             LocalDateTime start, LocalDateTime end) {
         List<ExpenseShare> payments = expenseShares.findPaidInPeriod(memberIds, start, end);
         List<String> expenseIds = payments.stream().map(ExpenseShare::getExpenseId)
@@ -133,15 +165,19 @@ public class RoomieScoreService {
         if (expenseIds.isEmpty()) {
             return;
         }
-        Map<String, LocalDate> deadlines = new HashMap<>();
+        Map<String, Expense> householdExpenses = new HashMap<>();
         for (Expense expense : expenses.findAllById(expenseIds)) {
-            if (memberIds.contains(expense.getCreatedByMemberId()) && expense.getDeadline() != null) {
-                deadlines.put(expense.getId(), expense.getDeadline());
+            if (householdMemberIds.contains(expense.getCreatedByMemberId()) && expense.getDeadline() != null) {
+                householdExpenses.put(expense.getId(), expense);
             }
         }
         for (ExpenseShare payment : payments) {
-            if (memberIds.contains(payment.getMemberId()) && isOnTime(payment.getPaidAt(), deadlines.get(payment.getExpenseId()))) {
-                points.computeIfAbsent(payment.getMemberId(), id -> new Points()).reliability += 3;
+            Expense expense = householdExpenses.get(payment.getExpenseId());
+            String payer = payment.getMemberId();
+            if (payer != null && memberIds.contains(payer) && expense != null
+                    && isOnTime(payment.getPaidAt(), expense.getDeadline())) {
+                points.computeIfAbsent(payer, id -> new Points()).add(new Entry("payment:" + payment.getId() + ":on-time",
+                        payment.getPaidAt(), expense.getTitle(), Category.RELIABILITY, Reason.PAYMENT_ON_TIME, 3));
             }
         }
     }
@@ -198,6 +234,16 @@ public class RoomieScoreService {
         private int chore;
         private int shopping;
         private int reliability;
+        private final List<Entry> entries = new ArrayList<>();
+
+        void add(Entry entry) {
+            entries.add(entry);
+            switch (entry.category()) {
+                case CHORE -> chore += entry.points();
+                case SHOPPING -> shopping += entry.points();
+                case RELIABILITY -> reliability += entry.points();
+            }
+        }
 
         int total() {
             return chore + shopping + reliability;

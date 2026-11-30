@@ -348,6 +348,50 @@ class HouseholdAuthorizationTests {
     }
 
     @Test
+    void personalScoreBreakdownRejectsOtherMembersAndHouseholdsInReal() throws Exception {
+        String path = "/api/roomie-scores/breakdown";
+        mvc.perform(get(path).param("householdId", "a")).andExpect(status().isUnauthorized());
+        mvc.perform(get(path).with(user())).andExpect(status().isBadRequest());
+        mvc.perform(get(path).param("householdId", " ").with(user())).andExpect(status().isBadRequest());
+        mvc.perform(get(path).param("householdId", "a").param("memberId", " ").with(user()))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get(path).param("householdId", "foreign").with(user())).andExpect(status().isForbidden());
+        mvc.perform(get(path).param("householdId", "a").param("memberId", "peer-a").with(user()))
+                .andExpect(status().isForbidden());
+        mvc.perform(get(path).param("householdId", "a").param("memberId", "me-b").with(user()))
+                .andExpect(status().isForbidden());
+        ReflectionTestUtils.setField(ownA, "status", MemberStatus.INACTIVE);
+        mvc.perform(get(path).param("householdId", "a").with(user())).andExpect(status().isForbidden());
+        verifyNoInteractions(scores);
+    }
+
+    @Test
+    void realBreakdownUsesTheAuthenticatedMemberAndReturnsIsoTimestamps() throws Exception {
+        String path = "/api/roomie-scores/breakdown";
+        var completion = new RoomieScoreBreakdown.Entry("chore:chore-1:completed",
+                LocalDateTime.of(2026, 11, 28, 18, 30), "Küche putzen", RoomieScoreBreakdown.Category.CHORE,
+                RoomieScoreBreakdown.Reason.CHORE_COMPLETED, 2);
+        when(scores.getBreakdown("a", "me-a", "2026-11")).thenReturn(
+                new RoomieScoreBreakdown("a", "me-a", "2026-11", 2, 0, 0, 2, List.of(completion)));
+        mvc.perform(get(path).param("householdId", "a").param("month", "2026-11").with(user()))
+                .andExpect(status().isOk()).andExpect(content().json("""
+                        {
+                          "householdId": "a", "memberId": "me-a", "month": "2026-11",
+                          "chorePoints": 2, "shoppingPoints": 0, "reliabilityPoints": 0, "totalScore": 2,
+                          "entries": [{
+                            "id": "chore:chore-1:completed", "occurredAt": "2026-11-28T18:30:00",
+                            "title": "Küche putzen", "category": "CHORE", "reason": "CHORE_COMPLETED", "points": 2
+                          }]
+                        }
+                        """));
+        when(scores.getBreakdown("a", "me-a", null)).thenReturn(
+                new RoomieScoreBreakdown("a", "me-a", "2026-12", 0, 0, 0, 0, List.of()));
+        mvc.perform(get(path).param("householdId", "a").param("memberId", "me-a").with(user()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.entries").isEmpty());
+        verify(scores).getBreakdown("a", "me-a", null);
+    }
+
+    @Test
     void expenseCreatorMustBeTheCallerAndParticipantsMustShareThatWg() throws Exception {
         mvc.perform(post("/api/expenses").with(user()).contentType(MediaType.APPLICATION_JSON)
                 .content(expenseRequest("peer-a", "peer-a"))).andExpect(status().isForbidden());

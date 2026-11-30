@@ -56,6 +56,8 @@ import ch.zhaw.roomies.controller.*;
 import ch.zhaw.roomies.model.Chore;
 import ch.zhaw.roomies.model.ChoreStatus;
 import ch.zhaw.roomies.model.Household;
+import ch.zhaw.roomies.model.Member;
+import ch.zhaw.roomies.model.RoomieScoreBreakdown;
 import ch.zhaw.roomies.repository.*;
 import ch.zhaw.roomies.service.*;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -293,6 +295,36 @@ class SecurityConfigurationTests {
         when(scoreService.getLeaderboard("wg", null)).thenReturn(List.of());
         mvc.perform(get("/api/roomie-scores").param("householdId", "wg").header(HttpHeaders.AUTHORIZATION, bearer()))
                 .andExpect(status().isOk()).andExpect(content().json("[]"));
+    }
+
+    @Test
+    void demoBreakdownRequiresConfiguredSubjectAndMemberFromRequestedHousehold() throws Exception {
+        String path = "/api/roomie-scores/breakdown";
+        Member demoMember = new Member("Anna", "anna@example.com", "wg");
+        org.springframework.test.util.ReflectionTestUtils.setField(demoMember, "id", "demo-member");
+        when(members.findById("demo-member")).thenReturn(Optional.of(demoMember));
+        String auth = bearer();
+
+        mvc.perform(get(path).param("householdId", "wg").param("memberId", "demo-member"))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(get(path).param("householdId", "wg").param("memberId", "demo-member")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + sign(claims().subject("auth0|other").build())))
+                .andExpect(status().isForbidden());
+        mvc.perform(get(path).param("householdId", "wg").header(HttpHeaders.AUTHORIZATION, auth))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get(path).param("householdId", "wg").param("memberId", "unknown")
+                .header(HttpHeaders.AUTHORIZATION, auth)).andExpect(status().isNotFound());
+        mvc.perform(get(path).param("householdId", "other-wg").param("memberId", "demo-member")
+                .header(HttpHeaders.AUTHORIZATION, auth)).andExpect(status().isForbidden());
+        verifyNoInteractions(scoreService);
+        when(scoreService.getBreakdown("wg", "demo-member", "2026-11")).thenReturn(
+                new RoomieScoreBreakdown("wg", "demo-member", "2026-11", 0, 0, 0, 0, List.of()));
+        mvc.perform(get(path).param("householdId", "wg").param("month", "2026-11").param("memberId", "demo-member")
+                .header(HttpHeaders.AUTHORIZATION, auth)).andExpect(status().isOk())
+                .andExpect(content().json("""
+                        {"householdId":"wg","memberId":"demo-member","month":"2026-11",
+                         "chorePoints":0,"shoppingPoints":0,"reliabilityPoints":0,"totalScore":0,"entries":[]}
+                        """));
     }
 
     @Test

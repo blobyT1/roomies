@@ -33,6 +33,22 @@
       }
     },
     {
+      "name": "Persönliche Punkteabrechnung (REAL)",
+      "request": {
+        "method": "GET",
+        "url": "{{realUrl}}/api/roomie-scores/breakdown?householdId={{householdId}}&month={{month}}",
+        "description": "Der Token bestimmt das aktive Mitglied der WG. Ohne month liefert der Endpunkt den aktuellen Zürcher Kalendermonat."
+      }
+    },
+    {
+      "name": "Persönliche Punkteabrechnung (DEMO)",
+      "request": {
+        "method": "GET",
+        "url": "{{demoUrl}}/api/roomie-scores/breakdown?householdId={{householdId}}&month={{month}}&memberId={{demoMemberId}}",
+        "description": "Verwende den Token des konfigurierten DEMO-Kontos und die ID eines Members derselben WG."
+      }
+    },
+    {
       "name": "Einkauf mit Punkten erstellen (REAL)",
       "request": {
         "method": "POST",

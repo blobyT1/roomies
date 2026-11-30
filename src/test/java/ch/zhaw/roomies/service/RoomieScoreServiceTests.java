@@ -32,6 +32,9 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
 
 import ch.zhaw.roomies.model.*;
+import ch.zhaw.roomies.model.RoomieScoreBreakdown.Category;
+import ch.zhaw.roomies.model.RoomieScoreBreakdown.Entry;
+import ch.zhaw.roomies.model.RoomieScoreBreakdown.Reason;
 import ch.zhaw.roomies.repository.*;
 
 class RoomieScoreServiceTests {
@@ -75,11 +78,13 @@ class RoomieScoreServiceTests {
                 chore("unassigned", 15, null, DEADLINE, "2026-11-20T10:00:00", null)));
         when(items.findBoughtInPeriod("wg", NOVEMBER, DECEMBER)).thenReturn(List.of(
                 item("anna", 3), item(null, 5), item("luca", null), item("outsider", 5)));
+        var onTimePayment = paid("expense", "anna", "2026-11-20T23:59:00");
+        var noDeadlinePayment = paid("withoutDeadline", "anna", "2026-11-20T00:00:00");
+        var foreignPayment = paid("foreign", "anna", "2026-11-18T00:00:00");
         when(shares.findPaidInPeriod(Set.of("anna", "luca"), NOVEMBER, DECEMBER)).thenReturn(List.of(
-                paid("expense", "anna", "2026-11-20T23:59:00"),
-                paid("expense", "luca", "2026-11-21T00:00:00"),
-                paid("withoutDeadline", "anna", "2026-11-20T00:00:00"),
-                paid("foreign", "anna", "2026-11-18T00:00:00")));
+                onTimePayment, paid("expense", "luca", "2026-11-21T00:00:00"), noDeadlinePayment, foreignPayment));
+        when(shares.findPaidInPeriod(Set.of("anna"), NOVEMBER, DECEMBER))
+                .thenReturn(List.of(onTimePayment, noDeadlinePayment, foreignPayment));
         when(expenses.findAllById(List.of("expense", "withoutDeadline", "foreign"))).thenReturn(List.of(
                 expense("expense", "luca", DEADLINE), expense("withoutDeadline", "anna", null),
                 expense("foreign", "outsider", DEADLINE)));
@@ -93,6 +98,50 @@ class RoomieScoreServiceTests {
         verify(index).createIndex(argThat(definition -> definition.getIndexKeys()
                 .equals(new Document("householdId", 1).append("memberId", 1).append("month", 1))
                 && definition.getIndexOptions().getBoolean("unique", false)));
+
+        var breakdown = service.getBreakdown("wg", "anna", "2026-11");
+        var deadlineEvening = LocalDateTime.parse("2026-11-20T23:59:00");
+        assertEquals(List.of(
+                new Entry("shopping:milk:bought", LocalDateTime.parse("2026-11-22T08:00:00"), "Milk",
+                        Category.SHOPPING, Reason.SHOPPING_BOUGHT, 3),
+                new Entry("chore:regular:completed", deadlineEvening, "Chore", Category.CHORE, Reason.CHORE_COMPLETED, 2),
+                new Entry("chore:regular:on-time", deadlineEvening, "Chore", Category.RELIABILITY, Reason.CHORE_ON_TIME, 1),
+                new Entry("payment:expense-anna:on-time", deadlineEvening, "Expense", Category.RELIABILITY,
+                        Reason.PAYMENT_ON_TIME, 3),
+                new Entry("chore:late:completed", NOVEMBER, "Chore", Category.CHORE, Reason.CHORE_COMPLETED, 3)),
+                breakdown.entries());
+        assertEquals(november.getFirst().chorePoints(), breakdown.chorePoints());
+        assertEquals(november.getFirst().shoppingPoints(), breakdown.shoppingPoints());
+        assertEquals(november.getFirst().reliabilityPoints(), breakdown.reliabilityPoints());
+        assertEquals(november.getFirst().totalScore(), breakdown.totalScore());
+    }
+
+    @Test
+    void breakdownUsesZurichMonthBoundariesAndLeavesStoredScoresAlone() {
+        when(members.findByHouseholdId("wg")).thenReturn(List.of(member("anna", "Anna", true)));
+        when(chores.findCompletedInPeriod("wg", NOVEMBER, DECEMBER)).thenReturn(List.of(
+                chore("nov", 3, "anna", DECEMBER.toLocalDate(), "2026-11-30T23:59:59", null)));
+        when(chores.findCompletedInPeriod("wg", DECEMBER, DECEMBER.plusMonths(1))).thenReturn(List.of(
+                chore("dec", 5, "anna", DECEMBER.toLocalDate(), "2026-12-01T00:00:00", null)));
+
+        var previous = service.getBreakdown("wg", "anna", "2026-11");
+        var current = service.getBreakdown("wg", "anna", null);
+
+        assertEquals("2026-12", current.month());
+        assertEquals(List.of("chore:dec:completed", "chore:dec:on-time"), current.entries().stream().map(Entry::id).toList());
+        assertEquals(DECEMBER, current.entries().getFirst().occurredAt());
+        assertEquals(6, current.totalScore());
+        assertEquals(List.of("chore:nov:completed", "chore:nov:on-time"), previous.entries().stream().map(Entry::id).toList());
+        assertEquals(4, previous.totalScore());
+        verifyNoInteractions(scores, mongo);
+    }
+
+    @Test
+    void emptyBreakdownReturnsAllZeroTotalsForTheRequestedMember() {
+        when(members.findByHouseholdId("wg")).thenReturn(List.of(member("anna", "Anna", true)));
+
+        assertEquals(new RoomieScoreBreakdown("wg", "anna", "2026-10", 0, 0, 0, 0, List.of()),
+                service.getBreakdown("wg", "anna", "2026-10"));
     }
 
     @Test
@@ -160,6 +209,8 @@ class RoomieScoreServiceTests {
     void invalidMonthFailsBeforeQueryingData(String month) {
         assertEquals(HttpStatus.BAD_REQUEST,
                 assertThrows(ResponseStatusException.class, () -> service.getLeaderboard("wg", month)).getStatusCode());
+        assertEquals(HttpStatus.BAD_REQUEST, assertThrows(ResponseStatusException.class,
+                () -> service.getBreakdown("wg", "anna", month)).getStatusCode());
         verifyNoInteractions(members, scores, chores, items, shares, expenses, mongo);
     }
 
@@ -181,6 +232,7 @@ class RoomieScoreServiceTests {
 
     private static ShoppingItem item(String member, Integer points) {
         ShoppingItem item = new ShoppingItem("Milk", "wg");
+        ReflectionTestUtils.setField(item, "id", "milk");
         item.setStatus(ShoppingItemStatus.BOUGHT);
         item.setPoints(points);
         ReflectionTestUtils.setField(item, "boughtByMemberId", member);
@@ -190,6 +242,7 @@ class RoomieScoreServiceTests {
 
     private static ExpenseShare paid(String expense, String member, String timestamp) {
         ExpenseShare share = new ExpenseShare(expense, member, 5.0);
+        ReflectionTestUtils.setField(share, "id", expense + "-" + member);
         share.setStatus(ExpenseShareStatus.PAID);
         share.setPaidAt(LocalDateTime.parse(timestamp));
         return share;
