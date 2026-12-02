@@ -16,7 +16,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.bson.Document;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -35,17 +34,25 @@ import ch.zhaw.roomies.repository.ShoppingItemRepository;
 class ShoppingItemServiceTests {
     private final Clock clock = Clock.fixed(Instant.parse("2026-11-30T23:00:00Z"), ZoneId.of("Europe/Zurich"));
     private final MemberRepository members = mock(MemberRepository.class);
+    private final HouseholdRepository households = mock(HouseholdRepository.class);
     private final ShoppingItemRepository items = mock(ShoppingItemRepository.class);
     private final MongoTemplate mongo = mock(MongoTemplate.class);
     private final RoomiesEnvironment environment = new RoomiesEnvironment("DEMO", "Roomies", "auth0|demo");
-    private final ShoppingItemService service = new ShoppingItemService(items, mock(HouseholdRepository.class), members,
+    private final ShoppingItemService service = new ShoppingItemService(items, households, members,
             new HouseholdAccessService(environment, members), new MemberEligibility(environment, members, Optional.empty()),
             mongo, clock);
     private final AtomicReference<ShoppingItem> document = new AtomicReference<>(identified(new ShoppingItem("Milk", "wg"), "item"));
 
-    @BeforeEach
-    void loadItem() {
-        when(items.findById("item")).thenAnswer(call -> Optional.of(document.get()));
+    @Test
+    void createShoppingItemAcceptsTheUpperPointLimit() {
+        when(households.existsById("wg")).thenReturn(true);
+        when(items.save(any(ShoppingItem.class))).thenAnswer(call -> call.getArgument(0));
+
+        ShoppingItem item = service.createShoppingItem("Milk", "2 L", "Oat", "wg", 5).orElseThrow();
+
+        assertEquals(5, item.getPoints());
+        assertEquals(ShoppingItemStatus.OPEN, item.getStatus());
+        verify(items).save(item);
     }
 
     @Test
@@ -65,6 +72,7 @@ class ShoppingItemServiceTests {
 
     @Test
     void demoRejectsBuyerFromAnotherHouseholdOrUnknownMember() {
+        when(items.findById("item")).thenReturn(Optional.of(document.get()));
         when(members.findById("outsider")).thenReturn(Optional.of(member("outsider", "foreign")));
         assertThrows(IllegalArgumentException.class, () -> service.buyShoppingItem("item", "outsider"));
         assertThrows(IllegalArgumentException.class, () -> service.buyShoppingItem("item", "missing"));
@@ -102,6 +110,7 @@ class ShoppingItemServiceTests {
     }
 
     private void stubAtomicPurchase(CyclicBarrier barrier) {
+        when(items.findById("item")).thenAnswer(call -> Optional.of(document.get()));
         when(mongo.findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class), eq(ShoppingItem.class)))
                 .thenAnswer(call -> {
                     Document filter = call.<Query>getArgument(0).getQueryObject();

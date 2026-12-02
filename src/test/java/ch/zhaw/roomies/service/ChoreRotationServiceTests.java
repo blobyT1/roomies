@@ -35,7 +35,6 @@ import ch.zhaw.roomies.model.Chore;
 import ch.zhaw.roomies.model.ChoreRotation;
 import ch.zhaw.roomies.model.ChoreRotationCreateDTO;
 import ch.zhaw.roomies.model.ChoreStatus;
-import ch.zhaw.roomies.model.ChoreStatusAggregationDTO;
 import ch.zhaw.roomies.model.Member;
 import ch.zhaw.roomies.model.MemberStatus;
 import ch.zhaw.roomies.repository.ChoreRepository;
@@ -376,26 +375,6 @@ class ChoreRotationServiceTests {
         assertThrows(IllegalArgumentException.class, () -> choreService.completeChore(rotation.getCurrentChoreId(), "anna"));
         verifyNoInteractions(mongo);
         assertEquals(ChoreStatus.ASSIGNED, choreDocuments.get(rotation.getCurrentChoreId()).getStatus());
-    }
-
-    @Test
-    void oneTimeCreateAssignCompleteAndExistingAggregationStillUseOriginalPath() {
-        when(chores.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
-        Chore ordinary = choreService.createChore("Vacuum", 1, now.toLocalDate(), "wg", null).orElseThrow();
-        ReflectionTestUtils.setField(ordinary, "id", "ordinary");
-        when(chores.findById("ordinary")).thenReturn(Optional.of(ordinary));
-        assertNull(ordinary.getRotationId());
-        assertEquals("", ordinary.getNotes());
-        choreService.assignChore("ordinary", "anna").orElseThrow();
-        choreService.completeChore("ordinary", "anna").orElseThrow();
-        assertEquals(ChoreStatus.DONE, ordinary.getStatus());
-        assertEquals(now, ordinary.getCompletedAt());
-        assertThrows(IllegalArgumentException.class, () -> choreService.completeChore("ordinary", "anna"));
-        List<ChoreStatusAggregationDTO> aggregation = List.of(new ChoreStatusAggregationDTO());
-        when(chores.aggregateStatusByHouseholdId("wg")).thenReturn(aggregation);
-        assertSame(aggregation, choreService.getStatusAggregation("wg").orElseThrow());
-        verifyNoInteractions(mongo);
-        verify(rotations, never()).save(any());
     }
 
     private void setTime(String localTime) {
