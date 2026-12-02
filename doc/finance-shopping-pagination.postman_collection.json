@@ -1,0 +1,40 @@
+{
+  "info": {
+    "name": "Roomies – Finanzen und Einkaufsliste",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Die Seitenzählung beginnt bei 1. Standard sind fünf Einträge pro Seite. In der Antwort beginnt number bei 0. Die Beträge in householdTotals und memberTotals sind Cent-Werte als Strings und beziehen sich auf alle Ausgaben der WG."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "apiRoot", "value": "http://localhost:8081" },
+    { "key": "accessToken", "value": "" },
+    { "key": "householdId", "value": "" },
+    { "key": "memberId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Einkaufsliste – zweite Seite der offenen Artikel",
+      "request": {
+        "method": "GET",
+        "url": "{{apiRoot}}/api/shopping-items/paged?householdId={{householdId}}&status=OPEN&pageNumber=2"
+      }
+    },
+    {
+      "name": "Finanzen – zweite Seite der unvollständig bezahlten Ausgaben",
+      "request": {
+        "method": "GET",
+        "url": "{{apiRoot}}/api/expenses/paged?householdId={{householdId}}&filter=incomplete&pageNumber=2"
+      }
+    },
+    {
+      "name": "Finanzen – offene eigene Anteile in DEMO",
+      "request": {
+        "method": "GET",
+        "url": "{{apiRoot}}/api/expenses/paged?householdId={{householdId}}&filter=my-debts&actingMemberId={{memberId}}"
+      }
+    }
+  ]
+}

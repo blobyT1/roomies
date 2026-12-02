@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.Aggregation;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
@@ -25,6 +27,15 @@ public interface ChoreRepository extends MongoRepository<Chore, String> {
     List<Chore> findByStatus(ChoreStatus status);
 
     List<Chore> findByHouseholdIdAndStatus(String householdId, ChoreStatus status);
+
+    Page<Chore> findByHouseholdId(String householdId, Pageable pageable);
+
+    Page<Chore> findByHouseholdIdAndStatus(String householdId, ChoreStatus status, Pageable pageable);
+
+    Page<Chore> findByHouseholdIdAndAssignedMemberId(String householdId, String assignedMemberId, Pageable pageable);
+
+    Page<Chore> findByHouseholdIdAndStatusAndAssignedMemberId(
+            String householdId, ChoreStatus status, String assignedMemberId, Pageable pageable);
 
     @Query("{ 'householdId': ?0, 'status': 'DONE', 'completedAt': { '$gte': ?1, '$lt': ?2 } }")
     List<Chore> findCompletedInPeriod(String householdId, LocalDateTime start, LocalDateTime end);

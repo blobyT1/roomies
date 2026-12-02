@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.mongodb.repository.Query;
 
@@ -20,6 +22,10 @@ public interface ShoppingItemRepository extends MongoRepository<ShoppingItem, St
     List<ShoppingItem> findByStatus(ShoppingItemStatus status);
 
     List<ShoppingItem> findByHouseholdIdAndStatus(String householdId, ShoppingItemStatus status);
+
+    Page<ShoppingItem> findByHouseholdId(String householdId, Pageable page);
+
+    Page<ShoppingItem> findByHouseholdIdAndStatus(String householdId, ShoppingItemStatus status, Pageable page);
 
     @Query("{ 'householdId': ?0, 'status': 'BOUGHT', 'boughtAt': { '$gte': ?1, '$lt': ?2 } }")
     List<ShoppingItem> findBoughtInPeriod(String householdId, LocalDateTime start, LocalDateTime end);

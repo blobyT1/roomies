@@ -3,6 +3,11 @@ package ch.zhaw.roomies.controller;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -99,6 +104,55 @@ public class ChoreController {
         }
 
         return new ResponseEntity<>(chores, HttpStatus.OK);
+    }
+
+    @GetMapping("/paged")
+    public Page<Chore> getPagedChores(
+            @RequestParam String householdId,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String assignedMemberId,
+            @RequestParam(defaultValue = "1") int pageNumber,
+            @RequestParam(defaultValue = "5") int pageSize) {
+        if (householdId.isBlank() || pageNumber < 1 || pageSize < 1 || pageSize > 50
+                || (assignedMemberId != null && assignedMemberId.isBlank())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid household, member or page parameters.");
+        }
+        ChoreStatus choreStatus;
+        try {
+            choreStatus = status == null ? null : ChoreStatus.valueOf(status);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid chore status.");
+        }
+
+        if (assignedMemberId == null) {
+            access.checkMembership(householdId);
+        } else if (access.isReal()) {
+            access.requireActingMember(householdId, assignedMemberId);
+        } else {
+            access.requireSameHousehold(access.memberById(assignedMemberId), householdId);
+        }
+
+        Sort sort = Sort.by("deadline", "id");
+        Pageable page = PageRequest.of(pageNumber - 1, pageSize, sort);
+        if (page.getOffset() <= Integer.MAX_VALUE) {
+            return findChorePage(householdId, choreStatus, assignedMemberId, page);
+        }
+        // MongoDB's find cursor uses a 32-bit skip. Read at most one row to obtain the filtered total.
+        long total = findChorePage(householdId, choreStatus, assignedMemberId, PageRequest.of(0, 1, sort))
+                .getTotalElements();
+        if (page.getOffset() < total) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Page offset is too large.");
+        }
+        return new PageImpl<>(List.of(), page, total);
+    }
+
+    private Page<Chore> findChorePage(String householdId, ChoreStatus status, String assignedMemberId, Pageable page) {
+        if (assignedMemberId == null) {
+            return status == null ? choreRepository.findByHouseholdId(householdId, page)
+                    : choreRepository.findByHouseholdIdAndStatus(householdId, status, page);
+        }
+        return status == null ? choreRepository.findByHouseholdIdAndAssignedMemberId(householdId, assignedMemberId, page)
+                : choreRepository.findByHouseholdIdAndStatusAndAssignedMemberId(householdId, status, assignedMemberId, page);
     }
 
     @GetMapping("/{id}")

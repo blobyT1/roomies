@@ -16,6 +16,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -80,6 +83,31 @@ class ShoppingItemControllerTests {
     @Test
     void listRejectsAnUnknownStatusBeforeQuerying() throws Exception {
         mvc.perform(get(PATH).with(demoUser()).param("status", "SOLD")).andExpect(status().isBadRequest());
+        verifyNoInteractions(items);
+    }
+
+    @Test
+    void pagedShoppingIncludesStatusAndReturnsFiveItemsPerPageByDefault() throws Exception {
+        var page = PageRequest.of(1, 5, Sort.by("id"));
+        when(items.findByHouseholdIdAndStatus("wg", ShoppingItemStatus.BOUGHT, page))
+                .thenReturn(new PageImpl<>(List.of(boughtItem("anna")), page, 6));
+
+        mvc.perform(get(PATH + "/paged").with(demoUser()).param("householdId", "wg")
+                .param("status", "BOUGHT").param("pageNumber", "2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].status").value("BOUGHT"))
+                .andExpect(jsonPath("$.number").value(1))
+                .andExpect(jsonPath("$.size").value(5))
+                .andExpect(jsonPath("$.totalElements").value(6))
+                .andExpect(jsonPath("$.totalPages").value(2));
+    }
+
+    @Test
+    void pagedShoppingRejectsAnInvalidStatusOrPageBeforeQuerying() throws Exception {
+        mvc.perform(get(PATH + "/paged").with(demoUser()).param("householdId", "wg").param("status", "SOLD"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get(PATH + "/paged").with(demoUser()).param("householdId", "wg").param("pageSize", "51"))
+                .andExpect(status().isBadRequest());
         verifyNoInteractions(items);
     }
 

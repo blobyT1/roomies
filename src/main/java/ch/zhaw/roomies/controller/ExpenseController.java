@@ -1,8 +1,10 @@
 package ch.zhaw.roomies.controller;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,11 +14,15 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import ch.zhaw.roomies.model.Expense;
 import ch.zhaw.roomies.model.ExpenseCreateDTO;
 import ch.zhaw.roomies.model.Member;
 import ch.zhaw.roomies.repository.ExpenseRepository;
+import ch.zhaw.roomies.service.ExpensePageService;
+import ch.zhaw.roomies.service.ExpensePageService.ExpensePage;
+import ch.zhaw.roomies.service.ExpensePageService.Filter;
 import ch.zhaw.roomies.service.ExpenseService;
 import ch.zhaw.roomies.service.HouseholdAccessService;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +34,7 @@ public class ExpenseController {
     private final ExpenseService expenseService;
     private final ExpenseRepository expenseRepository;
     private final HouseholdAccessService access;
+    private final ExpensePageService expensePageService;
 
     @PostMapping
     public ResponseEntity<Expense> createExpense(@RequestBody ExpenseCreateDTO expenseDTO) {
@@ -65,6 +72,34 @@ public class ExpenseController {
         }
 
         return new ResponseEntity<>(expenses, HttpStatus.OK);
+    }
+
+    @GetMapping("/paged")
+    public ExpensePage getPagedExpenses(
+            @RequestParam String householdId,
+            @RequestParam(required = false) String actingMemberId,
+            @RequestParam(defaultValue = "all") String filter,
+            @RequestParam(defaultValue = "1") int pageNumber,
+            @RequestParam(defaultValue = "5") int pageSize) {
+        var page = ListPageRequest.create(householdId, pageNumber, pageSize,
+                Sort.by(Sort.Order.desc("date"), Sort.Order.asc("id")));
+        Filter expenseFilter;
+        try {
+            expenseFilter = Filter.valueOf(filter.replace('-', '_').toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid expense filter.");
+        }
+
+        String memberId = actingMemberId;
+        if (access.isReal()) {
+            memberId = access.requireMember(householdId).getId();
+            if (actingMemberId != null && !actingMemberId.equals(memberId)) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+            }
+        } else if (actingMemberId != null) {
+            access.requireSameHousehold(access.memberById(actingMemberId), householdId);
+        }
+        return expensePageService.findPage(householdId, memberId, expenseFilter, page);
     }
 
     @GetMapping("/{id}")

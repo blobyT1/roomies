@@ -18,6 +18,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -27,10 +30,16 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import ch.zhaw.roomies.config.RoomiesEnvironmentConfiguration;
 import ch.zhaw.roomies.config.SecurityConfiguration;
 import ch.zhaw.roomies.model.Expense;
+import ch.zhaw.roomies.model.ExpenseShare;
 import ch.zhaw.roomies.model.Member;
 import ch.zhaw.roomies.model.MemberRole;
 import ch.zhaw.roomies.repository.ExpenseRepository;
 import ch.zhaw.roomies.repository.MemberRepository;
+import ch.zhaw.roomies.service.ExpensePageService;
+import ch.zhaw.roomies.service.ExpensePageService.ExpensePage;
+import ch.zhaw.roomies.service.ExpensePageService.ExpenseRow;
+import ch.zhaw.roomies.service.ExpensePageService.Filter;
+import ch.zhaw.roomies.service.ExpensePageService.Totals;
 import ch.zhaw.roomies.service.ExpenseService;
 import ch.zhaw.roomies.service.HouseholdAccessService;
 
@@ -44,6 +53,7 @@ class ExpenseControllerTests {
 
     @Autowired private MockMvc mvc;
     @MockitoBean private ExpenseService service;
+    @MockitoBean private ExpensePageService pages;
     @MockitoBean private ExpenseRepository expenses;
     @MockitoBean private MemberRepository members;
     @MockitoBean private JwtDecoder decoder;
@@ -141,6 +151,29 @@ class ExpenseControllerTests {
     void getUnknownExpenseReturnsNotFound() throws Exception {
         mvc.perform(get("/api/expenses/missing").with(user())).andExpect(status().isNotFound());
         verify(expenses).findById("missing");
+    }
+
+    @Test
+    void pagedExpensesUseTheAuthenticatedMemberAndReturnSharesAndIndependentTotals() throws Exception {
+        allowCreator();
+        var page = PageRequest.of(1, 5, Sort.by(Sort.Order.desc("date"), Sort.Order.asc("id")));
+        var expense = new Expense("expense-1", "Groceries", 42.50, DATE, null, "", "anna");
+        var share = new ExpenseShare("expense-1", "luca", 20.00);
+        var content = new PageImpl<>(List.of(new ExpenseRow(expense, List.of(share))), page, 6);
+        when(pages.findPage("wg", "anna", Filter.OWED_TO_ME, page)).thenReturn(
+                new ExpensePage(content, new Totals("4000", "2500"), new Totals("1000", "2500")));
+
+        mvc.perform(get("/api/expenses/paged").with(user()).param("householdId", "wg")
+                .param("filter", "owed-to-me").param("pageNumber", "2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page.content[0].expense.id").value("expense-1"))
+                .andExpect(jsonPath("$.page.content[0].shares[0].memberId").value("luca"))
+                .andExpect(jsonPath("$.page.number").value(1))
+                .andExpect(jsonPath("$.page.size").value(5))
+                .andExpect(jsonPath("$.page.totalElements").value(6))
+                .andExpect(jsonPath("$.page.totalPages").value(2))
+                .andExpect(jsonPath("$.householdTotals.openCents").value("4000"))
+                .andExpect(jsonPath("$.memberTotals.openCents").value("1000"));
     }
 
     private void allowCreator() {
