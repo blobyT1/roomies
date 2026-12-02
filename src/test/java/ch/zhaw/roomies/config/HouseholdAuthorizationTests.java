@@ -274,14 +274,7 @@ class HouseholdAuthorizationTests {
         when(shopping.save(any(ShoppingItem.class))).thenAnswer(call -> call.getArgument(0));
         when(households.existsById("b")).thenReturn(true);
         when(mongo.findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class), eq(ShoppingItem.class)))
-                .thenAnswer(call -> {
-                    var purchase = call.<Update>getArgument(1).getUpdateObject().get("$set", org.bson.Document.class);
-                    ShoppingItem bought = identified(new ShoppingItem("Milk", "a"), "item-a");
-                    bought.setStatus(ShoppingItemStatus.BOUGHT);
-                    ReflectionTestUtils.setField(bought, "boughtByMemberId", purchase.get("boughtByMemberId"));
-                    ReflectionTestUtils.setField(bought, "boughtAt", purchase.get("boughtAt"));
-                    return bought;
-                }).thenReturn(null);
+                .thenAnswer(call -> purchasedItem(a, call.getArgument(1))).thenReturn(null);
 
         mvc.perform(get("/api/shopping-items").with(user())).andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].id").value(org.hamcrest.Matchers.contains("item-a")));
@@ -305,6 +298,21 @@ class HouseholdAuthorizationTests {
                 any(FindAndModifyOptions.class), eq(ShoppingItem.class));
         verify(shopping, never()).save(foreign);
         verify(shopping, never()).findAll();
+    }
+
+    @Test
+    void realPurchaseWithoutABodyUsesTheActiveMemberFromTheToken() throws Exception {
+        ShoppingItem item = identified(new ShoppingItem("Milk", "a"), "item-a");
+        when(shopping.findById("item-a")).thenReturn(Optional.of(item));
+        when(mongo.findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class), eq(ShoppingItem.class)))
+                .thenAnswer(call -> purchasedItem(item, call.getArgument(1)));
+
+        mvc.perform(put("/api/shopping-items/item-a/buy").with(user()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("item-a"))
+                .andExpect(jsonPath("$.status").value("BOUGHT"))
+                .andExpect(jsonPath("$.boughtByMemberId").value("me-a"))
+                .andExpect(jsonPath("$.boughtAt").isString());
     }
 
     @ParameterizedTest
@@ -420,11 +428,13 @@ class HouseholdAuthorizationTests {
         when(expenses.findById("expense-foreign")).thenReturn(Optional.of(expense("expense-foreign", "other")));
         mvc.perform(get("/api/expenses").with(user())).andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value("expense-a"));
-        mvc.perform(get("/api/expenses").param("createdByMemberId", "peer-a").with(user())).andExpect(status().isOk());
+        mvc.perform(get("/api/expenses").param("createdByMemberId", "peer-a").with(user()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].createdByMemberId").value("peer-a"));
         mvc.perform(get("/api/expenses/expense-a").with(user())).andExpect(status().isOk());
         mvc.perform(get("/api/expenses").param("createdByMemberId", "other").with(user())).andExpect(status().isForbidden());
         mvc.perform(get("/api/expenses/expense-foreign").with(user())).andExpect(status().isForbidden());
         verify(expenses, never()).findAll();
+        verify(expenses).findByCreatedByMemberId("peer-a");
         verify(expenses, never()).findByCreatedByMemberId("other");
     }
 
@@ -489,6 +499,15 @@ class HouseholdAuthorizationTests {
     private org.springframework.test.web.servlet.ResultActions pay(String shareId, String memberId) throws Exception {
         return mvc.perform(put("/api/expense-shares/" + shareId + "/pay").with(user())
                 .contentType(MediaType.APPLICATION_JSON).content("{\"memberId\":\"" + memberId + "\"}"));
+    }
+
+    private ShoppingItem purchasedItem(ShoppingItem item, Update update) {
+        var purchase = update.getUpdateObject().get("$set", org.bson.Document.class);
+        ShoppingItem bought = identified(new ShoppingItem(item.getName(), item.getHouseholdId()), item.getId());
+        bought.setStatus(purchase.get("status", ShoppingItemStatus.class));
+        ReflectionTestUtils.setField(bought, "boughtByMemberId", purchase.get("boughtByMemberId"));
+        ReflectionTestUtils.setField(bought, "boughtAt", purchase.get("boughtAt"));
+        return bought;
     }
 
     private RequestPostProcessor user() {
