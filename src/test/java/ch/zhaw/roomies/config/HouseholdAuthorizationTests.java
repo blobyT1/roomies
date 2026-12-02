@@ -21,6 +21,9 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Query;
@@ -62,6 +65,7 @@ class HouseholdAuthorizationTests {
     @MockitoBean ChoreRotationService rotations;
     @MockitoBean ShoppingItemRepository shopping;
     @MockitoBean ExpenseRepository expenses;
+    @MockitoBean ExpensePageService expensePages;
     @MockitoBean ExpenseShareRepository shares;
     @MockitoBean MongoTemplate mongo;
     @MockitoBean RoomieScoreService scores;
@@ -77,6 +81,18 @@ class HouseholdAuthorizationTests {
             when(members.findById(member.getId())).thenReturn(Optional.of(member));
             when(members.touchActiveMember(member.getId())).thenAnswer(call -> member.isActive() ? 1L : 0L);
         }
+    }
+
+    @Test
+    void newPagesRejectCrossHouseholdAccessBeforeQuerying() throws Exception {
+        mvc.perform(get("/api/shopping-items/paged").with(user()).param("householdId", "foreign"))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/expenses/paged").with(user()).param("householdId", "foreign"))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/expenses/paged").with(user()).param("householdId", "a")
+                .param("actingMemberId", "peer-a").param("filter", "my-debts"))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(shopping, expensePages);
     }
 
     @Test
@@ -218,6 +234,44 @@ class HouseholdAuthorizationTests {
                 .andExpect(status().isForbidden());
         verify(chores, never()).aggregateStatusByHouseholdId("foreign");
         verify(chores, never()).findAll();
+    }
+
+    @Test
+    void pagedChoresInRealRequireActiveMembershipInTheRequestedHousehold() throws Exception {
+        String path = "/api/chores/paged";
+        PageRequest first = PageRequest.of(0, 5, Sort.by("deadline", "id"));
+        when(chores.findByHouseholdId("a", first)).thenReturn(new PageImpl<>(List.of(chore("chore-a", "a")), first, 1));
+
+        mvc.perform(get(path).param("householdId", "a")).andExpect(status().isUnauthorized());
+        mvc.perform(get(path).param("householdId", "foreign").with(user())).andExpect(status().isForbidden());
+        mvc.perform(get(path).param("householdId", "a").with(user()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.content[0].householdId").value("a"));
+        ReflectionTestUtils.setField(ownA, "status", MemberStatus.INACTIVE);
+        mvc.perform(get(path).param("householdId", "a").with(user())).andExpect(status().isForbidden());
+
+        verify(chores).findByHouseholdId("a", first);
+        verifyNoMoreInteractions(chores);
+    }
+
+    @Test
+    void pagedChoresInRealAcceptOnlyTheCallersMemberIdForThisHousehold() throws Exception {
+        String path = "/api/chores/paged";
+        PageRequest first = PageRequest.of(0, 5, Sort.by("deadline", "id"));
+        Chore assigned = chore("own-chore", "a");
+        assigned.setStatus(ChoreStatus.ASSIGNED);
+        assigned.setAssignedMemberId("me-a");
+        when(chores.findByHouseholdIdAndAssignedMemberId("a", "me-a", first))
+                .thenReturn(new PageImpl<>(List.of(assigned), first, 1));
+
+        mvc.perform(get(path).param("householdId", "a").param("assignedMemberId", "peer-a").with(user()))
+                .andExpect(status().isForbidden());
+        mvc.perform(get(path).param("householdId", "a").param("assignedMemberId", "me-b").with(user()))
+                .andExpect(status().isForbidden());
+        mvc.perform(get(path).param("householdId", "a").param("assignedMemberId", "me-a").with(user()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.content[0].assignedMemberId").value("me-a"));
+
+        verify(chores).findByHouseholdIdAndAssignedMemberId("a", "me-a", first);
+        verifyNoMoreInteractions(chores);
     }
 
     @Test

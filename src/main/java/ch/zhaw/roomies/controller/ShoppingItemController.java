@@ -3,6 +3,11 @@ package ch.zhaw.roomies.controller;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import ch.zhaw.roomies.model.ShoppingItem;
 import ch.zhaw.roomies.model.ShoppingItemCreateDTO;
@@ -84,6 +90,31 @@ public class ShoppingItemController {
         }
 
         return new ResponseEntity<>(shoppingItems, HttpStatus.OK);
+    }
+
+    @GetMapping("/paged")
+    public Page<ShoppingItem> getPagedShoppingItems(
+            @RequestParam String householdId,
+            @RequestParam(required = false) ShoppingItemStatus status,
+            @RequestParam(defaultValue = "1") int pageNumber,
+            @RequestParam(defaultValue = "5") int pageSize) {
+        Sort sort = Sort.by("id");
+        var page = ListPageRequest.create(householdId, pageNumber, pageSize, sort);
+        access.checkMembership(householdId);
+        if (page.getOffset() <= Integer.MAX_VALUE) {
+            return findShoppingPage(householdId, status, page);
+        }
+        // MongoDB's find cursor takes a 32-bit offset.
+        long total = findShoppingPage(householdId, status, PageRequest.of(0, 1, sort)).getTotalElements();
+        if (page.getOffset() < total) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Page offset is too large.");
+        }
+        return new PageImpl<>(List.of(), page, total);
+    }
+
+    private Page<ShoppingItem> findShoppingPage(String householdId, ShoppingItemStatus status, Pageable page) {
+        return status == null ? shoppingItemRepository.findByHouseholdId(householdId, page)
+                : shoppingItemRepository.findByHouseholdIdAndStatus(householdId, status, page);
     }
 
     @GetMapping("/{id}")

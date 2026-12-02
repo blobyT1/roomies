@@ -1,0 +1,66 @@
+package ch.zhaw.roomies.repository;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.*;
+
+import java.util.List;
+
+import com.mongodb.MongoClientSettings;
+import com.mongodb.client.FindIterable;
+import com.mongodb.client.MongoCollection;
+import com.mongodb.client.MongoCursor;
+import com.mongodb.client.MongoDatabase;
+import com.mongodb.client.model.CountOptions;
+
+import org.bson.Document;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.mongodb.MongoDatabaseFactory;
+import org.springframework.data.mongodb.core.MongoExceptionTranslator;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.repository.support.MongoRepositoryFactory;
+
+import ch.zhaw.roomies.model.ChoreStatus;
+
+class ChorePaginationRepositoryTests {
+    @Test
+    @SuppressWarnings("unchecked")
+    void combinedQuerySendsFiltersSortAndPageToMongoAndCountsTheSameFilter() {
+        MongoDatabaseFactory factory = mock(MongoDatabaseFactory.class);
+        MongoDatabase database = mock(MongoDatabase.class);
+        MongoCollection<Document> collection = mock(MongoCollection.class);
+        FindIterable<Document> results = mock(FindIterable.class, RETURNS_SELF);
+        MongoCursor<Document> cursor = mock(MongoCursor.class);
+        var codecs = MongoClientSettings.getDefaultCodecRegistry();
+        when(factory.getMongoDatabase()).thenReturn(database);
+        when(factory.getExceptionTranslator()).thenReturn(new MongoExceptionTranslator());
+        when(database.getCodecRegistry()).thenReturn(codecs);
+        when(database.getCollection("chore", Document.class)).thenReturn(collection);
+        when(collection.getCodecRegistry()).thenReturn(codecs);
+        when(collection.find(any(Document.class), eq(Document.class))).thenReturn(results);
+        when(results.iterator()).thenReturn(cursor);
+        var filter = new Document("householdId", "wg").append("status", "ASSIGNED").append("assignedMemberId", "member");
+        when(collection.countDocuments(eq(filter), any(CountOptions.class))).thenReturn(12L);
+        ChoreRepository chores = new MongoRepositoryFactory(new MongoTemplate(factory)).getRepository(ChoreRepository.class);
+
+        var page = chores.findByHouseholdIdAndStatusAndAssignedMemberId("wg", ChoreStatus.ASSIGNED, "member",
+                PageRequest.of(2, 10, Sort.by("deadline", "id")));
+
+        verify(collection).find(eq(filter), eq(Document.class));
+        verify(results).skip(20);
+        verify(results).limit(10);
+        ArgumentCaptor<Document> sort = ArgumentCaptor.forClass(Document.class);
+        verify(results).sort(sort.capture());
+        assertEquals(List.of("deadline", "_id"), List.copyOf(sort.getValue().keySet()));
+        assertEquals(new Document("deadline", 1).append("_id", 1), sort.getValue());
+        ArgumentCaptor<CountOptions> count = ArgumentCaptor.forClass(CountOptions.class);
+        verify(collection).countDocuments(eq(filter), count.capture());
+        assertEquals(0, count.getValue().getSkip());
+        assertEquals(0, count.getValue().getLimit());
+        assertEquals(List.of(), page.getContent());
+        assertEquals(12, page.getTotalElements());
+        assertEquals(2, page.getTotalPages());
+    }
+}

@@ -109,6 +109,8 @@ class SecurityConfigurationTests {
     @MockitoBean
     private ExpenseService expenseService;
     @MockitoBean
+    private ExpensePageService expensePageService;
+    @MockitoBean
     private ExpenseShareService shareService;
     @MockitoBean
     private RoomieScoreService scoreService;
