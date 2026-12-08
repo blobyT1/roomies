@@ -36,9 +36,88 @@ jobs:
           chmod +x mvnw
           ./mvnw -B -ntp clean verify
 
+      - name: Generate JaCoCo report after a test failure
+        if: ${{ failure() && hashFiles('target/jacoco.exec') != '' && hashFiles('target/site/jacoco/index.html') == '' }}
+        run: ./mvnw -B -ntp jacoco:report
+
       - name: Upload Surefire reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: surefire-reports
           path: target/surefire-reports/
+
+      - name: Upload JaCoCo reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: jacoco-report
+          path: target/site/jacoco/
+          if-no-files-found: ${{ job.status == 'success' && 'error' || 'warn' }}
+
+  badges:
+    needs: build-and-test
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check out the tested revision
+        uses: actions/checkout@v7
+
+      - name: Download Surefire reports
+        uses: actions/download-artifact@v8
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/
+
+      - name: Download JaCoCo reports
+        uses: actions/download-artifact@v8
+        with:
+          name: jacoco-report
+          path: target/site/jacoco/
+
+      - name: Read test and coverage metrics
+        id: metrics
+        run: python3 .github/scripts/report_metrics.py
+
+      - name: Generate tests badge
+        uses: emibcn/badge-action@f9150fde070fcca0c4e832437611b44838fcd325 # v2.0.4
+        with:
+          label: Tests
+          status: ${{ steps.metrics.outputs.tests }}
+          color: '218838'
+          path: .github/badges/tests.svg
+
+      - name: Generate line coverage badge
+        uses: emibcn/badge-action@f9150fde070fcca0c4e832437611b44838fcd325 # v2.0.4
+        with:
+          label: Coverage
+          status: ${{ steps.metrics.outputs.coverage }}
+          path: .github/badges/jacoco.svg
+
+      - name: Generate branch coverage badge
+        uses: emibcn/badge-action@f9150fde070fcca0c4e832437611b44838fcd325 # v2.0.4
+        with:
+          label: Branches
+          status: ${{ steps.metrics.outputs.branches }}
+          path: .github/badges/branches.svg
+
+      - name: Publish changed badges
+        run: |
+          git add -- .github/badges/tests.svg .github/badges/jacoco.svg .github/badges/branches.svg
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+
+          git fetch --no-tags origin main
+          if [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
+            echo 'main has advanced since this build. Skipping badge publication.'
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update backend test and coverage badges'
+          git push origin HEAD:main

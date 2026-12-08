@@ -1,5 +1,9 @@
 # Roomies
 
+![Tests](.github/badges/tests.svg)
+![Coverage](.github/badges/jacoco.svg)
+![Branches](.github/badges/branches.svg)
+
 # Inhaltsverzeichnis
 
 - [Einleitung](#einleitung)
@@ -13,6 +17,7 @@
   - [Fachliches Datenmodell](#fachliches-datenmodell)
   - [UI-Mockup](#ui-mockup)
 - [Implementation](#implementation)
+  - [Tests und Code Coverage](#tests-und-code-coverage)
   - [Frontend](#frontend)
   - [KI-Funktionen](#ki-funktionen)
   - [Optionale Anforderungen](#optionale-anforderungen)
@@ -473,3 +478,32 @@ stehen in [DEMO und REAL getrennt betreiben](doc/demo-real-environments.md).
 
 Unter [WG-Onboarding](doc/household-onboarding.md) stehen die Endpunkte,
 Postman-Beispiele und die Voraussetzungen für MongoDB-Transaktionen in REAL.
+
+## Tests und Code Coverage
+
+`mvnw.cmd clean verify` (Windows) oder `./mvnw clean verify` (Linux/macOS)
+führt die Backend-Tests aus. JaCoCo erstellt den HTML-, XML- und CSV-Report
+unter `target/site/jacoco/`. Von Lombok generierte Methoden werden bei der
+Coverage-Berechnung automatisch herausgefiltert.
+
+In GitHub Actions stehen `surefire-reports` und `jacoco-report` unter
+**Artifacts** des jeweiligen Laufs bereit. Nach erfolgreicher CI auf `main`
+aktualisiert der Bot die Badges bei geänderten Werten. **Tests** zeigt die
+Anzahl bestandener Tests, **Coverage** die Zeilenabdeckung und **Branches**
+die Abdeckung der Codeverzweigungen. Die Badges zeigen die zuletzt
+veröffentlichten erfolgreichen Messwerte. Der aktuelle Build-Status steht im
+jeweiligen Actions-Lauf.
+
+### JaCoCo-Report für Moodle
+
+1. Führe Maven wie oben beschrieben mit `clean verify` aus.
+2. Öffne `target/site/jacoco/index.html` im Browser und prüfe die Abdeckung.
+3. Archiviere den unveränderten Ordner `target/site/jacoco/` als `jacoco.zip`.
+   Unter Windows erstellt dieser PowerShell-Befehl das ZIP im Build-Ordner.
+
+   ```powershell
+   Compress-Archive -LiteralPath target/site/jacoco -DestinationPath target/jacoco.zip -Force
+   ```
+
+4. Lade `jacoco.zip` in Moodle hoch. Das Archiv enthält den Ordner `jacoco`
+   mit allen Reportdateien.
