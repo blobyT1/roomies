@@ -18,6 +18,7 @@
   - [UI-Mockup](#ui-mockup)
 - [Implementation](#implementation)
   - [Tests und Code Coverage](#tests-und-code-coverage)
+  - [Backend mit Docker](#backend-mit-docker)
   - [Frontend](#frontend)
   - [KI-Funktionen](#ki-funktionen)
   - [Optionale Anforderungen](#optionale-anforderungen)
@@ -507,3 +508,65 @@ jeweiligen Actions-Lauf.
 
 4. Lade `jacoco.zip` in Moodle hoch. Das Archiv enthält den Ordner `jacoco`
    mit allen Reportdateien.
+
+## Backend mit Docker
+
+Starte Docker Desktop mit Linux-Containern und öffne PowerShell im Backend-Ordner.
+Für den Start brauchst du die [lokale REAL-/DEMO-Konfiguration](doc/demo-real-environments.md)
+und eine erreichbare MongoDB-Instanz. Verwende in den `.env`-Dateien das Format
+`KEY=value`. Entferne bei einer umschlossenen `MONGODB_URI` die äusseren
+Anführungszeichen, da Docker sie beim Einlesen als Teil des Werts behandelt.
+
+```powershell
+docker build -t roomies-backend:local .
+
+docker run -d --name roomies-demo -p 127.0.0.1:8080:8080 --env-file .env --env-file .env.demo --env SERVER_PORT=8080 roomies-backend:local
+docker run -d --name roomies-real -p 127.0.0.1:8081:8080 --env-file .env --env-file .env.real --env SERVER_PORT=8080 roomies-backend:local
+```
+
+Beide Container verwenden dasselbe Image und sind gleichzeitig über
+`localhost:8080` (DEMO) und `localhost:8081` (REAL) erreichbar. Im Container
+lauscht Spring Boot jeweils auf Port 8080. Falls dort lokal bereits eine
+Roomies-Instanz einen Host-Port belegt, stoppe diese vor dem Start.
+
+| Runtime-Variable | DEMO | REAL |
+| --- | --- | --- |
+| `ROOMIES_MODE` | `DEMO` | `REAL` |
+| `ROOMIES_DB_NAME` | `Roomies` | `RoomiesReal` |
+| `ROOMIES_DEMO_SUB` | Eigene vollständige Auth0-User-ID | Optional |
+| `MONGODB_URI`, `AUTH0_DOMAIN`, `AUTH0_AUDIENCE` | Aus `.env` | Aus `.env` |
+| `SERVER_PORT` | `8080` im Container | `8080` im Container |
+
+`ROOMIES_CHORE_ROTATION_SCHEDULING_ENABLED` ist optional und standardmässig
+aktiv. Für einen lokalen Start ohne automatische Verarbeitung kannst du
+`--env ROOMIES_CHORE_ROTATION_SCHEDULING_ENABLED=false` ergänzen.
+Speichergrenzen lassen sich zur Laufzeit mit `--memory` und JVM-Optionen über
+`JAVA_TOOL_OPTIONS` setzen. Das Image verwendet `Europe/Zurich` als
+Standardzeitzone für die Umrechnung bestehender MongoDB-Datumswerte.
+
+```powershell
+docker run --rm --entrypoint java roomies-backend:local -version
+docker run --rm --entrypoint sh roomies-backend:local -c 'test -r /app/app.jar && id'
+docker logs roomies-demo
+docker logs roomies-real
+docker port roomies-demo 8080
+docker port roomies-real 8080
+curl.exe -i http://localhost:8080/api/households
+curl.exe -i http://localhost:8081/api/onboarding/memberships
+docker stop roomies-demo roomies-real
+docker rm roomies-demo roomies-real
+```
+
+Beide API-Aufrufe sollen ohne Access-Token HTTP 401 liefern. Eine falsche
+Modus-/Datenbankkombination lässt sich mit einem absichtlich ungültigen Start
+prüfen. Dieser Befehl benutzt eine lokale Test-URI im Container.
+
+```powershell
+docker run --rm --env MONGODB_URI=mongodb://127.0.0.1:1/?serverSelectionTimeoutMS=500 --env AUTH0_DOMAIN=roomies-test.invalid --env AUTH0_AUDIENCE=https://api.roomies.example --env ROOMIES_MODE=DEMO --env ROOMIES_DB_NAME=RoomiesReal roomies-backend:local
+```
+
+Der Start muss mit `ROOMIES_DB_NAME does not match ROOMIES_MODE` abbrechen.
+Für ein späteres Azure-Deployment müssen Registry, Runtime-Variablen und die
+Weiterleitung an Container-Port 8080 eingerichtet werden. Beim Skalieren auf
+null Instanzen kann der ChoreRotation-Scheduler keine geplanten Aufgaben
+ausführen, solange kein Container läuft.

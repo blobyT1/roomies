@@ -1,0 +1,12 @@
+# Only files required by the Maven build are sent to the builder.
+**
+!pom.xml
+!mvnw
+!.mvn/
+!.mvn/wrapper/
+!.mvn/wrapper/**
+!src/
+!src/**
+
+**/.env
+**/.env.*
