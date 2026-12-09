@@ -1,5 +1,9 @@
 # Roomies
 
+![Tests](.github/badges/tests.svg)
+![Coverage](.github/badges/jacoco.svg)
+![Branches](.github/badges/branches.svg)
+
 # Inhaltsverzeichnis
 
 - [Einleitung](#einleitung)
@@ -13,6 +17,9 @@
   - [Fachliches Datenmodell](#fachliches-datenmodell)
   - [UI-Mockup](#ui-mockup)
 - [Implementation](#implementation)
+  - [Tests und Code Coverage](#tests-und-code-coverage)
+  - [Backend mit Docker](#backend-mit-docker)
+  - [REAL-Backend auf Azure bereitstellen](#real-backend-auf-azure-bereitstellen)
   - [Frontend](#frontend)
   - [KI-Funktionen](#ki-funktionen)
   - [Optionale Anforderungen](#optionale-anforderungen)
@@ -473,3 +480,159 @@ stehen in [DEMO und REAL getrennt betreiben](doc/demo-real-environments.md).
 
 Unter [WG-Onboarding](doc/household-onboarding.md) stehen die Endpunkte,
 Postman-Beispiele und die Voraussetzungen für MongoDB-Transaktionen in REAL.
+
+## Tests und Code Coverage
+
+`mvnw.cmd clean verify` (Windows) oder `./mvnw clean verify` (Linux/macOS)
+führt die Backend-Tests aus. JaCoCo erstellt den HTML-, XML- und CSV-Report
+unter `target/site/jacoco/`. Von Lombok generierte Methoden werden bei der
+Coverage-Berechnung automatisch herausgefiltert.
+
+In GitHub Actions stehen `surefire-reports` und `jacoco-report` unter
+**Artifacts** des jeweiligen Laufs bereit. Nach erfolgreicher CI auf `main`
+aktualisiert der Bot die Badges bei geänderten Werten. **Tests** zeigt die
+Anzahl bestandener Tests, **Coverage** die Zeilenabdeckung und **Branches**
+die Abdeckung der Codeverzweigungen. Die Badges zeigen die zuletzt
+veröffentlichten erfolgreichen Messwerte. Der aktuelle Build-Status steht im
+jeweiligen Actions-Lauf.
+
+### JaCoCo-Report für Moodle
+
+1. Führe Maven wie oben beschrieben mit `clean verify` aus.
+2. Öffne `target/site/jacoco/index.html` im Browser und prüfe die Abdeckung.
+3. Archiviere den unveränderten Ordner `target/site/jacoco/` als `jacoco.zip`.
+   Unter Windows erstellt dieser PowerShell-Befehl das ZIP im Build-Ordner.
+
+   ```powershell
+   Compress-Archive -LiteralPath target/site/jacoco -DestinationPath target/jacoco.zip -Force
+   ```
+
+4. Lade `jacoco.zip` in Moodle hoch. Das Archiv enthält den Ordner `jacoco`
+   mit allen Reportdateien.
+
+## Backend mit Docker
+
+Starte Docker Desktop mit Linux-Containern und öffne PowerShell im Backend-Ordner.
+Für den Start brauchst du die [lokale REAL-/DEMO-Konfiguration](doc/demo-real-environments.md)
+und eine erreichbare MongoDB-Instanz. Verwende in den `.env`-Dateien das Format
+`KEY=value`. Entferne bei einer umschlossenen `MONGODB_URI` die äusseren
+Anführungszeichen, da Docker sie beim Einlesen als Teil des Werts behandelt.
+
+```powershell
+docker build -t roomies-backend:local .
+
+docker run -d --name roomies-demo -p 127.0.0.1:8080:8080 --env-file .env --env-file .env.demo --env SERVER_PORT=8080 roomies-backend:local
+docker run -d --name roomies-real -p 127.0.0.1:8081:8080 --env-file .env --env-file .env.real --env SERVER_PORT=8080 roomies-backend:local
+```
+
+Beide Container verwenden dasselbe Image und sind gleichzeitig über
+`localhost:8080` (DEMO) und `localhost:8081` (REAL) erreichbar. Im Container
+lauscht Spring Boot jeweils auf Port 8080. Falls dort lokal bereits eine
+Roomies-Instanz einen Host-Port belegt, stoppe diese vor dem Start.
+
+| Runtime-Variable | DEMO | REAL |
+| --- | --- | --- |
+| `ROOMIES_MODE` | `DEMO` | `REAL` |
+| `ROOMIES_DB_NAME` | `Roomies` | `RoomiesReal` |
+| `ROOMIES_DEMO_SUB` | Eigene vollständige Auth0-User-ID | Optional |
+| `MONGODB_URI`, `AUTH0_DOMAIN`, `AUTH0_AUDIENCE` | Aus `.env` | Aus `.env` |
+| `SERVER_PORT` | `8080` im Container | `8080` im Container |
+
+`ROOMIES_CHORE_ROTATION_SCHEDULING_ENABLED` ist optional und standardmässig
+aktiv. Für einen lokalen Start ohne automatische Verarbeitung kannst du
+`--env ROOMIES_CHORE_ROTATION_SCHEDULING_ENABLED=false` ergänzen.
+Speichergrenzen lassen sich zur Laufzeit mit `--memory` und JVM-Optionen über
+`JAVA_TOOL_OPTIONS` setzen. Das Image verwendet `Europe/Zurich` als
+Standardzeitzone für die Umrechnung bestehender MongoDB-Datumswerte.
+
+```powershell
+docker run --rm --entrypoint java roomies-backend:local -version
+docker run --rm --entrypoint sh roomies-backend:local -c 'test -r /app/app.jar && id'
+docker logs roomies-demo
+docker logs roomies-real
+docker port roomies-demo 8080
+docker port roomies-real 8080
+curl.exe -i http://localhost:8080/api/households
+curl.exe -i http://localhost:8081/api/onboarding/memberships
+docker stop roomies-demo roomies-real
+docker rm roomies-demo roomies-real
+```
+
+Beide API-Aufrufe sollen ohne Access-Token HTTP 401 liefern. Eine falsche
+Modus-/Datenbankkombination lässt sich mit einem absichtlich ungültigen Start
+prüfen. Dieser Befehl benutzt eine lokale Test-URI im Container.
+
+```powershell
+docker run --rm --env MONGODB_URI=mongodb://127.0.0.1:1/?serverSelectionTimeoutMS=500 --env AUTH0_DOMAIN=roomies-test.invalid --env AUTH0_AUDIENCE=https://api.roomies.example --env ROOMIES_MODE=DEMO --env ROOMIES_DB_NAME=RoomiesReal roomies-backend:local
+```
+
+Der Start muss mit `ROOMIES_DB_NAME does not match ROOMIES_MODE` abbrechen.
+
+## REAL-Backend auf Azure bereitstellen
+
+1. Erstelle im Azure-Portal die Ressourcengruppe `roomies` und darin den
+   Linux App Service Plan `roomies-f1` in **Austria East** mit Tarif
+   **F1 (Free)**. Erstelle im selben Plan die Web App `roomies-real-backend`
+   mit **Publish: Container** und deaktivierter Sidecar-Unterstützung.
+   Falls Azure beim Erstellen bereits ein Image verlangt, wähle das
+   Quickstart-Image aus dem Portal. Der erste Workflow-Lauf setzt das Roomies-Image.
+   Prüfe die Verfügbarkeit von **F1** in **Austria East** für dein Abonnement.
+2. Aktiviere in der Web App unter **Konfiguration → Allgemeine Einstellungen**
+   **SCM Basic Auth Publishing Credentials**. Setze die App-Einstellungen
+   unten und speichere sie. Lade danach unter **Übersicht** das
+   Veröffentlichungsprofil herunter.
+3. Lege im Backend-Repository auf GitHub unter **Settings → Secrets and
+   variables → Actions → New repository secret** diese beiden Secrets an.
+
+   | Secret | Wert |
+   | --- | --- |
+   | `AZURE_WEBAPP_NAME` | `roomies-real-backend` |
+   | `AZURE_WEBAPP_PUBLISH_PROFILE` | Vollständiger XML-Inhalt der heruntergeladenen Datei |
+
+### Azure-App-Einstellungen und GHCR-Zugriff
+
+Trage die Werte im Azure-Portal unter **Web App → Einstellungen →
+Umgebungsvariablen → App-Einstellungen** ein und speichere sie.
+
+| Einstellung | Wert |
+| --- | --- |
+| `ROOMIES_MODE` | `REAL` |
+| `ROOMIES_DB_NAME` | `RoomiesReal` |
+| `MONGODB_URI` | Bestehende MongoDB-Atlas-URI ohne umschliessende Anführungszeichen |
+| `AUTH0_DOMAIN` | Bestehender Auth0-Hostname ohne `https://` und ohne abschliessenden Schrägstrich |
+| `AUTH0_AUDIENCE` | Bestehende API-Audience, `https://api.roomies.example` |
+| `WEBSITES_PORT` | `8080`, passend zum Standardport des Backends |
+| `WEBSITE_WEBDEPLOY_USE_SCM` | `true` für das Linux-Veröffentlichungsprofil |
+
+Bei einem privaten GHCR-Paket benötigt Azure zusätzlich die folgenden
+App-Einstellungen. Erstelle den Personal Access Token (classic) mit
+`read:packages` für ein GitHub-Konto mit Lesezugriff auf das Paket.
+
+| Einstellung | Wert |
+| --- | --- |
+| `DOCKER_REGISTRY_SERVER_URL` | `https://ghcr.io` |
+| `DOCKER_REGISTRY_SERVER_USERNAME` | GitHub-Benutzername des Token-Inhabers |
+| `DOCKER_REGISTRY_SERVER_PASSWORD` | Personal Access Token (classic) |
+
+GitHub Actions verwendet zum Pushen das automatisch bereitgestellte
+`GITHUB_TOKEN`. Der persönliche GHCR-Token dient dem späteren Pull durch App Service.
+
+### Deployment starten und prüfen
+
+Sobald die Workflow-Datei im Standardbranch liegt, wähle auf GitHub
+**Actions → Deploy Roomies REAL to Azure App Service → Run workflow** und den
+gewünschten Branch. Der Workflow veröffentlicht das Image als
+`ghcr.io/blobyt1/roomies:<commit-sha>` und setzt denselben Tag in der Web App.
+Öffne den Lauf unter **Actions**, um den Build, den GHCR-Push und den
+Deployment-Schritt einzusehen.
+
+Aktiviere bei Bedarf im Azure-Portal **App Service logs** für das Dateisystem.
+Prüfe den Image-Pull unter **Deployment Center → Logs** und den Anwendungsstart
+unter **Monitoring → Log stream**. Bei einem Pull-Fehler prüfe den Image-Tag
+und den Lesezugriff des Registry-Kontos. Bei einem Startfehler prüfe
+Datenbankzuordnung, Atlas-Erreichbarkeit und Port 8080. Bei JWT-Fehlern prüfe
+Auth0-Hostname und Audience. Ein Aufruf von `/api/onboarding/memberships` auf
+der Web-App-Adresse soll ohne Token HTTP 401 liefern.
+
+Wenn F1 die App wegen Inaktivität entlädt, pausieren geplante
+ChoreRotations bis zum nächsten Start.
