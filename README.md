@@ -19,6 +19,7 @@
 - [Implementation](#implementation)
   - [Tests und Code Coverage](#tests-und-code-coverage)
   - [Backend mit Docker](#backend-mit-docker)
+  - [REAL-Backend auf Azure bereitstellen](#real-backend-auf-azure-bereitstellen)
   - [Frontend](#frontend)
   - [KI-Funktionen](#ki-funktionen)
   - [Optionale Anforderungen](#optionale-anforderungen)
@@ -566,7 +567,72 @@ docker run --rm --env MONGODB_URI=mongodb://127.0.0.1:1/?serverSelectionTimeoutM
 ```
 
 Der Start muss mit `ROOMIES_DB_NAME does not match ROOMIES_MODE` abbrechen.
-Für ein späteres Azure-Deployment müssen Registry, Runtime-Variablen und die
-Weiterleitung an Container-Port 8080 eingerichtet werden. Beim Skalieren auf
-null Instanzen kann der ChoreRotation-Scheduler keine geplanten Aufgaben
-ausführen, solange kein Container läuft.
+
+## REAL-Backend auf Azure bereitstellen
+
+1. Erstelle im Azure-Portal die Ressourcengruppe `roomies` und darin den
+   Linux App Service Plan `roomies-f1` in **Austria East** mit Tarif
+   **F1 (Free)**. Erstelle im selben Plan die Web App `roomies-real-backend`
+   mit **Publish: Container** und deaktivierter Sidecar-Unterstützung.
+   Falls Azure beim Erstellen bereits ein Image verlangt, wähle das
+   Quickstart-Image aus dem Portal. Der erste Workflow-Lauf setzt das Roomies-Image.
+   Prüfe die Verfügbarkeit von **F1** in **Austria East** für dein Abonnement.
+2. Aktiviere in der Web App unter **Konfiguration → Allgemeine Einstellungen**
+   **SCM Basic Auth Publishing Credentials**. Setze die App-Einstellungen
+   unten und speichere sie. Lade danach unter **Übersicht** das
+   Veröffentlichungsprofil herunter.
+3. Lege im Backend-Repository auf GitHub unter **Settings → Secrets and
+   variables → Actions → New repository secret** diese beiden Secrets an.
+
+   | Secret | Wert |
+   | --- | --- |
+   | `AZURE_WEBAPP_NAME` | `roomies-real-backend` |
+   | `AZURE_WEBAPP_PUBLISH_PROFILE` | Vollständiger XML-Inhalt der heruntergeladenen Datei |
+
+### Azure-App-Einstellungen und GHCR-Zugriff
+
+Trage die Werte im Azure-Portal unter **Web App → Einstellungen →
+Umgebungsvariablen → App-Einstellungen** ein und speichere sie.
+
+| Einstellung | Wert |
+| --- | --- |
+| `ROOMIES_MODE` | `REAL` |
+| `ROOMIES_DB_NAME` | `RoomiesReal` |
+| `MONGODB_URI` | Bestehende MongoDB-Atlas-URI ohne umschliessende Anführungszeichen |
+| `AUTH0_DOMAIN` | Bestehender Auth0-Hostname ohne `https://` und ohne abschliessenden Schrägstrich |
+| `AUTH0_AUDIENCE` | Bestehende API-Audience, `https://api.roomies.example` |
+| `WEBSITES_PORT` | `8080`, passend zum Standardport des Backends |
+| `WEBSITE_WEBDEPLOY_USE_SCM` | `true` für das Linux-Veröffentlichungsprofil |
+
+Bei einem privaten GHCR-Paket benötigt Azure zusätzlich die folgenden
+App-Einstellungen. Erstelle den Personal Access Token (classic) mit
+`read:packages` für ein GitHub-Konto mit Lesezugriff auf das Paket.
+
+| Einstellung | Wert |
+| --- | --- |
+| `DOCKER_REGISTRY_SERVER_URL` | `https://ghcr.io` |
+| `DOCKER_REGISTRY_SERVER_USERNAME` | GitHub-Benutzername des Token-Inhabers |
+| `DOCKER_REGISTRY_SERVER_PASSWORD` | Personal Access Token (classic) |
+
+GitHub Actions verwendet zum Pushen das automatisch bereitgestellte
+`GITHUB_TOKEN`. Der persönliche GHCR-Token dient dem späteren Pull durch App Service.
+
+### Deployment starten und prüfen
+
+Sobald die Workflow-Datei im Standardbranch liegt, wähle auf GitHub
+**Actions → Deploy Roomies REAL to Azure App Service → Run workflow** und den
+gewünschten Branch. Der Workflow veröffentlicht das Image als
+`ghcr.io/blobyt1/roomies:<commit-sha>` und setzt denselben Tag in der Web App.
+Öffne den Lauf unter **Actions**, um den Build, den GHCR-Push und den
+Deployment-Schritt einzusehen.
+
+Aktiviere bei Bedarf im Azure-Portal **App Service logs** für das Dateisystem.
+Prüfe den Image-Pull unter **Deployment Center → Logs** und den Anwendungsstart
+unter **Monitoring → Log stream**. Bei einem Pull-Fehler prüfe den Image-Tag
+und den Lesezugriff des Registry-Kontos. Bei einem Startfehler prüfe
+Datenbankzuordnung, Atlas-Erreichbarkeit und Port 8080. Bei JWT-Fehlern prüfe
+Auth0-Hostname und Audience. Ein Aufruf von `/api/onboarding/memberships` auf
+der Web-App-Adresse soll ohne Token HTTP 401 liefern.
+
+Wenn F1 die App wegen Inaktivität entlädt, pausieren geplante
+ChoreRotations bis zum nächsten Start.
