@@ -20,6 +20,7 @@
   - [Tests und Code Coverage](#tests-und-code-coverage)
   - [Backend mit Docker](#backend-mit-docker)
   - [REAL-Backend auf Azure bereitstellen](#real-backend-auf-azure-bereitstellen)
+  - [DEMO-Backend auf Azure bereitstellen](#demo-backend-auf-azure-bereitstellen)
   - [Frontend](#frontend)
   - [KI-Funktionen](#ki-funktionen)
   - [Optionale Anforderungen](#optionale-anforderungen)
@@ -636,3 +637,43 @@ der Web-App-Adresse soll ohne Token HTTP 401 liefern.
 
 Wenn F1 die App wegen Inaktivität entlädt, pausieren geplante
 ChoreRotations bis zum nächsten Start.
+
+## DEMO-Backend auf Azure bereitstellen
+
+Verwende die Web App `roomies-demo-backend` in der Ressourcengruppe `roomies`
+und im bestehenden Linux-App-Service-Plan **F1 (Free)** in **Austria East**.
+Die App verwendet den klassischen Container-Modus mit Port 8080.
+
+Trage unter **Web App → Einstellungen → Umgebungsvariablen → App-Einstellungen**
+die DEMO-Werte ein und speichere sie.
+
+| Einstellung | Wert |
+| --- | --- |
+| `ROOMIES_MODE` | `DEMO` |
+| `ROOMIES_DB_NAME` | `Roomies` |
+| `ROOMIES_DEMO_SUB` | Vollständiger, bereits autorisierter Auth0-Subject aus der lokalen DEMO-Konfiguration |
+| `MONGODB_URI` | Bestehende MongoDB-Atlas-URI ohne umschliessende Anführungszeichen |
+| `AUTH0_DOMAIN`, `AUTH0_AUDIENCE` | Bestehender Auth0-Hostname und bestehende API-Audience |
+| `WEBSITES_PORT` | `8080` |
+| `WEBSITE_WEBDEPLOY_USE_SCM` | `true` |
+
+Verwende bei privatem Paket die oben beschriebenen
+[GHCR-App-Einstellungen](#azure-app-einstellungen-und-ghcr-zugriff).
+Der dort hinterlegte PAT benötigt Lesezugriff auf das DEMO-Paket.
+
+Aktiviere **SCM Basic Auth Publishing Credentials** an der DEMO-Web-App und
+lade unter **Übersicht** ihr Veröffentlichungsprofil herunter. Hinterlege im
+GitHub-Repository unter **Settings → Secrets and variables → Actions**
+folgende Repository-Secrets.
+
+| Secret | Wert |
+| --- | --- |
+| `AZURE_DEMO_WEBAPP_NAME` | `roomies-demo-backend` |
+| `AZURE_DEMO_WEBAPP_PUBLISH_PROFILE` | Vollständiger XML-Inhalt von `roomies-demo-backend.PublishSettings` |
+
+Sobald der Workflow im Standardbranch liegt, wähle auf GitHub **Actions →
+Deploy Roomies DEMO to Azure App Service → Run workflow**. Der Workflow prüft
+den Zielnamen und das Profil vor dem Build. Er baut das bestehende Dockerfile
+und veröffentlicht `ghcr.io/blobyt1/roomies-demo:<commit-sha>`. Das separate
+DEMO-Paket schützt die von REAL verwendeten Tags vor Überschreiben.
+Prüfe den Lauf unter **Actions** und bei Bedarf den **Log stream** der DEMO-App.
