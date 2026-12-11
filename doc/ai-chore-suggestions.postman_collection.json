@@ -27,9 +27,10 @@
       }
     },
     {
-      "name": "KI-Chat mit Aufgabensuche",
+      "name": "KI-Chat",
       "request": {
         "method": "POST",
+        "description": "Beispiele für message: Welche Aufgaben hat Luca erledigt? / Wer hat Hafermilch gekauft? / Welche Beträge schuldet Luca mir noch? Für Folgefragen dieselbe conversationId verwenden.",
         "header": [{ "key": "Content-Type", "value": "application/json" }],
         "url": "{{baseUrl}}/api/ai/chat",
         "body": {

@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
 import java.util.List;
-import java.util.regex.Pattern;
 
 import com.mongodb.MongoClientSettings;
 import com.mongodb.client.FindIterable;
@@ -14,7 +13,6 @@ import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.CountOptions;
 
 import org.bson.Document;
-import org.bson.BsonRegularExpression;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -73,24 +71,5 @@ class ChorePaginationRepositoryTests {
         assertEquals(List.of(), page.getContent());
         assertEquals(12, page.getTotalElements());
         assertEquals(2, page.getTotalPages());
-    }
-
-    @Test
-    void chatSearchSendsHouseholdAndStatusOutsideTheKeywordAlternativesAndLimitsResults() {
-        var keyword = Pattern.compile(Pattern.quote("Bad (Dusche)"), Pattern.CASE_INSENSITIVE);
-        var pageable = PageRequest.of(0, 10, Sort.by("deadline", "id"));
-
-        assertEquals(List.of(), chores.searchByHouseholdIdAndStatus("wg", ChoreStatus.OPEN, keyword, pageable));
-
-        var regex = new BsonRegularExpression(keyword.pattern(), "i");
-        var filter = new Document("householdId", "wg").append("status", "OPEN")
-                .append("$or", List.of(new Document("title", regex), new Document("notes", regex)));
-        var sent = ArgumentCaptor.forClass(Document.class);
-        verify(collection).find(sent.capture(), eq(Document.class));
-        var codecs = MongoClientSettings.getDefaultCodecRegistry();
-        assertEquals(filter.toBsonDocument(Document.class, codecs), sent.getValue().toBsonDocument(Document.class, codecs));
-        verify(results).limit(10);
-        verify(results).sort(new Document("deadline", 1).append("_id", 1));
-        verify(collection, never()).countDocuments(any(Document.class), any(CountOptions.class));
     }
 }

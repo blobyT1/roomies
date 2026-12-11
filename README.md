@@ -24,7 +24,7 @@
   - [Frontend](#frontend)
   - [KI-Funktionen](#ki-funktionen)
     - [Spring AI – Aufgabentitel vorschlagen](#spring-ai--aufgabentitel-vorschlagen)
-    - [KI-Chat – Aufgaben suchen](#ki-chat--aufgaben-suchen)
+    - [KI-Chat – Aufgaben, Einkauf und Finanzen](#ki-chat--aufgaben-einkauf-und-finanzen)
   - [Optionale Anforderungen](#optionale-anforderungen)
 - [Fazit](#fazit)
   - [Stand der Implementation](#stand-der-implementation)
@@ -531,7 +531,7 @@ liefert der Endpunkt den Originaltitel mit `aiGenerated: false`. Ein Vorschlag
 speichert keine Aufgabe. `.\mvnw.cmd clean verify` läuft ohne Kursschlüssel
 und prüft die Modellantworten mit Mocks.
 
-### KI-Chat – Aufgaben suchen
+### KI-Chat – Aufgaben, Einkauf und Finanzen
 
 `POST /api/ai/chat` erwartet einen Auth0-Access-Token und einen JSON-Body.
 In REAL braucht der angemeldete Benutzer eine aktive Mitgliedschaft in der
@@ -552,13 +552,27 @@ dieselbe `conversationId`.
 { "reply": "Offen ist die Aufgabe «Küche reinigen»." }
 ```
 
-`search_chores` sucht in der geprüften WG nach `OPEN`, `ASSIGNED` oder `DONE`
-und optional nach einem Suchbegriff in Titeln und Notizen. MongoDB filtert
-vor der Begrenzung auf zehn Treffer. Das Modell erhält daraus Titel, Status
-und Fälligkeit. Chatnachrichten, die letzten Antworten und diese Suchtreffer
-werden für die Antwort an das ZHAW-Gateway gesendet. Die Tool-Parameter
-enthalten weder Haushalts-ID noch Benutzerdaten. Das Tool hat ausschliesslich
-Lesezugriff auf Aufgaben.
+| Bereich | Beispiel | Filter und Ergebnis |
+| --- | --- | --- |
+| Aufgaben | «Welche Aufgaben zum Bad hat Luca erledigt?» | `OPEN`, `ASSIGNED` oder `DONE`, Stichwort in Titel oder Notizen und zugewiesenes Mitglied. |
+| Einkauf | «Wer hat die Hafermilch gekauft?» | Artikelname, `OPEN` oder `BOUGHT` und bei Käufen der Käufer. Offene Artikel gehören zur gemeinsamen Liste. Kaufzeit und Käufer erscheinen, soweit sie gespeichert sind. |
+| Finanzen | «Wie viel schuldet mir Luca noch?» | Entspricht *Owed to me*, gefiltert nach Luca. Dazu kommen eigene offene Anteile (*My debts*), bezahlte Anteile und erfasste Ausgaben samt sichtbaren Anteilen. |
+
+Die Suche löst Namen innerhalb der geprüften WG auf. Sie akzeptiert den
+vollständigen Namen oder einen eindeutigen Vornamen. In REAL beziehen sich
+«meine» und «mir» auf die aktive Mitgliedschaft aus Auth0. In DEMO fragt der
+Chat bei solchen Fragen nach dem Namen. Zuordnungen zu deaktivierten Mitgliedern
+bleiben bei historischen Einträgen sichtbar.
+
+Jedes lesende Tool liefert bis zu zehn Treffer und kennzeichnet eine gekürzte
+Liste. Finanzsummen werden aus allen passenden Datensätzen in ganzen Rappen
+berechnet. Bei Anteilen müssen sowohl die zugehörige Ausgabe als auch das
+Mitglied des Anteils zur WG gehören. «Schuldet mir» meint offene Anteile anderer
+Mitglieder an Ausgaben, die ich erfasst habe.
+
+Das ZHAW-Gateway erhält Chatnachrichten, den kurzen Gesprächsverlauf und die
+für die Antwort benötigten Trefferdaten. Die geprüfte Haushalts-ID und die
+verifizierte Member-ID bleiben serverseitig.
 
 Der Chat nutzt die Chat Completions API. Für Tool Calling mit `gpt-6-luna`
 setzt er `reasoning_effort=none`. Mit `OPENAI_MODEL` kannst du ein anderes
@@ -569,10 +583,7 @@ oder fehlgeschlagenen Modellantwort mit `502`.
 Starte für einen lokalen Test REAL auf Port 8081 oder DEMO auf Port 8080.
 Importiere die [Postman-Sammlung](doc/ai-chore-suggestions.postman_collection.json)
 und setze `baseUrl`, `accessToken`, `householdId` und `conversationId`. Sende
-den Request **KI-Chat mit Aufgabensuche** einmal. Mit dem Startargument
-`--logging.level.ch.zhaw.roomies.tools.ChoreSearchTool=DEBUG` zeigt
-`search_chores executed` im Backend-Log an, dass das Modell die Suche ausgelöst
-hat. Der Logeintrag enthält die Trefferzahl.
+den Request **KI-Chat** und passe das Feld `message` für die drei Bereiche an.
 
 Der Server hält pro Auth0-Subject, Haushalt und UUID die letzten drei
 erfolgreichen Frage-Antwort-Paare im Arbeitsspeicher. Es werden höchstens 128

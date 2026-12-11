@@ -1,79 +1,68 @@
 package ch.zhaw.roomies.tools;
 
-import java.util.List;
+import static org.springframework.data.mongodb.core.query.Criteria.where;
+
 import java.util.Locale;
-import java.util.regex.Pattern;
 
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.stereotype.Component;
 
 import ch.zhaw.roomies.model.Chore;
 import ch.zhaw.roomies.model.ChoreStatus;
-import ch.zhaw.roomies.repository.ChoreRepository;
+import ch.zhaw.roomies.tools.SearchSupport.Result;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 @Component
 @RequiredArgsConstructor
-@Slf4j
 public class ChoreSearchTool {
-    public static final String HOUSEHOLD_CONTEXT_KEY = "householdId";
-    private static final PageRequest FIRST_PAGE = PageRequest.of(0, 10, Sort.by("deadline", "id"));
-    private static final int MAX_KEYWORD_LENGTH = 80;
-    private static final int MAX_TITLE_LENGTH = 120;
-    private final ChoreRepository chores;
+    private final MongoTemplate mongo;
+    private final HouseholdMemberLookup members;
 
-    @Tool(name = "search_chores", description = "Find up to ten saved household chores, ordered by deadline.")
-    public SearchResult searchChores(
-            @ToolParam(required = false, description = "Exact status OPEN, ASSIGNED or DONE. Omit for all statuses.")
-            String status,
-            @ToolParam(required = false, description = "Literal word or phrase to find in titles or notes, up to 80 characters.")
-            String keyword,
+    @Tool(name = "search_chores", description = "Find saved household chores, ordered by deadline.")
+    public Result<Match> searchChores(
+            @ToolParam(required = false, description = "OPEN is unassigned, ASSIGNED is pending, DONE is completed.") String status,
+            @ToolParam(required = false, description = "Literal search in titles and notes, up to 80 characters.") String keyword,
+            @ToolParam(required = false, description = "Assignee name, or @self for the current member.") String memberName,
             ToolContext context) {
-        if (context == null || !(context.getContext().get(HOUSEHOLD_CONTEXT_KEY) instanceof String householdId)
-                || householdId.isBlank()) {
-            throw new IllegalStateException("Missing authorized household context.");
-        }
-
+        var scope = members.load(context);
         ChoreStatus filter;
         try {
             filter = status == null ? null : ChoreStatus.valueOf(status.strip().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException exception) {
-            return new SearchResult(List.of(), "Status must be OPEN, ASSIGNED or DONE.");
+            return Result.clarification("INVALID_CHORE_STATUS");
         }
-        if (keyword != null && (keyword.length() > MAX_KEYWORD_LENGTH || keyword.chars().anyMatch(Character::isISOControl))) {
-            return new SearchResult(List.of(), "Use a keyword of at most 80 characters without control characters.");
+        if (SearchSupport.invalidKeyword(keyword)) {
+            return Result.clarification("INVALID_KEYWORD");
         }
-
-        List<Chore> matches;
-        if (keyword == null || keyword.isBlank()) {
-            matches = filter == null ? chores.findByHouseholdId(householdId, FIRST_PAGE).getContent()
-                    : chores.findByHouseholdIdAndStatus(householdId, filter, FIRST_PAGE).getContent();
-        } else {
-            var literalKeyword = Pattern.compile(Pattern.quote(keyword.strip()), Pattern.CASE_INSENSITIVE);
-            matches = filter == null ? chores.searchByHouseholdId(householdId, literalKeyword, FIRST_PAGE)
-                    : chores.searchByHouseholdIdAndStatus(householdId, filter, literalKeyword, FIRST_PAGE);
+        var assignee = scope.resolve(memberName);
+        if (assignee.clarification() != null) {
+            return Result.clarification(assignee.clarification());
         }
 
-        var results = matches.stream().map(ChoreSearchTool::summarize).toList();
-        log.debug("search_chores executed with {} matches", results.size());
-        return new SearchResult(results, null);
+        var query = SearchSupport.householdQuery(scope).with(Sort.by("deadline", "id"));
+        if (filter != null) {
+            query.addCriteria(where("status").is(filter.name()));
+        }
+        if (assignee.memberId() != null) {
+            query.addCriteria(where("assignedMemberId").is(assignee.memberId()));
+        }
+        var literal = SearchSupport.keyword(keyword);
+        if (literal != null) {
+            query.addCriteria(new Criteria().orOperator(where("title").regex(literal), where("notes").regex(literal)));
+        }
+        query.fields().include("title", "status", "deadline", "assignedMemberId").exclude("_id");
+        var found = mongo.find(query, Chore.class);
+        var matches = found.stream().limit(SearchSupport.LIMIT).map(chore -> new Match(
+                SearchSupport.display(chore.getTitle()), chore.getStatus(),
+                chore.getDeadline() == null ? null : chore.getDeadline().toString(),
+                scope.displayName(chore.getAssignedMemberId()))).toList();
+        return new Result<>(matches, found.size() > SearchSupport.LIMIT, null);
     }
 
-    private static Match summarize(Chore chore) {
-        String title = chore.getTitle();
-        if (title != null && title.length() > MAX_TITLE_LENGTH) {
-            title = title.substring(0, MAX_TITLE_LENGTH);
-        }
-        String deadline = chore.getDeadline() == null ? null : chore.getDeadline().toString();
-        return new Match(title, chore.getStatus(), deadline);
-    }
-
-    public record Match(String title, ChoreStatus status, String deadline) {}
-
-    public record SearchResult(List<Match> chores, String error) {}
+    public record Match(String title, ChoreStatus status, String deadline, String assignee) {}
 }
