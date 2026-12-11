@@ -23,6 +23,7 @@
   - [DEMO-Backend auf Azure bereitstellen](#demo-backend-auf-azure-bereitstellen)
   - [Frontend](#frontend)
   - [KI-Funktionen](#ki-funktionen)
+    - [Spring AI – Aufgabentitel vorschlagen](#spring-ai--aufgabentitel-vorschlagen)
   - [Optionale Anforderungen](#optionale-anforderungen)
 - [Fazit](#fazit)
   - [Stand der Implementation](#stand-der-implementation)
@@ -481,6 +482,53 @@ stehen in [DEMO und REAL getrennt betreiben](doc/demo-real-environments.md).
 
 Unter [WG-Onboarding](doc/household-onboarding.md) stehen die Endpunkte,
 Postman-Beispiele und die Voraussetzungen für MongoDB-Transaktionen in REAL.
+
+## KI-Funktionen
+
+### Spring AI – Aufgabentitel vorschlagen
+
+Roomies nutzt Spring AI **2.0.2** mit dem ZHAW-Gateway
+`https://llm-gateway.91.98.233.101.sslip.io/v1`. Setze lokal in der ignorierten
+`.env` die Variable `OPENAI_API_KEY` auf deinen Kursschlüssel. `OPENAI_MODEL`
+ist optional und hat den Standardwert `gpt-5-nano`.
+
+Starte **Roomies REAL (8081)** oder **Roomies DEMO (8080)** in VS Code. Die
+Startkonfiguration lädt `.env` und die Datei des gewählten Modus. Aus PowerShell
+kannst du dieselben Dateien explizit als Properties importieren.
+
+```powershell
+.\mvnw.cmd -DskipTests package
+java -jar .\target\roomies-0.0.1-SNAPSHOT.jar '--spring.config.import=file:./.env[.properties],file:./.env.real[.properties]'
+```
+
+Für DEMO ersetze `.env.real` durch `.env.demo`. Führe den Request in einem
+zweiten Terminal aus oder importiere die
+[Postman-Sammlung](doc/ai-chore-suggestions.postman_collection.json).
+Verwende einen Auth0-Access-Token und eine Haushalts-ID aus dem gewählten Modus.
+Teste mit ein bis zwei kurzen Beispielen, um das Kurskontingent zu schonen.
+
+```powershell
+$accessToken = [System.Net.NetworkCredential]::new('', (Read-Host 'Auth0 Access Token' -AsSecureString)).Password
+$body = @{
+    householdId = '<Haushalts-ID>'
+    title = 'Bad putzen'
+    notes = 'Dusche und Spiegel reinigen'
+} | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri 'http://localhost:8081/api/ai/chores/suggest-title' `
+    -Headers @{ Authorization = "Bearer $accessToken" } -ContentType 'application/json; charset=utf-8' -Body $body
+```
+
+Der Endpunkt liefert beispielsweise
+`{"suggestedTitle":"Badezimmer gründlich reinigen","aiGenerated":true}`.
+Die Haushalts-ID ist auf 128 Zeichen begrenzt, der Titel auf 120 und die
+optionalen Notizen auf 1000. In REAL muss der Benutzer aktives WG-Mitglied
+sein. DEMO akzeptiert den konfigurierten Auth0-Subject. An das Gateway gehen
+ausschliesslich Titel und Notizen.
+
+Bei fehlendem Kursschlüssel, Modellfehler oder ungültiger Modellantwort
+liefert der Endpunkt den Originaltitel mit `aiGenerated: false`. Ein Vorschlag
+speichert keine Aufgabe. `.\mvnw.cmd clean verify` läuft ohne Kursschlüssel
+und prüft die Modellantworten mit Mocks.
 
 ## Tests und Code Coverage
 

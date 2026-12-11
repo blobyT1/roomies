@@ -1,0 +1,29 @@
+{
+  "info": {
+    "name": "Roomies – KI-Aufgabentitel",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8081" },
+    { "key": "accessToken", "value": "" },
+    { "key": "householdId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Aufgabentitel vorschlagen",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/ai/chores/suggest-title",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"householdId\": \"{{householdId}}\",\n  \"title\": \"Bad putzen\",\n  \"notes\": \"Dusche und Spiegel reinigen\"\n}"
+        }
+      }
+    }
+  ]
+}

@@ -51,6 +51,7 @@ public class SecurityConfiguration {
                                 pathPattern(HttpMethod.GET, "/api/chores"),
                                 pathPattern(HttpMethod.GET, "/api/chores/paged"),
                                 pathPattern(HttpMethod.POST, "/api/chores"),
+                                pathPattern(HttpMethod.POST, "/api/ai/chores/suggest-title"),
                                 pathPattern(HttpMethod.GET, "/api/chores/{id}"),
                                 pathPattern(HttpMethod.GET, "/api/chores/aggregation/status"),
                                 pathPattern(HttpMethod.PUT, "/api/chores/{id}/assign"),
