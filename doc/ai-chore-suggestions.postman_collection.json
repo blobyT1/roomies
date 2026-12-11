@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Roomies – KI-Aufgabentitel",
+    "name": "Roomies – KI-Funktionen",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -10,7 +10,8 @@
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:8081" },
     { "key": "accessToken", "value": "" },
-    { "key": "householdId", "value": "" }
+    { "key": "householdId", "value": "" },
+    { "key": "conversationId", "value": "2492b6d2-9168-4e2b-b755-6e3b8fd16638" }
   ],
   "item": [
     {
@@ -22,6 +23,18 @@
         "body": {
           "mode": "raw",
           "raw": "{\n  \"householdId\": \"{{householdId}}\",\n  \"title\": \"Bad putzen\",\n  \"notes\": \"Dusche und Spiegel reinigen\"\n}"
+        }
+      }
+    },
+    {
+      "name": "KI-Chat mit Aufgabensuche",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/ai/chat",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"householdId\": \"{{householdId}}\",\n  \"conversationId\": \"{{conversationId}}\",\n  \"message\": \"Welche Aufgaben sind noch offen?\"\n}"
         }
       }
     }

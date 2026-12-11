@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
 import java.util.List;
+import java.util.regex.Pattern;
 
 import com.mongodb.MongoClientSettings;
 import com.mongodb.client.FindIterable;
@@ -13,6 +14,8 @@ import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.CountOptions;
 
 import org.bson.Document;
+import org.bson.BsonRegularExpression;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.data.domain.PageRequest;
@@ -25,14 +28,18 @@ import org.springframework.data.mongodb.repository.support.MongoRepositoryFactor
 import ch.zhaw.roomies.model.ChoreStatus;
 
 class ChorePaginationRepositoryTests {
-    @Test
+    private final MongoDatabaseFactory factory = mock(MongoDatabaseFactory.class);
+    private final MongoDatabase database = mock(MongoDatabase.class);
     @SuppressWarnings("unchecked")
-    void combinedQuerySendsFiltersSortAndPageToMongoAndCountsTheSameFilter() {
-        MongoDatabaseFactory factory = mock(MongoDatabaseFactory.class);
-        MongoDatabase database = mock(MongoDatabase.class);
-        MongoCollection<Document> collection = mock(MongoCollection.class);
-        FindIterable<Document> results = mock(FindIterable.class, RETURNS_SELF);
-        MongoCursor<Document> cursor = mock(MongoCursor.class);
+    private final MongoCollection<Document> collection = mock(MongoCollection.class);
+    @SuppressWarnings("unchecked")
+    private final FindIterable<Document> results = mock(FindIterable.class, RETURNS_SELF);
+    @SuppressWarnings("unchecked")
+    private final MongoCursor<Document> cursor = mock(MongoCursor.class);
+    private ChoreRepository chores;
+
+    @BeforeEach
+    void configureRepository() {
         var codecs = MongoClientSettings.getDefaultCodecRegistry();
         when(factory.getMongoDatabase()).thenReturn(database);
         when(factory.getExceptionTranslator()).thenReturn(new MongoExceptionTranslator());
@@ -41,9 +48,13 @@ class ChorePaginationRepositoryTests {
         when(collection.getCodecRegistry()).thenReturn(codecs);
         when(collection.find(any(Document.class), eq(Document.class))).thenReturn(results);
         when(results.iterator()).thenReturn(cursor);
+        chores = new MongoRepositoryFactory(new MongoTemplate(factory)).getRepository(ChoreRepository.class);
+    }
+
+    @Test
+    void combinedQuerySendsFiltersSortAndPageToMongoAndCountsTheSameFilter() {
         var filter = new Document("householdId", "wg").append("status", "ASSIGNED").append("assignedMemberId", "member");
         when(collection.countDocuments(eq(filter), any(CountOptions.class))).thenReturn(12L);
-        ChoreRepository chores = new MongoRepositoryFactory(new MongoTemplate(factory)).getRepository(ChoreRepository.class);
 
         var page = chores.findByHouseholdIdAndStatusAndAssignedMemberId("wg", ChoreStatus.ASSIGNED, "member",
                 PageRequest.of(2, 10, Sort.by("deadline", "id")));
@@ -62,5 +73,24 @@ class ChorePaginationRepositoryTests {
         assertEquals(List.of(), page.getContent());
         assertEquals(12, page.getTotalElements());
         assertEquals(2, page.getTotalPages());
+    }
+
+    @Test
+    void chatSearchSendsHouseholdAndStatusOutsideTheKeywordAlternativesAndLimitsResults() {
+        var keyword = Pattern.compile(Pattern.quote("Bad (Dusche)"), Pattern.CASE_INSENSITIVE);
+        var pageable = PageRequest.of(0, 10, Sort.by("deadline", "id"));
+
+        assertEquals(List.of(), chores.searchByHouseholdIdAndStatus("wg", ChoreStatus.OPEN, keyword, pageable));
+
+        var regex = new BsonRegularExpression(keyword.pattern(), "i");
+        var filter = new Document("householdId", "wg").append("status", "OPEN")
+                .append("$or", List.of(new Document("title", regex), new Document("notes", regex)));
+        var sent = ArgumentCaptor.forClass(Document.class);
+        verify(collection).find(sent.capture(), eq(Document.class));
+        var codecs = MongoClientSettings.getDefaultCodecRegistry();
+        assertEquals(filter.toBsonDocument(Document.class, codecs), sent.getValue().toBsonDocument(Document.class, codecs));
+        verify(results).limit(10);
+        verify(results).sort(new Document("deadline", 1).append("_id", 1));
+        verify(collection, never()).countDocuments(any(Document.class), any(CountOptions.class));
     }
 }

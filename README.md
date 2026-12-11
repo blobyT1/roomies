@@ -24,6 +24,7 @@
   - [Frontend](#frontend)
   - [KI-Funktionen](#ki-funktionen)
     - [Spring AI – Aufgabentitel vorschlagen](#spring-ai--aufgabentitel-vorschlagen)
+    - [KI-Chat – Aufgaben suchen](#ki-chat--aufgaben-suchen)
   - [Optionale Anforderungen](#optionale-anforderungen)
 - [Fazit](#fazit)
   - [Stand der Implementation](#stand-der-implementation)
@@ -490,7 +491,7 @@ Postman-Beispiele und die Voraussetzungen für MongoDB-Transaktionen in REAL.
 Roomies nutzt Spring AI **2.0.2** mit dem ZHAW-Gateway
 `https://llm-gateway.91.98.233.101.sslip.io/v1`. Setze lokal in der ignorierten
 `.env` die Variable `OPENAI_API_KEY` auf deinen Kursschlüssel. `OPENAI_MODEL`
-ist optional und hat den Standardwert `gpt-5-nano`.
+ist optional und hat den Standardwert `gpt-6-luna`.
 
 Starte **Roomies REAL (8081)** oder **Roomies DEMO (8080)** in VS Code. Die
 Startkonfiguration lädt `.env` und die Datei des gewählten Modus. Aus PowerShell
@@ -529,6 +530,55 @@ Bei fehlendem Kursschlüssel, Modellfehler oder ungültiger Modellantwort
 liefert der Endpunkt den Originaltitel mit `aiGenerated: false`. Ein Vorschlag
 speichert keine Aufgabe. `.\mvnw.cmd clean verify` läuft ohne Kursschlüssel
 und prüft die Modellantworten mit Mocks.
+
+### KI-Chat – Aufgaben suchen
+
+`POST /api/ai/chat` erwartet einen Auth0-Access-Token und einen JSON-Body.
+In REAL braucht der angemeldete Benutzer eine aktive Mitgliedschaft in der
+angegebenen WG. In DEMO gilt der konfigurierte Auth0-Subject. Die Haushalts-ID
+ist auf 128 Zeichen begrenzt, die Nachricht auf 2000 Zeichen. Für einen neuen
+Chat erzeugst du eine UUID. Verwende für weitere Nachrichten im selben Chat
+dieselbe `conversationId`.
+
+```json
+{
+  "householdId": "<Haushalts-ID>",
+  "conversationId": "2492b6d2-9168-4e2b-b755-6e3b8fd16638",
+  "message": "Welche Aufgaben sind noch offen?"
+}
+```
+
+```json
+{ "reply": "Offen ist die Aufgabe «Küche reinigen»." }
+```
+
+`search_chores` sucht in der geprüften WG nach `OPEN`, `ASSIGNED` oder `DONE`
+und optional nach einem Suchbegriff in Titeln und Notizen. MongoDB filtert
+vor der Begrenzung auf zehn Treffer. Das Modell erhält daraus Titel, Status
+und Fälligkeit. Chatnachrichten, die letzten Antworten und diese Suchtreffer
+werden für die Antwort an das ZHAW-Gateway gesendet. Die Tool-Parameter
+enthalten weder Haushalts-ID noch Benutzerdaten. Das Tool hat ausschliesslich
+Lesezugriff auf Aufgaben.
+
+Der Chat nutzt die Chat Completions API. Für Tool Calling mit `gpt-6-luna`
+setzt er `reasoning_effort=none`. Mit `OPENAI_MODEL` kannst du ein anderes
+Modell mit kompatibler Tool-Calling-Konfiguration wählen. Der Chat benötigt
+`OPENAI_API_KEY`. Bei fehlendem Key antwortet er mit `503`, bei einer leeren
+oder fehlgeschlagenen Modellantwort mit `502`.
+
+Starte für einen lokalen Test REAL auf Port 8081 oder DEMO auf Port 8080.
+Importiere die [Postman-Sammlung](doc/ai-chore-suggestions.postman_collection.json)
+und setze `baseUrl`, `accessToken`, `householdId` und `conversationId`. Sende
+den Request **KI-Chat mit Aufgabensuche** einmal. Mit dem Startargument
+`--logging.level.ch.zhaw.roomies.tools.ChoreSearchTool=DEBUG` zeigt
+`search_chores executed` im Backend-Log an, dass das Modell die Suche ausgelöst
+hat. Der Logeintrag enthält die Trefferzahl.
+
+Der Server hält pro Auth0-Subject, Haushalt und UUID die letzten drei
+erfolgreichen Frage-Antwort-Paare im Arbeitsspeicher. Es werden höchstens 128
+Konversationen gehalten. Der Verlauf ist nach 30 Minuten ohne erfolgreiche
+Antwort, nach Verdrängung durch andere Konversationen oder bei einem Neustart
+nicht mehr verfügbar.
 
 ## Tests und Code Coverage
 
