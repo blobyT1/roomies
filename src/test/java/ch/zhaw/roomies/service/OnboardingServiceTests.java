@@ -27,7 +27,9 @@ import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.mongodb.MongoDatabaseFactory;
 import org.springframework.data.mongodb.MongoTransactionManager;
+import org.springframework.data.mongodb.core.MongoExceptionTranslator;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.convert.QueryMapper;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.HttpStatus;
@@ -244,9 +246,15 @@ class OnboardingServiceTests {
     void rotationReplacesHashAndExpiryAndOldCodeStopsWorking() {
         String initial = codes.generate().code();
         var activeHash = new AtomicReference<>(codes.hash(initial));
+        var factory = mock(MongoDatabaseFactory.class);
+        when(factory.getExceptionTranslator()).thenReturn(new MongoExceptionTranslator());
+        var converter = new MongoTemplate(factory).getConverter();
+        var entity = converter.getMappingContext().getRequiredPersistentEntity(Household.class);
+        var mapper = new QueryMapper(converter);
         when(members.findByAuth0UserIdAndHouseholdId(SUBJECT, "wg")).thenReturn(Optional.of(member(MemberRole.ADMIN)));
         when(mongo.updateFirst(any(Query.class), any(Update.class), eq(Household.class))).thenAnswer(call -> {
-            assertEquals("wg", call.getArgument(0, Query.class).getQueryObject().getString("_id"));
+            var query = call.getArgument(0, Query.class).getQueryObject();
+            assertEquals(new Document("_id", "wg"), mapper.getMappedObject(query, entity));
             Document set = call.getArgument(1, Update.class).getUpdateObject().get("$set", Document.class);
             activeHash.set(set.getString("joinCodeHash"));
             assertEquals(NOW.plus(Duration.ofDays(30)), set.get("joinCodeExpiresAt"));

@@ -44,18 +44,20 @@ public class ChoreSearchTool {
             return Result.clarification(assignee.clarification());
         }
 
-        var query = SearchSupport.householdQuery(scope).with(Sort.by("deadline", "id"));
+        var query = SearchSupport.householdQuery(scope, Chore::getHouseholdId)
+                .with(Sort.by(Chore::getDeadline, Chore::getId));
         if (filter != null) {
-            query.addCriteria(where("status").is(filter.name()));
+            query.addCriteria(where(Chore::getStatus).is(filter.name()));
         }
         if (assignee.memberId() != null) {
-            query.addCriteria(where("assignedMemberId").is(assignee.memberId()));
+            query.addCriteria(where(Chore::getAssignedMemberId).is(assignee.memberId()));
         }
         var literal = SearchSupport.keyword(keyword);
         if (literal != null) {
-            query.addCriteria(new Criteria().orOperator(where("title").regex(literal), where("notes").regex(literal)));
+            query.addCriteria(new Criteria().orOperator(where(Chore::getTitle).regex(literal), where(Chore::getNotes).regex(literal)));
         }
-        query.fields().include("title", "status", "deadline", "assignedMemberId").exclude("_id");
+        query.fields().include(Chore::getTitle, Chore::getStatus, Chore::getDeadline, Chore::getAssignedMemberId)
+                .exclude(Chore::getId);
         var found = mongo.find(query, Chore.class);
         var matches = found.stream().limit(SearchSupport.LIMIT).map(chore -> new Match(
                 SearchSupport.display(chore.getTitle()), chore.getStatus(),

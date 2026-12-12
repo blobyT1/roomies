@@ -63,10 +63,11 @@ public class ShoppingItemService {
         ShoppingItem shoppingItem = result.get();
         String householdId = shoppingItem.getHouseholdId();
         String buyerId = buyerId(householdId, demoMemberId);
-        Query openItem = Query.query(Criteria.where("_id").is(id).and("householdId").is(householdId)
-                .and("status").is(ShoppingItemStatus.OPEN));
-        Update purchase = new Update().set("status", ShoppingItemStatus.BOUGHT)
-                .set("boughtByMemberId", buyerId).set("boughtAt", LocalDateTime.now(choreRotationClock));
+        Query openItem = Query.query(Criteria.where(ShoppingItem::getId).is(id).and(ShoppingItem::getHouseholdId).is(householdId)
+                .and(ShoppingItem::getStatus).is(ShoppingItemStatus.OPEN));
+        Update purchase = new Update().set(ShoppingItem::getStatus, ShoppingItemStatus.BOUGHT)
+                .set(ShoppingItem::getBoughtByMemberId, buyerId)
+                .set(ShoppingItem::getBoughtAt, LocalDateTime.now(choreRotationClock));
         ShoppingItem bought = mongo.findAndModify(openItem, purchase,
                 FindAndModifyOptions.options().returnNew(true), ShoppingItem.class);
         if (bought == null) {

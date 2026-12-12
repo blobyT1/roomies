@@ -132,7 +132,7 @@ public class ChoreController {
             access.requireSameHousehold(access.memberById(assignedMemberId), householdId);
         }
 
-        Sort sort = Sort.by("deadline", "id");
+        Sort sort = Sort.by(Chore::getDeadline, Chore::getId);
         Pageable page = PageRequest.of(pageNumber - 1, pageSize, sort);
         if (page.getOffset() <= Integer.MAX_VALUE) {
             return findChorePage(householdId, choreStatus, assignedMemberId, page);

@@ -36,20 +36,21 @@ public class ShoppingSearchTool {
             return new Result(List.of(), false, false, buyer.clarification());
         }
 
-        var query = SearchSupport.householdQuery(scope)
-                .with(Sort.by(Sort.Order.desc("boughtAt"), Sort.Order.asc("id")));
+        var query = SearchSupport.householdQuery(scope, ShoppingItem::getHouseholdId)
+                .with(Sort.by(Sort.Order.desc(ShoppingItem::getBoughtAt), Sort.Order.asc(ShoppingItem::getId)));
         var filter = status == null && buyer.memberId() != null ? ShoppingItemStatus.BOUGHT : status;
         if (filter != null) {
-            query.addCriteria(where("status").is(filter.name()));
+            query.addCriteria(where(ShoppingItem::getStatus).is(filter.name()));
         }
         if (filter == ShoppingItemStatus.BOUGHT && buyer.memberId() != null) {
-            query.addCriteria(where("boughtByMemberId").is(buyer.memberId()));
+            query.addCriteria(where(ShoppingItem::getBoughtByMemberId).is(buyer.memberId()));
         }
         var literal = SearchSupport.keyword(keyword);
         if (literal != null) {
-            query.addCriteria(where("name").regex(literal));
+            query.addCriteria(where(ShoppingItem::getName).regex(literal));
         }
-        query.fields().include("name", "quantity", "status", "boughtAt", "boughtByMemberId").exclude("_id");
+        query.fields().include(ShoppingItem::getName, ShoppingItem::getQuantity, ShoppingItem::getStatus,
+                ShoppingItem::getBoughtAt, ShoppingItem::getBoughtByMemberId).exclude(ShoppingItem::getId);
         var found = mongo.find(query, ShoppingItem.class);
         var matches = found.stream().limit(SearchSupport.LIMIT).map(item -> new Match(
                 SearchSupport.display(item.getName()), SearchSupport.display(item.getQuantity()), item.getStatus(),

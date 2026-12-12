@@ -24,6 +24,11 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.convert.MappingMongoConverter;
+import org.springframework.data.mongodb.core.convert.MongoCustomConversions;
+import org.springframework.data.mongodb.core.convert.NoOpDbRefResolver;
+import org.springframework.data.mongodb.core.convert.QueryMapper;
+import org.springframework.data.mongodb.core.mapping.MongoMappingContext;
 import org.springframework.data.mongodb.core.query.Query;
 
 import ch.zhaw.roomies.model.Chore;
@@ -67,6 +72,12 @@ class ChoreSearchToolTests {
         }
         assertEquals(11, query.getLimit());
         assertEquals(new Document("deadline", 1).append("id", 1), query.getSortObject());
+        var context = new MongoMappingContext();
+        context.setSimpleTypeHolder(MongoCustomConversions.create(adapter -> {}).getSimpleTypeHolder());
+        var mapping = new QueryMapper(new MappingMongoConverter(NoOpDbRefResolver.INSTANCE, context));
+        assertEquals(new Document("title", 1).append("status", 1).append("deadline", 1)
+                        .append("assignedMemberId", 1).append("_id", 0),
+                mapping.getMappedFields(query.getFieldsObject(), context.getRequiredPersistentEntity(Chore.class)));
         verifyNoMoreInteractions(mongo);
     }
 

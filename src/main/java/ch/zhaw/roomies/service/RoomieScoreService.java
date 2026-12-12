@@ -210,17 +210,20 @@ public class RoomieScoreService {
 
     private synchronized void ensureUniqueIndex() {
         if (!indexReady) {
-            mongo.indexOps(RoomieScore.class).createIndex(new Index().on("householdId", Direction.ASC)
-                    .on("memberId", Direction.ASC).on("month", Direction.ASC).named("unique_household_member_month").unique());
+            mongo.indexOps(RoomieScore.class).createIndex(new Index().on(RoomieScore::getHouseholdId, Direction.ASC)
+                    .on(RoomieScore::getMemberId, Direction.ASC).on(RoomieScore::getMonth, Direction.ASC)
+                    .named("unique_household_member_month").unique());
             indexReady = true;
         }
     }
 
     private void store(RoomieScoreLeaderboardEntry entry) {
-        Query key = Query.query(Criteria.where("householdId").is(entry.householdId())
-                .and("memberId").is(entry.memberId()).and("month").is(entry.month()));
-        Update totals = new Update().set("chorePoints", entry.chorePoints()).set("shoppingPoints", entry.shoppingPoints())
-                .set("reliabilityPoints", entry.reliabilityPoints()).set("totalScore", entry.totalScore());
+        Query key = Query.query(Criteria.where(RoomieScore::getHouseholdId).is(entry.householdId())
+                .and(RoomieScore::getMemberId).is(entry.memberId()).and(RoomieScore::getMonth).is(entry.month()));
+        Update totals = new Update().set(RoomieScore::getChorePoints, entry.chorePoints())
+                .set(RoomieScore::getShoppingPoints, entry.shoppingPoints())
+                .set(RoomieScore::getReliabilityPoints, entry.reliabilityPoints())
+                .set(RoomieScore::getTotalScore, entry.totalScore());
         try {
             mongo.upsert(key, totals, RoomieScore.class);
         } catch (DuplicateKeyException e) {

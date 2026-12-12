@@ -23,8 +23,12 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.data.mongodb.MongoDatabaseFactory;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
+import org.springframework.data.mongodb.core.MongoExceptionTranslator;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.convert.MongoConverter;
+import org.springframework.data.mongodb.core.convert.QueryMapper;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -55,6 +59,7 @@ class ChoreRotationServiceTests {
     private final Map<String, Chore> choreDocuments = new HashMap<>();
     private ChoreRotationService service;
     private ChoreService choreService;
+    private MongoConverter converter;
     private LocalDateTime now;
     private RuntimeException nextRotationSaveFailure;
 
@@ -65,6 +70,9 @@ class ChoreRotationServiceTests {
         when(clock.instant()).thenAnswer(invocation -> now.atZone(clock.getZone()).toInstant());
         service = new ChoreRotationService(rotations, chores, households, members, mongo, clock, demoEligibility);
         choreService = new ChoreService(chores, households, members, service, demoEligibility, clock);
+        var factory = mock(MongoDatabaseFactory.class);
+        when(factory.getExceptionTranslator()).thenReturn(new MongoExceptionTranslator());
+        converter = new MongoTemplate(factory).getConverter();
         when(households.existsById("wg")).thenReturn(true);
         for (String id : List.of("anna", "luca", "max", "sarah")) {
             when(members.findById(id)).thenReturn(Optional.of(new Member(id, id + "@example.org", "wg")));
@@ -110,7 +118,7 @@ class ChoreRotationServiceTests {
         when(mongo.findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class), eq(Chore.class)))
                 .thenAnswer(invocation -> {
                     Query query = invocation.getArgument(0);
-                    Chore stored = choreDocuments.get(query.getQueryObject().getString("_id"));
+                    Chore stored = choreDocuments.get(mappedQuery(query).getString("_id"));
                     if (stored == null || stored.getStatus() != ChoreStatus.ASSIGNED) {
                         return null;
                     }
@@ -487,11 +495,11 @@ class ChoreRotationServiceTests {
                         .filter(plan -> plan.isActive() && plan.getOrderedMemberIds().contains(call.<String>getArgument(1)))
                         .map(this::copy).toList());
         when(mongo.updateFirst(any(Query.class), any(Update.class), eq(Chore.class))).thenAnswer(call -> {
-            var query = call.getArgument(0, Query.class).getQueryObject();
+            var query = mappedQuery(call.getArgument(0, Query.class));
             var operations = call.getArgument(1, Update.class).getUpdateObject();
             Chore chore = choreDocuments.get(query.getString("_id"));
             assertEquals(chore.getRotationId(), query.getString("rotationId"));
-            assertEquals(ChoreStatus.ASSIGNED, query.get("status"));
+            assertEquals("ASSIGNED", query.getString("status"));
             assertEquals(chore.getAssignedMemberId(), query.getString("assignedMemberId"));
             var changes = operations.get("$set", org.bson.Document.class);
             if (changes.containsKey("status")) {
@@ -508,6 +516,11 @@ class ChoreRotationServiceTests {
         service = new ChoreRotationService(rotations, chores, households, members, mongo, clock, eligibility);
         choreService = new ChoreService(chores, households, members, service, eligibility, clock);
         return roster;
+    }
+
+    private org.bson.Document mappedQuery(Query query) {
+        var entity = converter.getMappingContext().getRequiredPersistentEntity(Chore.class);
+        return new QueryMapper(converter).getMappedObject(query.getQueryObject(), entity);
     }
 
     private void deactivate(Member member) {

@@ -188,12 +188,12 @@ public class ChoreRotationService {
     }
 
     public Chore completeOccurrence(Chore chore) {
-        Query query = Query.query(Criteria.where("_id").is(chore.getId())
-                .and("status").is(ChoreStatus.ASSIGNED)
-                .and("assignedMemberId").is(chore.getAssignedMemberId())
-                .and("rotationId").is(chore.getRotationId()));
-        Update update = new Update().set("status", ChoreStatus.DONE)
-                .set("completedAt", LocalDateTime.now(choreRotationClock));
+        Query query = Query.query(Criteria.where(Chore::getId).is(chore.getId())
+                .and(Chore::getStatus).is(ChoreStatus.ASSIGNED)
+                .and(Chore::getAssignedMemberId).is(chore.getAssignedMemberId())
+                .and(Chore::getRotationId).is(chore.getRotationId()));
+        Update update = new Update().set(Chore::getStatus, ChoreStatus.DONE)
+                .set(Chore::getCompletedAt, LocalDateTime.now(choreRotationClock));
         // Only one simultaneous completion may change ASSIGNED -> DONE or its timestamp.
         Chore completed = mongoTemplate.findAndModify(query, update,
                 FindAndModifyOptions.options().returnNew(true), Chore.class);
@@ -263,16 +263,17 @@ public class ChoreRotationService {
         Update update;
         if (index < 0) {
             rotation.pause();
-            update = new Update().set("status", ChoreStatus.OPEN).unset("assignedMemberId");
+            update = new Update().set(Chore::getStatus, ChoreStatus.OPEN).unset(Chore::getAssignedMemberId);
         } else {
             String memberId = rotation.getOrderedMemberIds().get(index);
             eligibility.lockActive(memberId);
             rotation.setNextMemberIndex(index);
-            update = new Update().set("assignedMemberId", memberId);
+            update = new Update().set(Chore::getAssignedMemberId, memberId);
         }
-        Query assigned = Query.query(Criteria.where("_id").is(chore.getId())
-                .and("rotationId").is(rotation.getId()).and("householdId").is(rotation.getHouseholdId())
-                .and("status").is(ChoreStatus.ASSIGNED).and("assignedMemberId").is(inactiveId).and("completedAt").is(null));
+        Query assigned = Query.query(Criteria.where(Chore::getId).is(chore.getId())
+                .and(Chore::getRotationId).is(rotation.getId()).and(Chore::getHouseholdId).is(rotation.getHouseholdId())
+                .and(Chore::getStatus).is(ChoreStatus.ASSIGNED).and(Chore::getAssignedMemberId).is(inactiveId)
+                .and(Chore::getCompletedAt).is(null));
         if (mongoTemplate.updateFirst(assigned, update, Chore.class).getMatchedCount() == 0) {
             throw new OptimisticLockingFailureException("The current rotation chore changed.");
         }

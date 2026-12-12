@@ -17,8 +17,11 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import org.bson.Document;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.mongodb.MongoDatabaseFactory;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
+import org.springframework.data.mongodb.core.MongoExceptionTranslator;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.convert.QueryMapper;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -110,12 +113,17 @@ class ShoppingItemServiceTests {
     }
 
     private void stubAtomicPurchase(CyclicBarrier barrier) {
+        var factory = mock(MongoDatabaseFactory.class);
+        when(factory.getExceptionTranslator()).thenReturn(new MongoExceptionTranslator());
+        var converter = new MongoTemplate(factory).getConverter();
+        var entity = converter.getMappingContext().getRequiredPersistentEntity(ShoppingItem.class);
+        var mapper = new QueryMapper(converter);
         when(items.findById("item")).thenAnswer(call -> Optional.of(document.get()));
         when(mongo.findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class), eq(ShoppingItem.class)))
                 .thenAnswer(call -> {
-                    Document filter = call.<Query>getArgument(0).getQueryObject();
+                    Document filter = mapper.getMappedObject(call.<Query>getArgument(0).getQueryObject(), entity);
                     assertEquals(new Document("_id", "item").append("householdId", "wg")
-                            .append("status", ShoppingItemStatus.OPEN), filter);
+                            .append("status", "OPEN"), filter);
                     var fields = call.<Update>getArgument(1).getUpdateObject().get("$set", Document.class);
                     assertTrue(call.<FindAndModifyOptions>getArgument(2).isReturnNew());
                     ShoppingItem expected = document.get();
