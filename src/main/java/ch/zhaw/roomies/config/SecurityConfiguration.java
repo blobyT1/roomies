@@ -53,6 +53,7 @@ public class SecurityConfiguration {
                                 pathPattern(HttpMethod.POST, "/api/chores"),
                                 pathPattern(HttpMethod.POST, "/api/ai/chores/suggest-title"),
                                 pathPattern(HttpMethod.POST, "/api/ai/chat"),
+                                pathPattern(HttpMethod.POST, "/api/ai/drafts"),
                                 pathPattern(HttpMethod.GET, "/api/chores/{id}"),
                                 pathPattern(HttpMethod.GET, "/api/chores/aggregation/status"),
                                 pathPattern(HttpMethod.PUT, "/api/chores/{id}/assign"),

@@ -38,6 +38,19 @@
           "raw": "{\n  \"householdId\": \"{{householdId}}\",\n  \"conversationId\": \"{{conversationId}}\",\n  \"message\": \"Welche Aufgaben sind noch offen?\"\n}"
         }
       }
+    },
+    {
+      "name": "KI-Entwurf für eine Aufgabe erzeugen",
+      "request": {
+        "method": "POST",
+        "description": "Dieser Request erzeugt nur einen Entwurf. Die Bestätigung erfolgt in der Roomies-Oberfläche.",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/ai/drafts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"householdId\": \"{{householdId}}\",\n  \"type\": \"CHORE\",\n  \"instruction\": \"Küche putzen bis Sonntag, 5 Punkte\"\n}"
+        }
+      }
     }
   ]
 }

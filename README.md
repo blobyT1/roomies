@@ -25,6 +25,7 @@
   - [KI-Funktionen](#ki-funktionen)
     - [Spring AI – Aufgabentitel vorschlagen](#spring-ai--aufgabentitel-vorschlagen)
     - [KI-Chat – Aufgaben, Einkauf und Finanzen](#ki-chat--aufgaben-einkauf-und-finanzen)
+    - [Mit KI erstellen](#mit-ki-erstellen)
   - [Optionale Anforderungen](#optionale-anforderungen)
 - [Fazit](#fazit)
   - [Stand der Implementation](#stand-der-implementation)
@@ -590,6 +591,30 @@ erfolgreichen Frage-Antwort-Paare im Arbeitsspeicher. Es werden höchstens 128
 Konversationen gehalten. Der Verlauf ist nach 30 Minuten ohne erfolgreiche
 Antwort, nach Verdrängung durch andere Konversationen oder bei einem Neustart
 nicht mehr verfügbar.
+
+### Mit KI erstellen
+
+`POST /api/ai/drafts` erzeugt mit dem bestehenden Auth0-Access-Token einen
+bearbeitbaren Entwurf. Der JSON-Request enthält `householdId`, `type` (`CHORE`,
+`SHOPPING` oder `EXPENSE`) und `instruction` (bis zu 2000 Zeichen).
+
+```json
+{
+  "householdId": "<Haushalts-ID>",
+  "type": "CHORE",
+  "instruction": "Küche putzen bis Sonntag, 5 Punkte"
+}
+```
+
+Die Antwort enthält `type`, `draft`, `missingFields` und `messages`.
+`EXPENSE` liefert den CHF-Betrag als Dezimaltext. Schreibe den Betrag eindeutig
+in die Beschreibung, etwa «CHF 23.40». Die Beteiligten werden anhand der
+erwähnten Namen aus der aktuellen WG aufgelöst. Ein vorgeschlagenes heutiges
+Datum bezieht sich auf `Europe/Zurich` und kann in der Vorschau übernommen werden.
+
+Die Generierung führt keine Schreiboperation aus. Die ausdrückliche Bestätigung
+im SvelteKit-Frontend ruft den vorhandenen Erstellungsendpunkt auf. Die Aufteilung
+und Speicherung der Ausgabenanteile übernimmt wie bisher `ExpenseService`.
 
 ## Tests und Code Coverage
 
