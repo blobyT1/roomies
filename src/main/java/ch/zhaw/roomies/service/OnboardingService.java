@@ -41,6 +41,7 @@ import lombok.RequiredArgsConstructor;
 public class OnboardingService {
     private static final Pattern EMAIL = Pattern.compile("[^\\s@]+@[^\\s@.]+(?:\\.[^\\s@.]+)+");
     private static final int TRANSACTION_ATTEMPTS = 3;
+    private static final String JOIN_CODE_USES = "joinCodeUses";
 
     private final HouseholdRepository households;
     private final MemberRepository members;
@@ -81,9 +82,9 @@ public class OnboardingService {
             return withRetry(status -> {
                 // Writing the matching document serializes a join against rotation of the code.
                 // This counter and the Member insert commit or roll back together.
-                Query activeCode = Query.query(Criteria.where("joinCodeHash").is(hash)
-                        .and("joinCodeExpiresAt").gt(clock.instant())).collation(Collation.simple());
-                Household household = mongo.findAndModify(activeCode, new Update().inc("joinCodeUses", 1), Household.class);
+                Query activeCode = Query.query(Criteria.where(Household::getJoinCodeHash).is(hash)
+                        .and(Household::getJoinCodeExpiresAt).gt(clock.instant())).collation(Collation.simple());
+                Household household = mongo.findAndModify(activeCode, new Update().inc(JOIN_CODE_USES, 1), Household.class);
                 if (household == null) {
                     throw invalidCode();
                 }
@@ -117,9 +118,9 @@ public class OnboardingService {
         access.requireAdmin(subject, householdId);
         JoinCode code = joinCodes.generate();
         return withRetry(status -> {
-            var result = mongo.updateFirst(Query.query(Criteria.where("_id").is(householdId)).collation(Collation.simple()),
-                    new Update().set("joinCodeHash", joinCodes.hash(code.code()))
-                            .set("joinCodeExpiresAt", code.expiresAt()).unset("joinCodeUses"), Household.class);
+            var result = mongo.updateFirst(Query.query(Criteria.where(Household::getId).is(householdId)).collation(Collation.simple()),
+                    new Update().set(Household::getJoinCodeHash, joinCodes.hash(code.code()))
+                            .set(Household::getJoinCodeExpiresAt, code.expiresAt()).unset(JOIN_CODE_USES), Household.class);
             if (result.getMatchedCount() == 0) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Household admin membership required.");
             }

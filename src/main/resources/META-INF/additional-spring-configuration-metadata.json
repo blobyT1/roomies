@@ -1,0 +1,35 @@
+{
+  "properties": [
+    {
+      "name": "roomies.mode",
+      "type": "java.lang.String",
+      "description": "Roomies operating mode. The selected mode determines the database and access rules."
+    },
+    {
+      "name": "roomies.demo-sub",
+      "type": "java.lang.String",
+      "description": "Exact Auth0 subject allowed to access Roomies in DEMO mode. Required in DEMO mode."
+    },
+    {
+      "name": "roomies.onboarding.join-code-validity",
+      "type": "java.time.Duration",
+      "description": "Validity period of household join codes in REAL mode.",
+      "defaultValue": "30d"
+    },
+    {
+      "name": "roomies.chore-rotation.scheduling-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether the background scheduler processes recurring chores.",
+      "defaultValue": true
+    }
+  ],
+  "hints": [
+    {
+      "name": "roomies.mode",
+      "values": [
+        { "value": "REAL", "description": "Use RoomiesReal and require household membership." },
+        { "value": "DEMO", "description": "Use Roomies and restrict access to the configured DEMO subject." }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "info": {
+    "name": "Roomies – KI-Funktionen",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8081" },
+    { "key": "accessToken", "value": "" },
+    { "key": "householdId", "value": "" },
+    { "key": "conversationId", "value": "2492b6d2-9168-4e2b-b755-6e3b8fd16638" }
+  ],
+  "item": [
+    {
+      "name": "Aufgabentitel vorschlagen",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/ai/chores/suggest-title",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"householdId\": \"{{householdId}}\",\n  \"title\": \"Bad putzen\",\n  \"notes\": \"Dusche und Spiegel reinigen\"\n}"
+        }
+      }
+    },
+    {
+      "name": "KI-Chat",
+      "request": {
+        "method": "POST",
+        "description": "Beispiele für message: Welche Aufgaben hat Luca erledigt? / Wer hat Hafermilch gekauft? / Welche Beträge schuldet Luca mir noch? Für Folgefragen dieselbe conversationId verwenden.",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/ai/chat",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"householdId\": \"{{householdId}}\",\n  \"conversationId\": \"{{conversationId}}\",\n  \"message\": \"Welche Aufgaben sind noch offen?\"\n}"
+        }
+      }
+    },
+    {
+      "name": "KI-Entwurf für eine Aufgabe erzeugen",
+      "request": {
+        "method": "POST",
+        "description": "Dieser Request erzeugt nur einen Entwurf. Die Bestätigung erfolgt in der Roomies-Oberfläche.",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/ai/drafts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"householdId\": \"{{householdId}}\",\n  \"type\": \"CHORE\",\n  \"instruction\": \"Küche putzen bis Sonntag, 5 Punkte\"\n}"
+        }
+      }
+    }
+  ]
+}

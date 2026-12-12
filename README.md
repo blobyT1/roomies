@@ -23,6 +23,9 @@
   - [DEMO-Backend auf Azure bereitstellen](#demo-backend-auf-azure-bereitstellen)
   - [Frontend](#frontend)
   - [KI-Funktionen](#ki-funktionen)
+    - [Spring AI – Aufgabentitel vorschlagen](#spring-ai--aufgabentitel-vorschlagen)
+    - [KI-Chat – Aufgaben, Einkauf und Finanzen](#ki-chat--aufgaben-einkauf-und-finanzen)
+    - [Mit KI erstellen](#mit-ki-erstellen)
   - [Optionale Anforderungen](#optionale-anforderungen)
 - [Fazit](#fazit)
   - [Stand der Implementation](#stand-der-implementation)
@@ -481,6 +484,137 @@ stehen in [DEMO und REAL getrennt betreiben](doc/demo-real-environments.md).
 
 Unter [WG-Onboarding](doc/household-onboarding.md) stehen die Endpunkte,
 Postman-Beispiele und die Voraussetzungen für MongoDB-Transaktionen in REAL.
+
+## KI-Funktionen
+
+### Spring AI – Aufgabentitel vorschlagen
+
+Roomies nutzt Spring AI **2.0.2** mit dem ZHAW-Gateway
+`https://llm-gateway.91.98.233.101.sslip.io/v1`. Setze lokal in der ignorierten
+`.env` die Variable `OPENAI_API_KEY` auf deinen Kursschlüssel. `OPENAI_MODEL`
+ist optional und hat den Standardwert `gpt-6-luna`.
+
+Starte **Roomies REAL (8081)** oder **Roomies DEMO (8080)** in VS Code. Die
+Startkonfiguration lädt `.env` und die Datei des gewählten Modus. Aus PowerShell
+kannst du dieselben Dateien explizit als Properties importieren.
+
+```powershell
+.\mvnw.cmd -DskipTests package
+java -jar .\target\roomies-0.0.1-SNAPSHOT.jar '--spring.config.import=file:./.env[.properties],file:./.env.real[.properties]'
+```
+
+Für DEMO ersetze `.env.real` durch `.env.demo`. Führe den Request in einem
+zweiten Terminal aus oder importiere die
+[Postman-Sammlung](doc/ai-chore-suggestions.postman_collection.json).
+Verwende einen Auth0-Access-Token und eine Haushalts-ID aus dem gewählten Modus.
+Teste mit ein bis zwei kurzen Beispielen, um das Kurskontingent zu schonen.
+
+```powershell
+$accessToken = [System.Net.NetworkCredential]::new('', (Read-Host 'Auth0 Access Token' -AsSecureString)).Password
+$body = @{
+    householdId = '<Haushalts-ID>'
+    title = 'Bad putzen'
+    notes = 'Dusche und Spiegel reinigen'
+} | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri 'http://localhost:8081/api/ai/chores/suggest-title' `
+    -Headers @{ Authorization = "Bearer $accessToken" } -ContentType 'application/json; charset=utf-8' -Body $body
+```
+
+Der Endpunkt liefert beispielsweise
+`{"suggestedTitle":"Badezimmer gründlich reinigen","aiGenerated":true}`.
+Die Haushalts-ID ist auf 128 Zeichen begrenzt, der Titel auf 120 und die
+optionalen Notizen auf 1000. In REAL muss der Benutzer aktives WG-Mitglied
+sein. DEMO akzeptiert den konfigurierten Auth0-Subject. An das Gateway gehen
+ausschliesslich Titel und Notizen.
+
+Bei fehlendem Kursschlüssel, Modellfehler oder ungültiger Modellantwort
+liefert der Endpunkt den Originaltitel mit `aiGenerated: false`. Ein Vorschlag
+speichert keine Aufgabe. `.\mvnw.cmd clean verify` läuft ohne Kursschlüssel
+und prüft die Modellantworten mit Mocks.
+
+### KI-Chat – Aufgaben, Einkauf und Finanzen
+
+`POST /api/ai/chat` erwartet einen Auth0-Access-Token und einen JSON-Body.
+In REAL braucht der angemeldete Benutzer eine aktive Mitgliedschaft in der
+angegebenen WG. In DEMO gilt der konfigurierte Auth0-Subject. Die Haushalts-ID
+ist auf 128 Zeichen begrenzt, die Nachricht auf 2000 Zeichen. Für einen neuen
+Chat erzeugst du eine UUID. Verwende für weitere Nachrichten im selben Chat
+dieselbe `conversationId`.
+
+```json
+{
+  "householdId": "<Haushalts-ID>",
+  "conversationId": "2492b6d2-9168-4e2b-b755-6e3b8fd16638",
+  "message": "Welche Aufgaben sind noch offen?"
+}
+```
+
+```json
+{ "reply": "Offen ist die Aufgabe «Küche reinigen»." }
+```
+
+| Bereich | Beispiel | Filter und Ergebnis |
+| --- | --- | --- |
+| Aufgaben | «Welche Aufgaben zum Bad hat Luca erledigt?» | `OPEN`, `ASSIGNED` oder `DONE`, Stichwort in Titel oder Notizen und zugewiesenes Mitglied. |
+| Einkauf | «Wer hat die Hafermilch gekauft?» | Artikelname, `OPEN` oder `BOUGHT` und bei Käufen der Käufer. Offene Artikel gehören zur gemeinsamen Liste. Kaufzeit und Käufer erscheinen, soweit sie gespeichert sind. |
+| Finanzen | «Wie viel schuldet mir Luca noch?» | Entspricht *Owed to me*, gefiltert nach Luca. Dazu kommen eigene offene Anteile (*My debts*), bezahlte Anteile und erfasste Ausgaben samt sichtbaren Anteilen. |
+
+Die Suche löst Namen innerhalb der geprüften WG auf. Sie akzeptiert den
+vollständigen Namen oder einen eindeutigen Vornamen. In REAL beziehen sich
+«meine» und «mir» auf die aktive Mitgliedschaft aus Auth0. In DEMO fragt der
+Chat bei solchen Fragen nach dem Namen. Zuordnungen zu deaktivierten Mitgliedern
+bleiben bei historischen Einträgen sichtbar.
+
+Jedes lesende Tool liefert bis zu zehn Treffer und kennzeichnet eine gekürzte
+Liste. Finanzsummen werden aus allen passenden Datensätzen in ganzen Rappen
+berechnet. Bei Anteilen müssen sowohl die zugehörige Ausgabe als auch das
+Mitglied des Anteils zur WG gehören. «Schuldet mir» meint offene Anteile anderer
+Mitglieder an Ausgaben, die ich erfasst habe.
+
+Das ZHAW-Gateway erhält Chatnachrichten, den kurzen Gesprächsverlauf und die
+für die Antwort benötigten Trefferdaten. Die geprüfte Haushalts-ID und die
+verifizierte Member-ID bleiben serverseitig.
+
+Der Chat nutzt die Chat Completions API. Für Tool Calling mit `gpt-6-luna`
+setzt er `reasoning_effort=none`. Mit `OPENAI_MODEL` kannst du ein anderes
+Modell mit kompatibler Tool-Calling-Konfiguration wählen. Der Chat benötigt
+`OPENAI_API_KEY`. Bei fehlendem Key antwortet er mit `503`, bei einer leeren
+oder fehlgeschlagenen Modellantwort mit `502`.
+
+Starte für einen lokalen Test REAL auf Port 8081 oder DEMO auf Port 8080.
+Importiere die [Postman-Sammlung](doc/ai-chore-suggestions.postman_collection.json)
+und setze `baseUrl`, `accessToken`, `householdId` und `conversationId`. Sende
+den Request **KI-Chat** und passe das Feld `message` für die drei Bereiche an.
+
+Der Server hält pro Auth0-Subject, Haushalt und UUID die letzten drei
+erfolgreichen Frage-Antwort-Paare im Arbeitsspeicher. Es werden höchstens 128
+Konversationen gehalten. Der Verlauf ist nach 30 Minuten ohne erfolgreiche
+Antwort, nach Verdrängung durch andere Konversationen oder bei einem Neustart
+nicht mehr verfügbar.
+
+### Mit KI erstellen
+
+`POST /api/ai/drafts` erzeugt mit dem bestehenden Auth0-Access-Token einen
+bearbeitbaren Entwurf. Der JSON-Request enthält `householdId`, `type` (`CHORE`,
+`SHOPPING` oder `EXPENSE`) und `instruction` (bis zu 2000 Zeichen).
+
+```json
+{
+  "householdId": "<Haushalts-ID>",
+  "type": "CHORE",
+  "instruction": "Küche putzen bis Sonntag, 5 Punkte"
+}
+```
+
+Die Antwort enthält `type`, `draft`, `missingFields` und `messages`.
+`EXPENSE` liefert den CHF-Betrag als Dezimaltext. Schreibe den Betrag eindeutig
+in die Beschreibung, etwa «CHF 23.40». Die Beteiligten werden anhand der
+erwähnten Namen aus der aktuellen WG aufgelöst. Ein vorgeschlagenes heutiges
+Datum bezieht sich auf `Europe/Zurich` und kann in der Vorschau übernommen werden.
+
+Die Generierung führt keine Schreiboperation aus. Die ausdrückliche Bestätigung
+im SvelteKit-Frontend ruft den vorhandenen Erstellungsendpunkt auf. Die Aufteilung
+und Speicherung der Ausgabenanteile übernimmt wie bisher `ExpenseService`.
 
 ## Tests und Code Coverage
 

@@ -105,7 +105,7 @@ public class ExpenseService {
         return Optional.of(savedExpense);
     }
 
-    private long toCents(double amount) {
+    static long toCents(double amount) {
         double scaledAmount = amount * 100.0;
         if (!Double.isFinite(scaledAmount) || scaledAmount >= Long.MAX_VALUE) {
             throw new IllegalArgumentException("The amount is too large for splitting in cents.");

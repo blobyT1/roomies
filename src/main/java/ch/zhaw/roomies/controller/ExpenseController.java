@@ -82,7 +82,7 @@ public class ExpenseController {
             @RequestParam(defaultValue = "1") int pageNumber,
             @RequestParam(defaultValue = "5") int pageSize) {
         var page = ListPageRequest.create(householdId, pageNumber, pageSize,
-                Sort.by(Sort.Order.desc("date"), Sort.Order.asc("id")));
+                Sort.by(Sort.Order.desc(Expense::getDate), Sort.Order.asc(Expense::getId)));
         Filter expenseFilter;
         try {
             expenseFilter = Filter.valueOf(filter.replace('-', '_').toUpperCase(Locale.ROOT));

@@ -13,6 +13,7 @@ import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.CountOptions;
 
 import org.bson.Document;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.data.domain.PageRequest;
@@ -25,14 +26,18 @@ import org.springframework.data.mongodb.repository.support.MongoRepositoryFactor
 import ch.zhaw.roomies.model.ChoreStatus;
 
 class ChorePaginationRepositoryTests {
-    @Test
+    private final MongoDatabaseFactory factory = mock(MongoDatabaseFactory.class);
+    private final MongoDatabase database = mock(MongoDatabase.class);
     @SuppressWarnings("unchecked")
-    void combinedQuerySendsFiltersSortAndPageToMongoAndCountsTheSameFilter() {
-        MongoDatabaseFactory factory = mock(MongoDatabaseFactory.class);
-        MongoDatabase database = mock(MongoDatabase.class);
-        MongoCollection<Document> collection = mock(MongoCollection.class);
-        FindIterable<Document> results = mock(FindIterable.class, RETURNS_SELF);
-        MongoCursor<Document> cursor = mock(MongoCursor.class);
+    private final MongoCollection<Document> collection = mock(MongoCollection.class);
+    @SuppressWarnings("unchecked")
+    private final FindIterable<Document> results = mock(FindIterable.class, RETURNS_SELF);
+    @SuppressWarnings("unchecked")
+    private final MongoCursor<Document> cursor = mock(MongoCursor.class);
+    private ChoreRepository chores;
+
+    @BeforeEach
+    void configureRepository() {
         var codecs = MongoClientSettings.getDefaultCodecRegistry();
         when(factory.getMongoDatabase()).thenReturn(database);
         when(factory.getExceptionTranslator()).thenReturn(new MongoExceptionTranslator());
@@ -41,9 +46,13 @@ class ChorePaginationRepositoryTests {
         when(collection.getCodecRegistry()).thenReturn(codecs);
         when(collection.find(any(Document.class), eq(Document.class))).thenReturn(results);
         when(results.iterator()).thenReturn(cursor);
+        chores = new MongoRepositoryFactory(new MongoTemplate(factory)).getRepository(ChoreRepository.class);
+    }
+
+    @Test
+    void combinedQuerySendsFiltersSortAndPageToMongoAndCountsTheSameFilter() {
         var filter = new Document("householdId", "wg").append("status", "ASSIGNED").append("assignedMemberId", "member");
         when(collection.countDocuments(eq(filter), any(CountOptions.class))).thenReturn(12L);
-        ChoreRepository chores = new MongoRepositoryFactory(new MongoTemplate(factory)).getRepository(ChoreRepository.class);
 
         var page = chores.findByHouseholdIdAndStatusAndAssignedMemberId("wg", ChoreStatus.ASSIGNED, "member",
                 PageRequest.of(2, 10, Sort.by("deadline", "id")));

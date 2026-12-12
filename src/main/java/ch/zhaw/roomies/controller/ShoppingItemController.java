@@ -98,7 +98,7 @@ public class ShoppingItemController {
             @RequestParam(required = false) ShoppingItemStatus status,
             @RequestParam(defaultValue = "1") int pageNumber,
             @RequestParam(defaultValue = "5") int pageSize) {
-        Sort sort = Sort.by("id");
+        Sort sort = Sort.by(ShoppingItem::getId);
         var page = ListPageRequest.create(householdId, pageNumber, pageSize, sort);
         access.checkMembership(householdId);
         if (page.getOffset() <= Integer.MAX_VALUE) {
