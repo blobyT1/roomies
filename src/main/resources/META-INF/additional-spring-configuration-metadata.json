@@ -21,6 +21,61 @@
       "type": "java.lang.Boolean",
       "description": "Whether the background scheduler processes recurring chores.",
       "defaultValue": true
+    },
+    {
+      "name": "roomies.weather.geocoding-base-url",
+      "type": "java.net.URI",
+      "description": "Base URL of the Open-Meteo geocoding API.",
+      "defaultValue": "https://geocoding-api.open-meteo.com"
+    },
+    {
+      "name": "roomies.weather.forecast-base-url",
+      "type": "java.net.URI",
+      "description": "Base URL of the Open-Meteo forecast API.",
+      "defaultValue": "https://api.open-meteo.com"
+    },
+    {
+      "name": "roomies.weather.timeout-seconds",
+      "type": "java.lang.Integer",
+      "description": "Maximum duration of each Open-Meteo request, in seconds.",
+      "defaultValue": 5
+    },
+    {
+      "name": "roomies.weather.geocoding-cache-ttl-seconds",
+      "type": "java.lang.Integer",
+      "description": "Lifetime of cached Open-Meteo location results, in seconds.",
+      "defaultValue": 86400
+    },
+    {
+      "name": "roomies.weather.forecast-cache-ttl-seconds",
+      "type": "java.lang.Integer",
+      "description": "Maximum lifetime of cached weather forecasts, in seconds.",
+      "defaultValue": 1800
+    },
+    {
+      "name": "MONGODB_URI",
+      "type": "java.lang.String",
+      "description": "MongoDB connection string supplied by the runtime environment."
+    },
+    {
+      "name": "ROOMIES_DB_NAME",
+      "type": "java.lang.String",
+      "description": "Database name supplied by the runtime environment for REAL or DEMO."
+    },
+    {
+      "name": "ROOMIES_MODE",
+      "type": "java.lang.String",
+      "description": "Operating mode supplied by the runtime environment."
+    },
+    {
+      "name": "AUTH0_DOMAIN",
+      "type": "java.lang.String",
+      "description": "Auth0 tenant hostname supplied by the runtime environment."
+    },
+    {
+      "name": "AUTH0_AUDIENCE",
+      "type": "java.lang.String",
+      "description": "Auth0 API audience supplied by the runtime environment."
     }
   ],
   "hints": [
