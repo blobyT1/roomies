@@ -616,6 +616,45 @@ Die Generierung führt keine Schreiboperation aus. Die ausdrückliche Bestätigu
 im SvelteKit-Frontend ruft den vorhandenen Erstellungsendpunkt auf. Die Aufteilung
 und Speicherung der Ausgabenanteile übernimmt wie bisher `ExpenseService`.
 
+## Wetter und Haushaltstipps
+
+Das Dashboard zeigt das aktuelle Wetter, drei Prognosetage und den heutigen Haushaltstipp. Die Seite `/weather` zeigt alle fünf Tage. Der Browser lädt beide Ansichten über den authentifizierten SvelteKit-Proxy `/api/weather`. Das Backend prüft den WG-Zugriff vor dem Lesen der Daten und ruft Open-Meteo mit zwei Spring WebClients auf.
+
+`GET /api/households/{householdId}/weather` liefert `location`, `current`, fünf Einträge in `forecast`, `updatedAt` und `source`. Der Ortsname, eine vierstellige PLZ oder die Kombination aus beiden kommt aus `Household.place`, z. B. `Winterthur`, `Zürich`, `8400` oder `8400 Winterthur`. Die [Ortssuche](https://open-meteo.com/en/docs/geocoding-api) erhält nur den Ortsnamen oder die PLZ und `countryCode=CH`. Die [Wetter-API](https://open-meteo.com/en/docs) erhält Koordinaten und Prognoseparameter. Der Ortsname wird nach vereinheitlichter Schreibweise gegen die englischsprachigen Suchergebnisse geprüft. Verwende bei abweichenden Ortsnamen die PLZ.
+
+Temperaturen sind in °C, Wind und Böen in km/h, Niederschlag in mm, Neuschnee in cm und Luftfeuchtigkeit sowie Niederschlagswahrscheinlichkeit in %. Fehlende Messwerte bleiben `null`. `current.observedAt` ist der Beobachtungszeitpunkt mit lokalem Offset. `updatedAt` ist der Abrufzeitpunkt in UTC. `location.timezone` gibt die Wetterzeitzone an. Status `400` steht für ungültige IDs, `401` für ungültige oder fehlende JWTs, `403` für fehlenden Zugriff, `404` für einen fehlenden Haushalt nach der Zugriffsprüfung, `422` für einen fehlenden, unbekannten oder mehrdeutigen Ort und `503` für einen Wetterdienstfehler. Die Wetterfehler liefern einen stabilen `code` und eine Meldung. REAL verlangt eine aktive Mitgliedschaft. DEMO verlangt den konfigurierten Auth0-Subject.
+
+Optionale Variablen für beide Backend-Instanzen
+
+| Variable | Standard |
+| --- | --- |
+| `OPEN_METEO_GEOCODING_BASE_URL` | `https://geocoding-api.open-meteo.com` |
+| `OPEN_METEO_FORECAST_BASE_URL` | `https://api.open-meteo.com` |
+| `OPEN_METEO_TIMEOUT_SECONDS` | `5` pro externem Aufruf |
+| `OPEN_METEO_GEOCODING_CACHE_TTL_SECONDS` | `86400` |
+| `OPEN_METEO_FORECAST_CACHE_TTL_SECONDS` | `1800` |
+
+Pro Instanz speichern zwei In-Memory-Caches jeweils bis zu 128 erfolgreiche Orts- bzw. Wetterantworten. Gleichzeitige Aufrufe mit demselben Schlüssel teilen sich den laufenden Abruf. Ein Wechsel des Haushaltsorts verwendet den neuen Ort. Nach lokalem Mitternacht verlangt die nächste Anfrage eine neue Prognose. Fehler werden beim nächsten Versuch erneut geprüft.
+
+Die Haushaltstipps folgen festen Regeln. Bei Gewitter, Wind ab 40 km/h oder Böen ab 60 km/h hat das Sichern loser Gegenstände Vorrang. Danach folgen Hinweise zu Schnee und zu Arbeiten drinnen bei Regen, ab 60 % Niederschlagswahrscheinlichkeit oder ab 1 mm Niederschlag. Bei unter 30 % und unter 1 mm, Wind unter 25 km/h und Böen unter 40 km/h kommen je nach Temperatur Wäsche trocknen (ab 18 °C), lüften (ab 10 °C) oder Arbeiten draussen infrage. Fehlen die relevanten Werte, erscheint ein allgemeiner Planungshinweis. Die Tipps sind informelle Haushaltsempfehlungen.
+
+### Lokal prüfen
+
+Importiere [die Wetter-Collection](doc/weather.postman_collection.json). Rufe zuerst die Ortssuche für Winterthur auf und übernimm Breiten- und Längengrad in `latitude` und `longitude`. Prüfe danach den Forecast-Request und den Roomies-Request mit einem Auth0-Access-Token im lokalen Postman-Environment. REAL läuft lokal auf `8081`, DEMO auf `8080`. Nutze die `id` aus `GET /api/households` des jeweiligen Backends.
+
+| Roomies-Request | Erwartetes Ergebnis |
+| --- | --- |
+| REAL mit aktiver Mitgliedschaft, bekannter Ort | `200` mit fünf lokalen Kalendertagen |
+| REAL mit fremder WG oder inaktivem Member | `403` |
+| DEMO mit autorisiertem Demo-Subject | `200` für eine Demo-WG mit bekanntem Ort |
+| Haushalt mit unbekanntem Ort in lokalen Testdaten | `422` |
+| Fehlender Bearer-Token | `401` |
+| Lokal unerreichbarer Provider, z. B. Forecast-URL `http://127.0.0.1:1` und neu gestartetes Backend | `503` |
+
+Die Gratis-API ist für nichtkommerzielle Nutzung vorgesehen und laut Anbieter auf 600 Abrufe pro Minute, 5'000 pro Stunde, 10'000 pro Tag und 300'000 pro Monat begrenzt. Roomies zeigt [Open-Meteo](https://open-meteo.com/), [GeoNames](https://www.geonames.org/) und [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) in beiden Wetteransichten an. Siehe [Open-Meteo Nutzungsbedingungen](https://open-meteo.com/en/terms) und [Tarifübersicht](https://open-meteo.com/en/pricing).
+
+Azure kann die bestehenden Deployments für beide Backends und das Frontend mit den Standardwerten verwenden. Erforderlich ist HTTPS-Zugriff der Backends auf beide Open-Meteo-Hosts. API-Schlüssel und zusätzliche Azure-Ressourcen sind für die Gratis-API nicht erforderlich. Die Caches starten mit jeder Backend-Instanz leer.
+
 ## Tests und Code Coverage
 
 `mvnw.cmd clean verify` (Windows) oder `./mvnw clean verify` (Linux/macOS)

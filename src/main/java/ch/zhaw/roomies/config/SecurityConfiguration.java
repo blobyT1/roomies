@@ -43,6 +43,7 @@ public class SecurityConfiguration {
                         authorize.requestMatchers(
                                 pathPattern(HttpMethod.GET, "/api/households"),
                                 pathPattern(HttpMethod.GET, "/api/households/{id}"),
+                                pathPattern(HttpMethod.GET, "/api/households/{id}/weather"),
                                 pathPattern(HttpMethod.GET, "/api/members"),
                                 pathPattern(HttpMethod.GET, "/api/members/{id}"),
                                 pathPattern(HttpMethod.GET, "/api/roomie-scores"),
