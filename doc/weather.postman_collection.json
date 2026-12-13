@@ -1,0 +1,45 @@
+{
+  "info": {
+    "name": "Roomies – Wetter",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8081" },
+    { "key": "householdId", "value": "" },
+    { "key": "latitude", "value": "47.50564" },
+    { "key": "longitude", "value": "8.72413" }
+  ],
+  "item": [
+    {
+      "name": "Open-Meteo – Winterthur suchen",
+      "request": {
+        "method": "GET",
+        "url": "https://geocoding-api.open-meteo.com/v1/search?name=Winterthur&count=10&language=en&format=json&countryCode=CH"
+      }
+    },
+    {
+      "name": "Open-Meteo – Aktuelles Wetter und fünf Tage",
+      "request": {
+        "method": "GET",
+        "url": "https://api.open-meteo.com/v1/forecast?latitude={{latitude}}&longitude={{longitude}}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max&forecast_days=5&timezone=auto&temperature_unit=celsius&wind_speed_unit=kmh&precipitation_unit=mm"
+      }
+    },
+    {
+      "name": "Roomies – Wetter für autorisierten Haushalt",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] },
+        "description": "Setze accessToken im lokalen Postman-Environment und householdId auf die ID eines Haushalts in der gewählten Umgebung. Verwende Port 8081 für REAL oder 8080 für DEMO.",
+        "method": "GET",
+        "url": "{{baseUrl}}/api/households/{{householdId}}/weather"
+      }
+    },
+    {
+      "name": "Roomies – Ohne Token (401)",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "GET",
+        "url": "{{baseUrl}}/api/households/{{householdId}}/weather"
+      }
+    }
+  ]
+}
