@@ -1,6 +1,7 @@
 package ch.zhaw.roomies.config;
 
 import static org.mockito.ArgumentMatchers.*;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -14,11 +15,14 @@ import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageImpl;
@@ -43,8 +47,8 @@ import ch.zhaw.roomies.service.*;
 
 @WebMvcTest(controllers = {HouseholdController.class, MemberController.class, ChoreController.class,
         ChoreRotationController.class, ShoppingItemController.class, ExpenseController.class, ExpenseShareController.class,
-        RoomieScoreController.class},
-        properties = {"ROOMIES_MODE=REAL", "ROOMIES_DB_NAME=RoomiesReal",
+        RoomieScoreController.class, SuperAdminController.class, OnboardingController.class},
+        properties = {"ROOMIES_MODE=REAL", "ROOMIES_DB_NAME=RoomiesReal", "ROOMIES_SUPER_ADMIN_SUB=auth0|super-admin",
                 "AUTH0_DOMAIN=roomies-test.invalid", "AUTH0_AUDIENCE=https://api.roomies.example"})
 @Import({SecurityConfiguration.class, RoomiesEnvironmentConfiguration.class, HouseholdAccessService.class,
         MemberService.class, ChoreService.class, ShoppingItemService.class, ExpenseService.class, ExpenseShareService.class,
@@ -69,6 +73,7 @@ class HouseholdAuthorizationTests {
     @MockitoBean ExpenseShareRepository shares;
     @MockitoBean MongoTemplate mongo;
     @MockitoBean RoomieScoreService scores;
+    @MockitoBean OnboardingService onboarding;
 
     @BeforeEach
     void memberships() {
@@ -81,6 +86,74 @@ class HouseholdAuthorizationTests {
             when(members.findById(member.getId())).thenReturn(Optional.of(member));
             when(members.touchActiveMember(member.getId())).thenAnswer(call -> member.isActive() ? 1L : 0L);
         }
+    }
+
+    @Test
+    void onlyTheConfiguredSuperAdminMayBrowseTheDirectory() throws Exception {
+        String directory = "/api/super-admin/households";
+        var foreign = identified(new Household("Other WG", "Road 1", "Bern"), "foreign");
+        when(households.findAll(any(Sort.class))).thenReturn(List.of(foreign));
+        when(households.existsById("foreign")).thenReturn(true);
+        when(members.findByHouseholdId("foreign")).thenReturn(List.of(outsider));
+        mvc.perform(get(directory)).andExpect(status().isUnauthorized());
+        mvc.perform(get(directory).with(user())).andExpect(status().isForbidden());
+        mvc.perform(get(directory).with(jwt().jwt(token -> token.subject("auth0|peer"))))
+                .andExpect(status().isForbidden());
+        verify(households, never()).findAll(any(Sort.class));
+
+        mvc.perform(get(directory).with(superAdmin())).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value("foreign")).andExpect(jsonPath("$[0].address").doesNotExist());
+        mvc.perform(get(directory + "/foreign/members").with(superAdmin())).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value("other")).andExpect(jsonPath("$[0].auth0UserId").doesNotExist());
+    }
+
+    @Test
+    void explicitActingMemberConstrainsReadsAndRequiresAnActiveMember() throws Exception {
+        var foreign = identified(new Household("Other WG", "Road 1", "Bern"), "foreign");
+        when(households.findAllById(List.of("foreign"))).thenReturn(List.of(foreign));
+        when(onboarding.actingMembership(outsider)).thenReturn(
+                new OnboardingResponses.Membership("foreign", "Other WG", "other", outsider.getName(), MemberRole.ADMIN));
+        mvc.perform(get("/api/households").with(user()).header(SuperAdminFilter.ACTING_MEMBER_HEADER, "other"))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/households/foreign").with(superAdmin())).andExpect(status().isForbidden());
+        mvc.perform(get("/api/households").with(superAdmin()).header(SuperAdminFilter.ACTING_MEMBER_HEADER, "other"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value("foreign"));
+        mvc.perform(get("/api/households/a").with(superAdmin()).header(SuperAdminFilter.ACTING_MEMBER_HEADER, "other"))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/onboarding/memberships").with(superAdmin()).header(SuperAdminFilter.ACTING_MEMBER_HEADER, "other"))
+                .andExpect(status().isOk()).andExpect(header().string("X-Roomies-Super-Admin", "true"))
+                .andExpect(jsonPath("$[0].memberId").value("other"));
+        ReflectionTestUtils.setField(outsider, "status", MemberStatus.INACTIVE);
+        mvc.perform(get("/api/households").with(superAdmin()).header(SuperAdminFilter.ACTING_MEMBER_HEADER, "other"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void realPurchaseUsesTheSelectedMemberAndAuditsTheAuthenticatedAdmin(CapturedOutput output) throws Exception {
+        ShoppingItem item = identified(new ShoppingItem("Cake", "foreign"), "item-foreign");
+        when(shopping.findById("item-foreign")).thenReturn(Optional.of(item));
+        when(mongo.findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class), eq(ShoppingItem.class)))
+                .thenAnswer(call -> purchasedItem(item, call.getArgument(1)));
+
+        mvc.perform(put("/api/shopping-items/item-foreign/buy").with(superAdmin())
+                .header(SuperAdminFilter.ACTING_MEMBER_HEADER, "me-a")).andExpect(status().isForbidden());
+        verifyNoInteractions(mongo);
+        mvc.perform(put("/api/shopping-items/item-foreign/buy").with(superAdmin())
+                .header(SuperAdminFilter.ACTING_MEMBER_HEADER, "other")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.boughtByMemberId").value("other"));
+        assertTrue(output.getOut().contains("subject=auth0|super-admin memberId=other householdId=foreign method=PUT"
+                + " path=/api/shopping-items/item-foreign/buy status=200"));
+    }
+
+    @Test
+    void onboardingAndDeactivationStayBoundToTheOriginalAccount() throws Exception {
+        mvc.perform(post("/api/onboarding/households/foreign/join-code/rotate").with(superAdmin())
+                .header(SuperAdminFilter.ACTING_MEMBER_HEADER, "other")).andExpect(status().isForbidden());
+        mvc.perform(put("/api/members/peer-a/deactivate").with(superAdmin())
+                .header(SuperAdminFilter.ACTING_MEMBER_HEADER, "other")).andExpect(status().isForbidden());
+        verifyNoInteractions(onboarding);
+        verify(members, never()).deactivateActiveMember(any(), any());
     }
 
     @Test
@@ -566,6 +639,10 @@ class HouseholdAuthorizationTests {
 
     private RequestPostProcessor user() {
         return jwt().jwt(token -> token.subject(SUBJECT));
+    }
+
+    private RequestPostProcessor superAdmin() {
+        return jwt().jwt(token -> token.subject("auth0|super-admin"));
     }
 
     private String expenseRequest(String creator, String participant) {

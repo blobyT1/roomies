@@ -38,7 +38,7 @@ public class AiChatMemory {
         }
     }
 
-    record ConversationKey(String subject, String householdId, UUID conversationId) {}
+    record ConversationKey(String subject, String householdId, String memberId, UUID conversationId) {}
 
     private record Conversation(List<Message> messages, Instant expiresAt) {}
 }

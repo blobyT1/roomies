@@ -11,6 +11,11 @@
       "description": "Exact Auth0 subject allowed to access Roomies in DEMO mode. Required in DEMO mode."
     },
     {
+      "name": "roomies.super-admin-sub",
+      "type": "java.lang.String",
+      "description": "Exact Auth0 subject allowed to use super-admin mode in REAL. Blank disables the mode."
+    },
+    {
       "name": "roomies.onboarding.join-code-validity",
       "type": "java.time.Duration",
       "description": "Validity period of household join codes in REAL mode.",

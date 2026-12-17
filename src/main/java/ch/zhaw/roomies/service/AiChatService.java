@@ -80,7 +80,7 @@ public class AiChatService {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "The AI chat is currently unavailable.");
         }
 
-        var key = new ConversationKey(subject, householdId, conversationId);
+        var key = new ConversationKey(subject, householdId, viewerId, conversationId);
         var question = new UserMessage(message);
         var messages = new ArrayList<>(memory.messages(key));
         messages.add(question);

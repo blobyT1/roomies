@@ -61,7 +61,8 @@ class EnvironmentAccessIsolationTests {
                 .withBean(OnboardingService.class, () -> mock(OnboardingService.class))
                 .withBean(JwtDecoder.class, () -> mock(JwtDecoder.class))
                 .withPropertyValues("roomies.mode=" + mode, "ROOMIES_DB_NAME=" + database,
-                        "spring.mongodb.database=" + database, "roomies.demo-sub=auth0|demo-user")
+                        "spring.mongodb.database=" + database, "roomies.demo-sub=auth0|demo-user",
+                        "roomies.super-admin-sub=auth0|demo-user")
                 .run(context -> {
                     assertNull(context.getStartupFailure());
                     MockMvc mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
@@ -72,6 +73,12 @@ class EnvironmentAccessIsolationTests {
                             .andExpect(status().is(expectedStatus));
                     if (expectedStatus == 200 && "DEMO".equals(mode)) {
                         verify(repository).findAll();
+                        mvc.perform(get("/api/super-admin/households").with(jwt().jwt(token -> token.subject(subject))))
+                                .andExpect(status().isForbidden());
+                        mvc.perform(get("/api/households").with(jwt().jwt(token -> token.subject(subject)))
+                                .header(SuperAdminFilter.ACTING_MEMBER_HEADER, "member"))
+                                .andExpect(status().isForbidden());
+                        verifyNoMoreInteractions(repository);
                     } else {
                         verifyNoInteractions(repository);
                     }

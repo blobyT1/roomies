@@ -32,7 +32,7 @@ durch. Weitere Routen wie `/testmongodb` bleiben in REAL gesperrt.
   ist nur gültig, wenn sein Member und die referenzierte Ausgabe zur selben
   WG gehören. Die Zahlungsaggregation übernimmt diese Einschränkung vor dem
   Zählen und Summieren.
-- Bei Abschluss, Zahlung und Ausgabenerstellung wird die übergebene Member-ID
+- Im regulären Betrieb wird bei Abschluss, Zahlung und Ausgabenerstellung die übergebene Member-ID
   mit der eigenen Mitgliedschaft in genau dieser WG abgeglichen. Auch ein
   ADMIN kann fremde Aufgaben oder Ausgabenanteile nicht in fremdem Namen erledigen.
 
@@ -56,5 +56,26 @@ Fehlende Ressourcen können 404 liefern. Die Demo auf Port 8080 verwendet
 weiterhin `ROOMIES_DEMO_SUB` und die manuelle Member-Auswahl. In REAL sollte
 das Frontend die eigene Member-ID pro WG aus dem Onboarding abrufen, um
 Abschluss, Zahlung und Ausgabenerstellung mit der richtigen ID zu senden.
+
+## Super-Admin in REAL
+
+Setze `ROOMIES_SUPER_ADMIN_SUB` in `.env.real` oder in der Konfiguration der REAL-Instanz auf die vollständige Auth0-User-ID des freigegebenen Kontos. Mit leerer Variable ist der Modus deaktiviert. Nach einem Neustart erscheint **Super-Admin** in der Navigation des freigegebenen Kontos, auch wenn es selbst noch keiner WG angehört.
+
+Die Ansicht zeigt alle Haushalte und die Mitglieder der gewählten WG. Mit **Als … öffnen** wechselst du in die WG-Ansicht eines aktiven Mitglieds. Dort nutzt du Chores, Shopping, Finanzen, Roomie Score und die übrigen WG-Ansichten im Kontext dieser Person. Onboarding, Join Codes und Deaktivierung bleiben an die reguläre Mitgliedschaft des angemeldeten Kontos gebunden. Mit **Modus beenden** kehrst du zu deinen eigenen Mitgliedschaften zurück.
+
+REAL prüft die Freigabe anhand der verifizierten `sub` bei jeder Anfrage im Modus. Die bestehende WG- und Eigentumsprüfung gilt für das ausgewählte aktive Mitglied. Formulare aus einer früheren Auswahl müssen nach einem Wechsel erneut geladen werden. Einträge mit `Super-admin request` im Backend-Anwendungslog enthalten die Auth0-ID des Admin-Kontos, die ausgewählte Member- und WG-ID, Methode, Pfad und HTTP-Status. Die Aufbewahrung richtet sich nach der Konfiguration der Anwendungslogs.
+
+### Mit Postman prüfen
+
+Verwende den Bearer-Token des freigegebenen Auth0-Kontos und das REAL-Backend auf Port 8081.
+
+| Anfrage | Erwartet |
+| --- | --- |
+| `GET /api/super-admin/households` | Alle Haushalte |
+| `GET /api/super-admin/households/WG_ID/members` | Aktive und inaktive Mitglieder dieser WG |
+| `GET /api/onboarding/memberships` mit `X-Roomies-Acting-Member: MEMBER_ID` | Die ausgewählte aktive Mitgliedschaft |
+| `GET /api/households/WG_ID` mit demselben Header | Die WG des ausgewählten Mitglieds |
+| Derselbe Abruf für eine andere WG oder mit einem inaktiven Mitglied | 403 |
+| Verzeichnis oder Acting-Header mit einem gewöhnlichen REAL-Token | 403 |
 
 [Spring Security zur Autorisierung von HTTP-Routen](https://docs.spring.io/spring-security/reference/7.1/servlet/authorization/authorize-http-requests.html)

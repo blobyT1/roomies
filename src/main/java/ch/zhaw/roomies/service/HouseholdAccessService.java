@@ -7,9 +7,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Service;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.server.ResponseStatusException;
 
 import ch.zhaw.roomies.config.RoomiesEnvironment;
+import ch.zhaw.roomies.config.SuperAdminFilter;
 import ch.zhaw.roomies.model.Member;
 import ch.zhaw.roomies.model.MemberRole;
 import ch.zhaw.roomies.repository.MemberRepository;
@@ -32,6 +35,11 @@ public class HouseholdAccessService {
     }
 
     public Member requireMember(String householdId) {
+        Member actingMember = actingMember();
+        if (actingMember != null) {
+            requireSameHousehold(actingMember, householdId);
+            return actingMember;
+        }
         return requireMember(subject(), householdId);
     }
 
@@ -70,8 +78,21 @@ public class HouseholdAccessService {
     }
 
     public List<String> householdIds() {
+        Member actingMember = actingMember();
+        if (actingMember != null) {
+            return List.of(actingMember.getHouseholdId());
+        }
         return members.findByAuth0UserId(subject()).stream().filter(Member::isActive).map(Member::getHouseholdId)
                 .filter(id -> id != null && !id.isBlank()).distinct().toList();
+    }
+
+    private Member actingMember() {
+        RequestAttributes request = RequestContextHolder.getRequestAttributes();
+        if (isReal() && request != null && request.getAttribute(SuperAdminFilter.ACTING_MEMBER_ATTRIBUTE,
+                RequestAttributes.SCOPE_REQUEST) instanceof Member member) {
+            return member;
+        }
+        return null;
     }
 
     public List<Member> authorizedMembers(String householdId) {

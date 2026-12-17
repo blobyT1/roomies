@@ -114,6 +114,12 @@ public class OnboardingService {
                 .toList();
     }
 
+    public Membership actingMembership(Member member) {
+        Household household = households.findById(member.getHouseholdId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Household is unavailable."));
+        return membership(household, member);
+    }
+
     public JoinCode rotateJoinCode(String subject, String householdId) {
         access.requireAdmin(subject, householdId);
         JoinCode code = joinCodes.generate();
