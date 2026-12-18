@@ -454,6 +454,8 @@ Ziel dieser Funktion ist es, die Erstellung einer neuen WG mit möglichst gering
 
 # Implementierung
 
+Die vollständigen Postman-Collections für beide Backends stehen unter [Roomies API in Postman](doc/postman.md).
+
 ## Backend-Authentifizierung
 
 Das Spring-Boot-Backend validiert Auth0-Access-Tokens als OAuth2 Resource Server.
