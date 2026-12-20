@@ -46,15 +46,15 @@ Alle Eingaben und ausgewählten Mitglieder werden vor dem Speichern geprüft.
 
 | Request | Ergebnis |
 | --- | --- |
-| `GET /api/expense-shares` | Alle Shares, `200` |
+| `GET /api/expense-shares` | Sichtbare Shares, in REAL aus WGs mit aktiver Mitgliedschaft, `200` |
 | `GET /api/expense-shares?expenseId=<ID>` | Shares eines Expense |
 | `GET /api/expense-shares?memberId=<ID>` | Shares eines Mitglieds |
 | `GET /api/expense-shares?expenseId=<ID>&memberId=<ID>` | Beide Filter kombiniert |
-| `GET /api/expense-shares/<Share-ID>` | `200`, sonst `404` |
+| `GET /api/expense-shares/<Share-ID>` | `200` bei Zugriff, `404` bei unbekanntem Anteil |
 
-Listen ohne Treffer liefern `200` und `[]`.
+Listen ohne Treffer liefern `200` und `[]`. In REAL kann fehlender WG-Zugriff `403` ergeben.
 
-`PUT http://localhost:8080/api/expense-shares/<Share-ID>/pay`, Body → raw → JSON:
+Sende `PUT /api/expense-shares/<Share-ID>/pay` mit dem Auth0-Access-Token und folgendem JSON-Body:
 
 ```json
 {
@@ -62,19 +62,19 @@ Listen ohne Treffer liefern `200` und `[]`.
 }
 ```
 
-Nur `OPEN → PAID` ist erlaubt. Erfolgreiche Bestätigung liefert `200` und setzt
-`paidAt`. Fehlende oder falsche Member-ID sowie erneute Bestätigung ergeben `400`;
-ein fehlender Share ergibt `404`. Abgelehnte Aktionen ändern den Share nicht und
-rufen kein `save()` auf. Es gibt keinen POST-Endpunkt zum Erstellen beliebiger Shares.
+Eine erfolgreiche Bestätigung setzt den Anteil von `OPEN` auf `PAID`, trägt
+`paidAt` ein und liefert `200`. Eine Wiederholung ergibt `400`, ein unbekannter
+Anteil `404`. In REAL muss die `memberId` sowohl zur aktiven, handelnden
+Mitgliedschaft als auch zum Anteil passen. Bei fehlender oder unpassender Member-ID
+weist REAL die Aktion mit `403` ab. In DEMO wählt das freigeschaltete Auth0-Konto das
+Mitglied im Request. Eine fehlende oder falsche Member-ID ergibt dort `400`.
 
-## Aktuelle Grenzen
+## Speicherung in REAL und DEMO
 
-- Diese Endpunkte sind für lokale Entwicklung vorgesehen. Die übergebene
-  `memberId` ist noch keine authentifizierte Identität.
-- Expense und Shares werden ohne gemeinsame MongoDB-Transaktion gespeichert.
-  Bei einem Datenbankfehler während des Speicherns können ein Expense ohne alle
-  Shares oder nur ein Teil der Shares bestehen bleiben. Ein erneuter POST ist
-  keine automatische Reparatur und kann einen weiteren Expense erzeugen.
-- Auch die Prüfung und Speicherung der Zahlungsbestätigung ist noch kein atomarer
-  Vergleich mit dem vorherigen Status. Gleichzeitige Bestätigungen sind nicht abgesichert.
-- Zahlungsbestätigung dokumentiert einen Status; es findet keine Finanztransaktion statt.
+- In REAL werden die Ausgabe und ihre Anteile in einer gemeinsamen MongoDB-Transaktion
+  gespeichert. Bei der Zahlungsbestätigung prüft und speichert das Backend den
+  Statuswechsel ebenfalls innerhalb einer Transaktion.
+- In DEMO werden Ausgaben und Anteile separat gespeichert. Bei einem Datenbankfehler
+  können Anteile fehlen. Zwei gleichzeitige Zahlungsbestätigungen können denselben
+  offenen Status lesen.
+- Die Zahlungsbestätigung dokumentiert die Zahlung in Roomies.

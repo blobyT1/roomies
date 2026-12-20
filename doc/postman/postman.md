@@ -19,7 +19,7 @@ Für den Wetterrequest wähle einen Haushalt mit eindeutigem Schweizer Ort. Bei 
 
 ### REAL und Super-Admin
 
-Normale REAL-Requests verwenden die WG-Mitgliedschaft aus dem Auth0-Token. Die Super-Admin-Requests benötigen das über `ROOMIES_SUPER_ADMIN_SUB` freigeschaltete Konto. Um eine WG im Namen eines aktiven Mitglieds zu verwenden, setze `actingMemberId` und aktiviere bei der gewünschten WG-Anfrage den Header `X-Roomies-Acting-Member`. Setze `householdId` auf die WG dieses Mitglieds und `memberId` bei personenbezogenen Aktionen auf das handelnde Mitglied. [WG-Berechtigungen und Super-Admin](household-authorization.md#super-admin-in-real)
+Normale REAL-Requests verwenden die WG-Mitgliedschaft aus dem Auth0-Token. Die Super-Admin-Requests benötigen das über `ROOMIES_SUPER_ADMIN_SUB` freigeschaltete Konto. Um eine WG im Namen eines aktiven Mitglieds zu verwenden, setze `actingMemberId` und aktiviere bei der gewünschten WG-Anfrage den Header `X-Roomies-Acting-Member`. Setze `householdId` auf die WG dieses Mitglieds und `memberId` bei personenbezogenen Aktionen auf das handelnde Mitglied. [WG-Berechtigungen und Super-Admin](../guides/household-authorization.md#super-admin-in-real)
 
 ### Schreibrequests in DEMO
 
@@ -30,8 +30,8 @@ Erstelle zuerst einen Testhaushalt und zwei Testmitglieder in derselben WG. Setz
 Die folgenden Aufrufe prüfen die Auth0-Sperre beider Instanzen. Sie benötigen keine Tokens und melden je zwei erwartete HTTP-`401`-Antworten.
 
 ```powershell
-postman collection run .\doc\roomies-real.postman_collection.json --no-report-events -i "Zugriff prüfen"
-postman collection run .\doc\roomies-demo.postman_collection.json --no-report-events -i "Zugriff prüfen"
+postman collection run .\doc\postman\roomies-real.postman_collection.json --no-report-events -i "Zugriff prüfen"
+postman collection run .\doc\postman\roomies-demo.postman_collection.json --no-report-events -i "Zugriff prüfen"
 ```
 
 Für einen authentifizierten CLI-Lauf verwende mit `-e` eine lokale Postman-Environment-Datei mit den passenden Variablen. Wähle mit `-i "Ordner/Request"` gezielt den gewünschten Request aus. Ein Gesamtlauf führt auch Schreibrequests aus. Exportierte Environments mit Tokenwerten gehören ausserhalb des Repos. `--no-report-events` hält CLI-Berichte lokal. [Postman CLI](https://learning.postman.com/docs/postman-cli/postman-cli-run-collection/)

@@ -38,7 +38,7 @@ Nicht den Access-Token, die E-Mail, die API-Audience oder eine Member-ID eintrag
 DEMO startet ohne eine gültig konfigurierte einzelne ID nicht. Kommas, Wildcards und
 Leerzeichen innerhalb der ID werden abgelehnt. REAL benötigt diesen Wert nicht.
 
-Die beiden zusätzlichen lokalen Dateien wurden angelegt und enthalten jeweils nur:
+Lege die beiden lokalen Instanzdateien mit diesen Basiswerten an:
 
 `.env.demo`:
 
@@ -56,10 +56,10 @@ ROOMIES_DB_NAME=RoomiesReal
 SERVER_PORT=8081
 ```
 
-Alle drei lokalen Dateien bleiben durch `.gitignore` ausgeschlossen. Die versionierten
-`.env.example`, `.env.demo.example` und `.env.real.example` zeigen dieselbe Aufteilung.
-Alte Modus-/Port-/Datenbankeinträge in `.env` möglichst entfernen; die jeweilige
-Instanzdatei wird in den neuen VS-Code-Konfigurationen zuletzt geladen.
+`.gitignore` schliesst alle drei lokalen Dateien aus. Die versionierte
+[`.env.example`](../../.env.example) enthält Platzhalter für gemeinsame Werte.
+Verwende die Beispiele oben für `.env.demo` und `.env.real`. Lege Modus, Port und
+Datenbanknamen in der jeweiligen Instanzdatei fest. VS Code lädt sie nach `.env`.
 
 ## Start in VS Code
 

@@ -4,6 +4,8 @@
 ![Coverage](.github/badges/jacoco.svg)
 ![Branches](.github/badges/branches.svg)
 
+Roomies ist eine Web-Applikation, mit der Wohngemeinschaften ihre Aufgaben, Einkäufe und gemeinsamen Ausgaben organisieren. Der Roomie Score macht sichtbar, wofür Mitglieder Punkte gesammelt haben. Der KI-Assistent beantwortet Fragen zu WG-Daten und hilft beim Erstellen einzelner Einträge.
+
 # Inhaltsverzeichnis
 
 - [Einleitung](#einleitung)
@@ -17,838 +19,480 @@
   - [Fachliches Datenmodell](#fachliches-datenmodell)
   - [UI-Mockup](#ui-mockup)
 - [Implementation](#implementation)
-  - [Tests und Code Coverage](#tests-und-code-coverage)
-  - [Backend mit Docker](#backend-mit-docker)
-  - [REAL-Backend auf Azure bereitstellen](#real-backend-auf-azure-bereitstellen)
-  - [DEMO-Backend auf Azure bereitstellen](#demo-backend-auf-azure-bereitstellen)
   - [Frontend](#frontend)
   - [KI-Funktionen](#ki-funktionen)
-    - [Spring AI – Aufgabentitel vorschlagen](#spring-ai--aufgabentitel-vorschlagen)
-    - [KI-Chat – Aufgaben, Einkauf und Finanzen](#ki-chat--aufgaben-einkauf-und-finanzen)
-    - [Mit KI erstellen](#mit-ki-erstellen)
   - [Optionale Anforderungen](#optionale-anforderungen)
 - [Fazit](#fazit)
   - [Stand der Implementation](#stand-der-implementation)
 
 # Einleitung
 
-Roomies ist eine Web-Applikation zur zentralen Organisation von Wohngemeinschaften. Haushaltsaufgaben, gemeinsame Ausgaben, Einkaufslisten und Beiträge der einzelnen Mitglieder werden in einer Anwendung gebündelt. Ein Gamification-System mit Chore Points, Reliability Points, Community Points, Rankings, Achievements und Streaks soll die Organisation transparenter und motivierender gestalten.
+Roomies entstand als Einzelprojekt im Modul Software Engineering 2 an der ZHAW im Herbstsemester 2026. Ausgangspunkt war eine alltägliche Situation in einer WG. Eine Person hat den Wocheneinkauf bezahlt, eine andere hat das Badezimmer noch nicht geputzt, und wer diese Woche den Abfall hinausbringt, steht womöglich nur irgendwo im Gruppenchat. Jede dieser Informationen ist für sich klein. Dass sie an verschiedenen Orten stehen, macht die Abstimmung aufwendig.
 
+In Roomies wählt ein Mitglied seine WG und sieht die eigenen zugewiesenen Aufgaben und offenen Zahlungsanteile sowie die gemeinsame Einkaufsliste. Wiederkehrende Aufgaben lassen sich mit einer Wochenrotation verteilen. Für Ausgaben wählt die erfassende Person aus, wer bei der Aufteilung dabei ist. Der Roomie Score ergänzt diese Organisation um eine persönliche Punkteabrechnung und eine Rangliste je Monat und WG. Punkte entstehen aus konkreten Handlungen wie einem Aufgabenabschluss, einem Einkauf oder einem fristgerecht bezahlten Anteil. Bei Zahlungen zählt die Fristtreue.
 
-Roomies unterstützt Personen, die gemeinsam in einer Wohngemeinschaft leben, bei der Organisation ihres Alltags. Typische Aufgaben wie Putzen, gemeinsame Einkäufe oder das Aufteilen von Ausgaben werden häufig über verschiedene Apps, Chats oder manuelle Listen koordiniert.
+Die produktive Anwendung nutzt das REAL-Backend. Ein Auth0-Konto kann eine WG gründen und wird dort Admin-Member. Weitere Personen treten mit einem Join Code bei. Die Anwendung prüft den Zugriff pro WG und ordnet Aktionen dem handelnden Mitglied zu. Das Spring-Boot-Backend und das SvelteKit-Frontend werden in zwei Repositories entwickelt. [Frontend-Repository](https://github.com/blobyT1/roomies-frontend) · [Projektboard](https://github.com/users/blobyT1/projects/4)
 
-Die Anwendung führt diese Bereiche in einer zentralen Plattform zusammen. Zusätzlich werden Beiträge der WG-Mitglieder über ein transparentes Gamification-System sichtbar gemacht. Dabei werden nicht die finanziellen Möglichkeiten einer Person bewertet, sondern Haushaltsarbeit, Zuverlässigkeit und freiwillige Beiträge zur Gemeinschaft.
+## DEMO-Backend
 
-Ziel ist eine übersichtliche und einfach bedienbare Anwendung, die den administrativen Aufwand innerhalb einer WG reduziert und eine nachvollziehbare Aufgaben- und Kostenverteilung unterstützt. 
+DEMO diente in der frühen Entwicklung als Lab und Testumgebung. Bevor die reguläre Anwendung mit Auth0-verknüpften Mitgliedschaften und WG-bezogener Autorisierung eingerichtet war, konnte ich die grundlegenden Abläufe mit vorhandenen Testhaushalten und Beispielmitgliedern ausprobieren. Die Umgebung blieb für die weitere Entwicklung bestehen. Neue Funktionen und Tests konnten dort zuerst mit Beispieldaten erprobt werden, bevor ich sie im regulären Anwendungskontext geprüft habe.
+
+DEMO verwendet denselben Backend-Code mit einer eigenen Datenbank und einer separaten Zugriffsfreigabe. Das schützt den Datenbestand der produktiven WGs bei Entwicklungs- und Schreibtests. Die folgenden Modelle, Abläufe und Ansichten beschreiben die reguläre Roomies-Anwendung.
+
+Im verwendeten Fern-Workspace steht eine Dokumentationsseite zur Verfügung. Dort wurde ausschliesslich die aus der REAL-Postman-Collection erzeugte API-Dokumentation veröffentlicht. REAL deckt mit **39 Endpunkten** vier mehr ab als DEMO mit **35 Endpunkten**. Für DEMO steht die JSON-Collection zum Import in Postman bereit. [Postman-Collection für DEMO](doc/postman/roomies-demo.postman_collection.json) · [Postman-Anleitung](doc/postman/postman.md)
+
+![Fern meldet beim Veröffentlichen der DEMO-Collection, dass das Limit von einer Dokumentationsseite erreicht ist (1/1).](doc/screenshots/fern-docs-site-limit.png)
 
 # Boards
+
+Die drei Boards folgen den Modulen Explore, Create und Evaluate des Kurs-Playbooks. Sie halten fest, wie aus dem Problem im WG-Alltag die Produktidee und ein Vorschlag zur Evaluation wurden. Aussagen zum Nutzungsverhalten, zum Nutzen und zur Finanzierung sind dort als Hypothesen formuliert, soweit keine Ergebnisse vorliegen.
 
 ## Explore-Board
 
 ### TRENDS & TECHNOLOGIE
 
-- Zunehmende Digitalisierung alltäglicher Organisationsaufgaben
-- Gemeinsames und geteiltes Wohnen
-- Mobile und webbasierte Anwendungen
-- Cloudbasierte Datenspeicherung
-- Gamification zur Förderung von Motivation und Beteiligung
-- KI-gestützte Assistenzfunktionen
-- Automatisierung wiederkehrender Aufgaben
-- Personalisierte Dashboards und Statistiken
-- Authentifizierung über externe Identity Provider
-- Integration verschiedener organisatorischer Funktionen in einer Plattform
+- **Digitale Alltagsorganisation** – Chats, geteilte Listen und mobile Web-Anwendungen sind mögliche Werkzeuge für spontane Absprachen.
+- **Gemeinsam genutzte Ressourcen** – Beim Wohnen mit anderen müssen Zeit, Haushaltsarbeit und Kosten koordiniert werden.
+- **Automatisierung von Routineaufgaben** – Ein wiederkehrender Plan kann die nächste Zuständigkeit sichtbar machen und erneute Absprachen sparen.
+- **Gamification und Personalisierung** – Eigene Ziele und nachvollziehbare Fortschritte können den Einstieg und die regelmässige Nutzung unterstützen.
+- **KI-Assistenz in natürlicher Sprache** – Ein kurzer Satz kann ein Formular vorbereiten oder eine Frage beantworten, wenn die Assistenz auf die relevanten WG-Daten zugreifen darf.
+- **Cloud und Identitätsdienste** – Eine gemeinsame Datenbasis und ein zentraler Login ermöglichen den Zugriff aus unterschiedlichen Browsern und Geräten.
 
 ### POTENTIELLE PARTNER & WETTBEWERB
 
-**Potenzielle Partner**
+**Potenzielle Partner und technische Dienste**
 
-- **Auth0:** Authentifizierung und Verwaltung der Benutzeridentitäten
-- **Microsoft Azure:** Hosting von Frontend und Backend
-- **MongoDB Atlas:** Cloudbasierte Persistenz der Anwendungsdaten
-- **GitHub:** Versionsverwaltung, Projektmanagement und CI/CD
-- **KI-Anbieter über Spring AI:** Bereitstellung einer KI-Funktion innerhalb der Anwendung
-- **Studentenwohnheime oder Wohnorganisationen:** mögliche Multiplikatoren oder spätere institutionelle Nutzer
+| Partner oder Dienst | Relevanz für Roomies |
+| --- | --- |
+| Studentenwohnheime und Wohnorganisationen | Möglicher Zugang zu WG-Haushalten und Kontaktpersonen für Pilotversuche. |
+| Hochschulen und Studierendenorganisationen | Mögliche Kanäle, um Studierende beim Einzug oder beim Semesterstart zu erreichen. |
+| Auth0, MongoDB Atlas und Microsoft Azure | Dienste für Anmeldung, gemeinsame Datenspeicherung und den Betrieb der Web-Anwendung. |
+| ZHAW-KI-Gateway und Open-Meteo | Dienste für KI-Assistenz und für Wetterinformationen am Haushaltsort. |
 
-**Wettbewerb und Substitute**
+**Wettbewerb und Ersatzlösungen**
 
-- **Splitwise:** Aufteilung gemeinsamer Ausgaben
-- **To-do- und Task-Management-Anwendungen:** Verwaltung von Haushaltsaufgaben
-- **Notiz- und Einkaufslisten-Apps:** Verwaltung gemeinsamer Einkäufe
-- **Messenger wie WhatsApp:** informelle Organisation und Kommunikation innerhalb einer WG
-- **Allgemeine Organisationstools wie Trello oder Notion:** flexible Verwaltung gemeinsamer Aufgaben
+- **Splitwise** steht für den Teilbereich gemeinsamer Ausgaben. Ein Haushalt kann damit Beträge abgleichen und mit weiteren Werkzeugen Aufgaben und Einkauf organisieren.
+- **Messenger und geteilte Notizen** haben eine niedrige Einstiegshürde. Eine Information über eine Zahlung oder eine Aufgabe bleibt dabei oft an eine Nachricht oder Liste gebunden.
+- **Tabellen, Trello und Notion** bieten Flexibilität. Eine WG muss ihr Modell für Zuständigkeiten, Zugriffsrechte und Status selbst aufsetzen und pflegen.
 
 ### FAKTEN
 
-- Roomies wird als Web-Applikation umgesetzt
-- Es bestehen zwei Benutzerrollen: WG Admin und WG Mitglied
-- Ein WG Admin erstellt eine WG
-- Mitglieder treten über einen Einladungscode einer WG bei
-- Eine WG besitzt eine gemeinsame Einkaufsliste
-- Haushaltsaufgaben werden Mitgliedern zugeteilt
-- Haushaltsaufgaben besitzen einen Punktewert und eine Deadline
-- Gemeinsame Ausgaben können auf mehrere Mitglieder aufgeteilt werden
-- Ausgabenanteile besitzen einen Zahlungsstatus und eine Deadline
-- Chore Points bewerten die erledigte Haushaltsarbeit
-- Reliability Points bewerten die Einhaltung von Deadlines
-- Community Points sollen freiwillige Beiträge zur Gemeinschaft berücksichtigen
-- Die Teilbereiche sollen später zu einem Roomie Score zusammengeführt werden
-- Rankings, Achievements und Streaks ergänzen die Gamification
+- Die betrachtete Wohngemeinschaft hat mehrere Mitglieder, gemeinsame Räume und einen gemeinsamen Bedarf an Verbrauchsgütern.
+- Derselbe Haushalt kann fixe und wechselnde Aufgaben sowie Ausgaben mit unterschiedlichen Beteiligten haben. Die passenden Personen müssen pro Ausgabe gewählt werden können.
+- Ein Einkauf, eine Aufgabe und ein Zahlungsanteil benötigen unterschiedliche Angaben. Ein Einkaufsartikel kann als gekauft markiert werden, eine Aufgabe braucht eine Zuweisung, und ein Zahlungsanteil gehört einer bestimmten Person.
+- Roomies ist ein ZHAW-Studienprojekt mit Web-Oberfläche, Login und gemeinsamer Datenhaltung. Die Projektumsetzung ermöglicht es, die Annahmen später an realistischen Abläufen zu prüfen.
 
 ### USER
 
-Primäre Nutzer sind Personen, die gemeinsam in einer Wohngemeinschaft leben.
+Im Fokus stehen **Studierende und junge Berufstätige in kleineren und mittleren WGs**. Mitglieder haben unterschiedliche Zeitpläne und wechseln sich bei Aufgaben ab. Manche wohnen erst seit Kurzem zusammen, andere haben bereits gemeinsame Regeln. Der Zeitpunkt der Nutzung hängt vom Anlass ab, etwa unmittelbar nach dem Einkauf, beim Bezahlen oder vor einer fälligen Aufgabe.
 
-Typische Merkmale:
-
-- mehrere Personen teilen einen Haushalt
-- gemeinsame Haushaltsaufgaben
-- gemeinsame oder teilweise gemeinsame Ausgaben
-- gemeinsamer Einkaufsbedarf
-- unterschiedliche Tagesabläufe und Verfügbarkeiten
-- Bedarf nach klaren Zuständigkeiten
-- Wunsch nach möglichst geringem Organisationsaufwand
-- Nutzung digitaler Anwendungen zur Alltagsorganisation
-
-Unterschieden werden zwei Rollen:
-
-- **WG Mitglied:** nutzt die alltäglichen Funktionen von Roomies
-- **WG Admin:** besitzt alle Funktionen eines WG Mitglieds und zusätzliche Verwaltungsrechte
+Ein WG-Mitglied braucht schnelle Alltagsaktionen und einen Überblick über die eigenen Verpflichtungen. Die Person, die eine WG gründet oder verwaltet, braucht zusätzlich eine einfache Möglichkeit, Mitglieder einzuladen und bei einem Wegzug den Zugriff zu beenden. Dieselbe Person kann in verschiedenen WGs unterschiedliche Rollen haben.
 
 ### POTENZIALFELDER
 
-- Haushaltsaufgaben
-- Aufgabenverteilung
-- gemeinsame Ausgaben
-- offene Zahlungen
-- Einkaufsorganisation
-- Pünktlichkeit und Zuverlässigkeit
-- Transparenz der Beiträge
-- Motivation
-- Gamification
-- gemeinschaftliche Aktivitäten
-- Automatisierung wiederkehrender Abläufe
+- **Haushaltsarbeit** – Einmalige und wiederkehrende Aufgaben, Zuständigkeiten und Fristen.
+- **Finanzen** – Gemeinsame Ausgaben, Teilnehmende, einzelne Anteile und offene Verpflichtungen.
+- **Einkauf** – Fehlende Artikel festhalten, parallel planen und doppelte Einkäufe vermeiden.
+- **Zusammenarbeit** – Beiträge sichtbar machen, beim Einzug rasch starten und bei personellen Änderungen den Überblick behalten.
+- **Assistenz** – Fragen zu vorhandenen Daten beantworten und die Eingabe wiederkehrender Angaben erleichtern.
 
 ### ERKENNTNISSE
 
-Die folgenden Punkte stellen derzeit Arbeitshypothesen dar und müssen im weiteren Projektverlauf durch Nutzerfeedback überprüft werden:
+Die folgenden Erkenntnisse sind Arbeitshypothesen aus der Auseinandersetzung mit typischen WG-Situationen. Ihre Gültigkeit für verschiedene WGs lässt sich durch Beobachtung und Nutzerfeedback prüfen.
 
-- WG-Organisation erfolgt häufig über mehrere voneinander getrennte Werkzeuge
-- Fehlende Zuständigkeiten können zu zusätzlicher Abstimmung führen
-- Gemeinsame Ausgaben benötigen eine transparente Aufteilung
-- Geld allein bildet den Beitrag einer Person zum gemeinsamen Haushalt nicht vollständig ab
-- Haushaltsarbeit und Zuverlässigkeit sind ebenfalls relevante Beiträge
-- Eine rein kompetitive Gamification kann kontraproduktiv sein
-- Rankings sollten deshalb durch gemeinsame Ziele, Achievements und Streaks ergänzt werden
-- Gamification muss nachvollziehbar sein, damit Punkte nicht willkürlich wirken
-- Ein Gesamtscore sollte aus transparenten Teilbereichen bestehen
+- Die Frage «Wer macht das?» entsteht besonders dann, wenn Auftrag, verantwortliche Person und Termin an verschiedenen Orten stehen. Eine Aufgabe mit Frist und Status bündelt diese Informationen.
+- Eine gemeinsame Einkaufsliste hat vor allem dann einen Nutzen, wenn sie den aktuellen Stand zeigt. Der Wechsel von offen zu gekauft muss direkt beim Einkauf möglich sein.
+- Finanzielle Beiträge und geleistete Haushaltsarbeit sind unterschiedliche Dinge. Eine gemeinsame Übersicht sollte die Herkunft von Punkten verständlich machen.
+- Ranglisten können motivieren oder Druck erzeugen. Eine persönliche Abrechnung und ein selbst gewähltes Monatsziel geben Mitgliedern eine Möglichkeit, den eigenen Beitrag einzuordnen.
 
 ### BEDÜRFNISSE
 
-- Gemeinsame Aufgaben übersichtlich organisieren
-- Zuständigkeiten nachvollziehbar festlegen
-- Gemeinsame Ausgaben transparent aufteilen
-- Offene Zahlungen einfach erkennen
-- Gemeinsame Einkäufe zentral erfassen
-- Beiträge einzelner Mitglieder sichtbar machen
-- Zuverlässigkeit bei Aufgaben und Zahlungen fördern
-- Verwaltungsaufwand innerhalb der WG reduzieren
-- Eine zentrale Übersicht über relevante WG-Themen erhalten
+- Wissen, welche Aufgaben offen sind, wer zuständig ist und bis wann sie erledigt werden sollen.
+- Kosten fair und nachvollziehbar unter den tatsächlich beteiligten Personen aufteilen.
+- Erkennen, welche eigenen Beträge offen sind und welche Anteile andere bereits bezahlt haben.
+- Sehen, was im Haushalt fehlt und was schon gekauft wurde.
+- Einen eigenen Beitrag nachvollziehen können und den organisatorischen Aufwand gering halten.
+- In eine WG eingeladen werden und nur auf die Daten der eigenen WG zugreifen können.
 
 ### TOUCHPOINTS
 
-- Registrierung und Login
-- WG erstellen
-- Einladungscode erhalten
-- WG beitreten
-- Dashboard
-- Haushaltsaufgaben
-- Einkaufsliste
-- Finanzübersicht
-- offene Zahlungen
-- Roomie Score
-- Rankings
-- Achievements
-- Streaks
-- später möglicherweise Benachrichtigungen
+| Situation | Berührungspunkt mit Roomies |
+| --- | --- |
+| Einzug oder erster Besuch | Anmeldung, WG gründen oder mit einem Join Code beitreten. |
+| Tages- oder Wochenplanung | Dashboard, zugewiesene Aufgaben, Wochenrotation und Wetterhinweis. |
+| Einkauf unterwegs | Artikel ergänzen oder als gekauft markieren. |
+| Nach einer gemeinsamen Ausgabe | Betrag, Beteiligte und gegebenenfalls eine Frist erfassen. |
+| Nach Überweisung eines Anteils | Eigene Zahlung bestätigen und den Status in der Finanzübersicht prüfen. |
+| Monatsrückblick und Fragen im Alltag | Punkteabrechnung und Rangliste ansehen oder den WG-Chat öffnen. |
 
 ### WIE KÖNNEN WIR?
 
-**Wie können wir WG-Mitgliedern helfen, Haushaltsaufgaben, gemeinsame Ausgaben und Einkäufe zentral zu organisieren und ihre Beiträge transparent und motivierend darzustellen, ohne zusätzlichen Verwaltungsaufwand zu erzeugen?**
+**Wie können wir WG-Mitgliedern helfen, Aufgaben, Ausgaben und Einkäufe mit wenig Abstimmungsaufwand zu organisieren und Zuständigkeiten sowie Beiträge verständlich zu machen?**
 
 ## Create-Board
 
 ### IDEEN-BESCHREIBUNG
 
-Roomies ist eine zentrale Organisationsplattform für Wohngemeinschaften, die Haushaltsaufgaben, gemeinsame Ausgaben und Einkaufslisten miteinander verbindet. Ein Gamification-System macht Beiträge und Zuverlässigkeit transparent und soll die aktive Beteiligung der Mitglieder fördern.
+Roomies verbindet einen Aufgabenplan mit Wochenrotation, eine gemeinsame Einkaufsliste und eine Übersicht über geteilte Kosten in einer Web-Anwendung für WGs. Die persönliche Punkteabrechnung und der KI-Assistent erleichtern den Überblick und die Erfassung neuer Einträge.
 
 ### ADRESSIERTE NUTZER
 
-- Personen in Wohngemeinschaften
-- WG-Mitglieder mit gemeinsamen Haushaltsaufgaben und Ausgaben
-- WG-Admins mit zusätzlicher organisatorischer Verantwortung
-- Besonders geeignet für kleinere und mittlere Wohngemeinschaften
+Die erste Version richtet sich an Mitglieder kleinerer und mittlerer WGs. Besonders relevant ist sie für Personen mit unregelmässigen Tagesabläufen, gemeinsamem Einkauf und wechselnden Beteiligten an Ausgaben. Admin-Members sind als zusätzliche Zielgruppe für Gründung, Einladung und Mitgliederverwaltung berücksichtigt.
 
 ### ADRESSIERTE BEDÜRFNISSE
 
-- einfache Organisation gemeinsamer Aufgaben
-- transparente Kostenverteilung
-- zentrale Einkaufsliste
-- klare Verantwortlichkeiten
-- nachvollziehbare Beiträge der einzelnen Mitglieder
-- Motivation zur regelmässigen Beteiligung
-- weniger Abstimmungsaufwand
+Die Idee konzentriert sich auf klare Zuständigkeiten, eine gemeinsame Einkaufsliste und nachvollziehbare Kostenanteile. Das Dashboard beantwortet die Frage nach den eigenen offenen Verpflichtungen. Die persönliche Punkteabrechnung zeigt die Gründe für erhaltene Punkte, und der KI-Assistent vereinfacht das Nachschlagen und Vorbereiten einzelner Einträge.
 
 ### PROBLEME
 
-- Informationen und Aufgaben sind auf verschiedene Tools verteilt
-- Zuständigkeiten und offene Verpflichtungen sind teilweise unübersichtlich
-- Beiträge zur WG werden häufig nur finanziell und nicht gesamtheitlich betrachtet
+- **Verstreute Informationen** – Einkaufslisten, Aufgaben und gegenseitige Zahlungen stehen an verschiedenen Orten.
+- **Unklare Zuständigkeiten** – Bei wiederkehrenden Aufgaben ist häufig offen, wer als Nächstes dran ist.
+- **Aufwendige Abrechnung** – Bei gemeinsamen Ausgaben ist die Zusammensetzung eines offenen Betrags ohne Beteiligtenliste schwer nachvollziehbar.
 
 ### IDEENPOTENZIAL
 
-**Mehrwert: 7/10**
+Die Bewertung übernimmt die ursprüngliche Einschätzung aus dem Projekt. Sie dient als Entscheidungshilfe für den Prototyp.
 
-🔵🔵🔵🔵🔵🔵🔵⚪️⚪️⚪️
-
-Roomies löst mehrere wiederkehrende organisatorische Probleme innerhalb einer WG. Die Probleme sind im Normalfall nicht existenziell, treten jedoch regelmässig auf und können zu zusätzlichem Abstimmungsaufwand oder Konflikten führen.
-
-**Übertragbarkeit: 6/10**
-
-🔵🔵🔵🔵🔵🔵⚪️⚪️⚪️⚪️
-
-Die Grundidee ist auf viele Wohngemeinschaften übertragbar. Einzelne Funktionen könnten später auch für andere gemeinsam organisierte Haushalte oder Wohnformen verwendet werden.
-
-**Machbarkeit: 4/10**
-
-🔵🔵🔵🔵⚪️⚪️⚪️⚪️⚪️⚪️
-
-Die Kernfunktionen können mit etablierten Webtechnologien umgesetzt werden. Zusätzliche Komplexität entsteht insbesondere durch Authentifizierung, Rollenverwaltung, Gamification, automatisierte Tests, Deployment und KI-Integration.
+| Kriterium | Einschätzung | Begründung |
+| --- | --- | --- |
+| Mehrwert | **7/10** | Der Nutzen entsteht durch wiederkehrende kleine Vereinfachungen bei Aufgaben, Einkauf und Abrechnung. Er wächst, wenn mehrere Mitglieder mitmachen. |
+| Übertragbarkeit | **6/10** | Die Grundidee passt zu vielen WGs und potenziell weiteren geteilten Haushalten. In grösseren Wohnformen ändern sich Rollen, Verbindlichkeiten und der Informationsbedarf. |
+| Aufwand der Machbarkeit | **4/10** | Die Kernfunktionen sind mit etablierten Webtechnologien umsetzbar. Den zusätzlichen Aufwand verursachen Autorisierung je WG, konsistente Statuswechsel, die Rotation, KI-Validierung und der Betrieb. Auf dieser Skala steht 1 für leicht umsetzbar. |
 
 ### DAS WOW
 
-**Der Roomie Score verbindet Haushaltsarbeit, Zuverlässigkeit und freiwillige Beiträge in einem transparenten Gamification-System.**
-
-Im Unterschied zu einer reinen Ausgaben-App wird damit nicht nur betrachtet, wer Geld ausgegeben hat. Beiträge zum gemeinsamen Haushalt werden über mehrere Dimensionen sichtbar gemacht.
+Der **Roomie Score mit persönlicher Punkteabrechnung** verbindet verschiedene Beiträge aus dem Alltag. Wer etwa die Küche bis zum Fälligkeitstag reinigt, sieht sowohl die Punkte der Aufgabe als auch den Zuverlässigkeitspunkt mit Begründung. Der KI-Assistent ergänzt diesen Nutzen, indem er aus einem Satz einen überprüfbaren Entwurf für eine Aufgabe, einen Einkaufsartikel oder eine Ausgabe vorbereitet.
 
 ### HIGH-LEVEL-KONZEPT
 
-**Ein digitales Betriebssystem für die WG.**
-
-Roomies kombiniert die Funktionen einer Ausgabenverwaltung, eines Haushaltsplans und einer gemeinsamen Einkaufsliste mit einem Gamification-System.
+**Ein gemeinsam geführtes WG-Bulletinboard.** Auf demselben Board stehen der Putzplan, die Einkaufsliste und das Haushaltsbuch. Die persönliche Sicht zeigt, welche Einträge mich betreffen und welche Beiträge ich im laufenden Monat geleistet habe.
 
 ### WERTVERSPRECHEN
 
-**Roomies bündelt die wichtigsten organisatorischen Aufgaben einer WG in einer Anwendung und schafft Transparenz über Aufgaben, Ausgaben und Beiträge der einzelnen Mitglieder. Gamification unterstützt eine aktive und zuverlässige Beteiligung, ohne finanzielle Leistungsfähigkeit als Massstab zu verwenden.**
+Roomies gibt einer WG einen gemeinsamen Ort für Aufgaben, Einkäufe und Ausgaben. Mitglieder können sehen, was als Nächstes zu tun ist und wie sich ein Betrag oder eine Punktzahl zusammensetzt. Das soll Rückfragen sparen und Haushaltsarbeit sichtbarer machen. Ob die WG ihre bisherigen Werkzeuge tatsächlich seltener braucht, ist eine Frage für die Evaluation.
 
 ## Evaluate-Board
 
 ### KANÄLE
 
-- Empfehlungen innerhalb bestehender WGs
-- Einladung über WG-Code
-- Hochschulen und Studentenorganisationen
-- Studentenwohnheime
-- Social Media
-- Online-Communities für Studierende und Wohngemeinschaften
-- QR-Codes oder Flyer in Studentenwohnheimen
-- Partnerschaften mit Wohnorganisationen
-
-Der Einladungscode besitzt zusätzlich einen natürlichen viralen Effekt: Ein WG Admin muss weitere Mitglieder der WG aktiv zur Anwendung einladen.
+- **Einladung innerhalb einer WG** – Ein Mitglied gründet den Haushalt und gibt den Join Code gezielt an die Mitbewohnenden weiter. Der erste vollständige Test findet so im Haushalt statt.
+- **Studierendenorganisationen und Wohnheime** – Eine kurze Einführung zum Semesterstart oder ein QR-Code in der Willkommensmappe wären Ansätze für ein Pilotprojekt.
+- **Empfehlungen zwischen WGs** – Bestehende Mitglieder könnten befreundeten Haushalten einen konkreten Ablauf zeigen, beispielsweise die Wochenrotation oder das Teilen eines Einkaufs.
 
 ### UNFAIRER VORTEIL
 
-Ein klarer und dauerhaft schwer kopierbarer Vorteil ist zum aktuellen Zeitpunkt noch nicht validiert.
-
-Mögliche Differenzierungsmerkmale sind:
-
-- Kombination aus Haushaltsaufgaben, Ausgaben, Einkauf und Gamification
-- transparente Trennung zwischen Chore, Reliability und Community Points
-- Roomie Score als zusammengeführte Sicht auf unterschiedliche Beiträge
-- gemeinsame sowie individuelle Gamification
-- durch Nutzung entstehende WG-Historie mit Aufgaben-, Zahlungs- und Punktedaten
-- starke Einbindung einer gesamten WG durch den gemeinsamen Einladungscode
+Die Verbindung aus Organisation, Beitragsnachweis und KI-Unterstützung unterscheidet Roomies fachlich von Einzelwerkzeugen. Ein möglicher schwerer kopierbarer Vorteil entsteht erst mit der Nutzung durch eine ganze WG. Abgemachte Rotationen, gemeinsam gepflegte Listen und nachvollziehbare Beitragsverläufe geben dem Haushalt einen Grund, zur Anwendung zurückzukehren. Wie stark dieser Effekt ist, müsste ein Pilotversuch zeigen.
 
 ### KPI
 
-- Anzahl aktiver WGs
-- Anzahl aktiver Nutzer
-- durchschnittliche Anzahl Mitglieder pro WG
-- wöchentlich aktive Nutzer
-- Anteil rechtzeitig erledigter Haushaltsaufgaben
-- Anteil rechtzeitig beglichener Zahlungen
-- Anzahl erfasster Chores pro Woche
-- Anzahl erfasster Ausgaben
-- Nutzung der Einkaufsliste
-- Nutzung von Rankings und Achievements
-- Anzahl erreichter Streaks
-- Wiederkehrrate der Nutzer
-- Anteil aktiver Mitglieder innerhalb einer WG
+| Geplante Messgrösse | Was sie prüfen würde |
+| --- | --- |
+| Anteil neu gegründeter WGs mit mindestens zwei aktiven Mitgliedern innerhalb von sieben Tagen | Funktionieren Einladung und Start gemeinsam mit anderen? |
+| Anteil der WGs mit einer Aktion in der ersten und vierten Nutzungswoche | Bleibt die Anwendung über den Einrichtungszeitpunkt hinaus nützlich? |
+| Anteil fristgerecht abgeschlossener Aufgaben mit gültiger Frist | Ist die Verteilung mit sichtbaren Fälligkeiten im Alltag brauchbar? |
+| Anteil fristgerecht bestätigter Ausgabenanteile von Ausgaben mit Frist | Werden offene Verpflichtungen entdeckt und in der App nachgeführt? |
+| Anteil vollständig erledigter Testabläufe und beobachtete Rückfragen | Finden Testpersonen Anmeldung, WG-Beitritt, Aufgabe, Einkauf und Kostenaufteilung ohne zusätzliche Erklärung? |
+| Anteil geprüfter KI-Entwürfe, die übernommen oder angepasst werden | Spart der Entwurf in der konkreten Eingabesituation Arbeit? |
+
+Diese Kennzahlen sind ein Vorschlag für eine Evaluation. Ein Testablauf könnte zwei Mitglieder einer eigens eingerichteten WG vom Beitritt bis zum Abschluss eines geteilten Einkaufs begleiten. Neben den Zeiten und Abbrüchen wäre zu erfassen, ob beide Personen die Zuständigkeit, den offenen Anteil und die Herkunft der Punkte korrekt erklären können. Die technischen Tests prüfen die Abläufe. Wie gut die Anwendung im WG-Alltag angenommen wird, müsste ein Pilotversuch zeigen.
 
 ### EINNAHMEQUELLEN
 
-Für Roomies wäre langfristig ein **Freemium-Modell** denkbar.
+Im Pitch war eine **Lizenz für Studentenwohnheime oder Studierendenorganisationen** vorgesehen. Eine Organisation könnte den Dienst für mehrere Haushalte finanzieren und ihren Bewohnenden zur Verfügung stellen. Die Eignung dieses Modells hängt unter anderem davon ab, ob Wohnorganisationen ein Bedürfnis nach einem solchen Zusatzangebot haben und wie viel Betriebs- und Supportaufwand entsteht.
 
-**Kostenlose Basisversion**
-
-- WG-Verwaltung
-- Haushaltsaufgaben
-- Einkaufsliste
-- grundlegende Finanzverwaltung
-- grundlegende Gamification
-
-**Mögliche Premium-Funktionen**
-
-- erweiterte Statistiken
-- zusätzliche KI-Funktionen
-- individuelle Challenges
-- erweiterte Automatisierung
-- zusätzliche Auswertungen
-- umfangreichere Personalisierung
-
-Eine alternative Einnahmequelle wäre eine Lizenzierung an Studentenwohnheime oder professionelle Wohnanbieter.
-
-Für die Projektarbeit steht jedoch die technische Umsetzung des Prototyps im Vordergrund. Ein Geschäftsmodell wird nicht produktiv umgesetzt.
+Eine im früheren Board beschriebene Alternative wäre eine kostenlose Basisversion mit kostenpflichtigen Erweiterungen für vertiefte Auswertungen oder zusätzliche Assistenz. Beide Modelle sind Hypothesen zur Finanzierung. Der Prototyp dient der Erprobung der Funktionen. Zahlungsbereitschaft und Preis wären Gegenstand einer späteren Evaluation.
 
 ## Diskussion Feedback Pitch
 
-Der Pitch wurde zum aktuellen Zeitpunkt noch nicht durchgeführt.
+Beim Pitch zu Beginn des Semesters stellte ich Roomies anhand einer WG-Situation mit Putzaufgabe, gemeinsamem Einkauf und Rückfragen an der Präsi vor. Die Idee verband Aufgabenrotation, Einkauf und Finanzen mit dem Roomie Score. Damals hatte ich ausserdem ein KI-gestütztes Setup für eine ganze WG und eine Lizenz für Wohnorganisationen vorgesehen. Die ausgewählten Rückmeldungen stammen aus dem Moodle-Forum zum Pitch.
 
-Dieser Abschnitt wird nach dem Pitch mit dem erhaltenen Feedback sowie einer kurzen Diskussion und Stellungnahme ergänzt.
+> «Denkst du nicht, dass die Motivation nach ein paar Wochen wieder nachlässt?»
+
+Das kann passieren. Darum ist der Nutzen für mich vor allem im WG-Alltag wichtig. Die Rotation zeigt, wer als Nächstes dran ist, und im Dashboard sind eigene offene Aufgaben und Zahlungsanteile sichtbar. Mit einem selbst gewählten Monatsziel können Mitglieder ausserdem ihren eigenen Fortschritt verfolgen. Ob sie Roomies nach mehreren Wochen regelmässig verwenden, müsste ein Pilotversuch mit WGs zeigen.
+
+> «Wer vergibt die Punkte für den Roomie-Score damit es fair bleibt?»
+
+Das Backend berechnet die Punkte automatisch aus den erfassten Handlungen. Beim Anlegen einer Aufgabe oder eines Einkaufsartikels wählt ein Mitglied einen Punktewert aus den vorgegebenen Stufen. Wer beispielsweise eine Aufgabe mit fünf Punkten bis zum Fälligkeitstag abschliesst, erhält fünf Chore Points und einen Reliability Point. Die persönliche Abrechnung zeigt beide Buchungen mit ihrer Begründung. So lässt sich die Berechnung nachvollziehen. Wie aufwendig eine Aufgabe ist und welcher Wert dafür angemessen ist, muss die WG gemeinsam einschätzen.
+
+> «Was koordiniert die KI alles in der WG? (Ausgaben, Aufgaben etc.)»
+
+Beim Pitch war die Einrichtung einer ganzen WG aus einem Prompt die Idee. In der heutigen Anwendung beantwortet der KI-Chat Fragen zu Aufgaben, Einkäufen und Ausgaben der ausgewählten WG. Er kann auch jeweils einen Entwurf für eine Aufgabe, einen Einkaufsartikel oder eine Ausgabe vorbereiten. Ein Mitglied prüft und bearbeitet den Vorschlag und bestätigt ihn vor dem Speichern. Die Wochenrotation und die Aufteilung von Ausgaben erfolgen nach den festen Regeln von Roomies. Die WG selbst wird über das reguläre Onboarding gegründet.
 
 # Anforderungen
 
 ## Use-Case Diagramm
 
-![Use-Case-Diagramm von Roomies](doc/uc-diagram.drawio.svg)
+![Use-Case-Diagramm von Roomies](doc/diagrams/neu_use-case.drawio.svg)
 
-Das Use-Case-Diagramm zeigt die wichtigsten Funktionen aus Sicht der beiden Benutzerrollen.
+Das Diagramm zeigt die aus Sicht der Akteure relevanten Ziele. Der Zugang umfasst Registrierung, Anmeldung und den Einstieg in eine WG. Im WG-Alltag kann ein Mitglied Aufgaben und Wochenrotationen organisieren, Einkäufe pflegen, Ausgaben erfassen und die eigenen Anteile bestätigen. Der Roomie Score, Wetter und KI-Assistenz ergänzen diese Abläufe.
 
-**Akteure**
+| Akteur | Aufgabe und Berechtigung |
+| --- | --- |
+| **Member** | Nutzt die Funktionen der aktiven WG, kann Aufgaben erstellen und zuweisen und schliesst eigene Aufgaben sowie eigene Zahlungsanteile ab. |
+| **Admin-Member** | Erbt die Mitgliederfunktionen. Kann in der eigenen WG Join Codes erneuern und aktive Mitglieder mit der Rolle `MEMBER` deaktivieren. |
+| **Super-Admin** | Kann das globale WG- und Mitgliederverzeichnis öffnen und fachliche Ansichten im Kontext eines ausgewählten aktiven Mitglieds nutzen. Verwaltungsaktionen wie das Erneuern eines Join Codes setzen weiterhin eine eigene Admin-Mitgliedschaft in der betroffenen WG voraus. |
+| **AI-Chat** | Externer KI-Dienst für Antworten auf WG-Fragen und strukturierte Entwürfe. |
+| **Open-Meteo API** | Externe Quelle für Ortsauflösung und Wettervorhersage. |
 
-- WG Mitglied
-- WG Admin
-- Auth0
-
-Der WG Admin ist eine Spezialisierung des WG Mitglieds und besitzt alle Funktionen eines normalen Mitglieds sowie zusätzliche Verwaltungsrechte.
-
-**Zentrale Use Cases des WG Mitglieds**
-
-- anmelden und authentifizieren
-- einer WG beitreten
-- Profil verwalten
-- Haushaltsaufgaben verwalten
-- Einkaufsliste verwalten
-- Ausgaben erfassen
-- Zahlungen begleichen
-- Roomie Score und Achievements ansehen
-
-**Zusätzliche Use Cases des WG Admins**
-
-- WG erstellen
-- Mitglieder verwalten
+Die Vererbung im Diagramm ordnet die Benutzerfunktionen ein. Die konkrete Berechtigung ergibt sich aus dem angemeldeten Konto, der betroffenen WG und der Aktion. Fester Bestandteil der Eigenzuständigkeit ist der Zahlungsanteil. Die Zahlung wird durch das diesem Anteil zugeordnete, handelnde Mitglied bestätigt. [WG-Berechtigungen](doc/guides/household-authorization.md) · [Onboarding und Join Codes](doc/guides/household-onboarding.md)
 
 ## Fachliches Datenmodell
 
-![ER-Diagramm von Roomies](doc/er-modell.drawio.svg)
+![Fachliches ER-Modell mit Zustandsdiagrammen](doc/diagrams/neu_er-modell.drawio.svg)
 
-Das fachliche Datenmodell bildet aktuell folgende Entitäten ab:
+Das Modell verwendet Chen-Notation. Rechtecke stehen für Entitäten, Ellipsen für fachliche Attribute und Rauten für benannte Beziehungen. Die Kardinalitäten zeigen beispielsweise, dass eine WG mehrere Mitgliedschaften haben kann und jede Mitgliedschaft genau einer WG zugeordnet ist. Technische Referenzen des MongoDB-Modells sind durch die Beziehungen sichtbar.
 
-### Haushalt
+| Entität | Fachliche Verantwortung |
+| --- | --- |
+| **Household** | WG mit Name, Adresse, Ort und der Möglichkeit, über einen gültigen Join Code beizutreten. Der Ort ist auch der Bezug für das Wetter. |
+| **Member** | Mitgliedschaft eines Kontos in genau einer WG. Sie enthält Anzeigename, E-Mail, WG-Rolle und Mitgliedsstatus. Ein Konto kann Mitgliedschaften in mehreren WGs haben. |
+| **Chore** | Aufgabe mit Titel, Punkten und Fälligkeit. Sie kann einem Mitglied zugewiesen sein, einmalig entstehen oder aus einem Wochenplan stammen. Beim Abschluss wird der Zeitpunkt festgehalten. |
+| **ChoreRotation** | Plan für einen Wochentag mit geordneter Mitgliederauswahl und nächster Fälligkeit. Er erzeugt einzelne Aufgaben und kann auf das aktuelle Vorkommen verweisen. |
+| **ShoppingItem** | Artikel der gemeinsamen Einkaufsliste mit Name, optionaler Menge, Notizen, Punkten und Kaufstatus. Ein Kauf kann einem Mitglied und Kaufzeitpunkt zugeordnet sein. |
+| **Expense** | Erfasste Ausgabe mit Betrag in CHF, Datum, optionaler Frist und optionalen Notizen. Die Zuordnung zur WG ergibt sich über das erfassende Mitglied. |
+| **ExpenseShare** | Anteil eines ausgewählten Mitglieds an genau einer Ausgabe. Jeder Anteil hat einen Betrag, einen Zahlungsstatus und nach Bestätigung einen Zahlungszeitpunkt. Eine Ausgabe kann ohne Aufteilung bestehen. |
+| **RoomieScore** | Berechnete und gespeicherte Monatswerte je WG und Mitglied. Sie ergeben sich aus Aufgabenabschlüssen, Einkäufen und Fristtreue. |
 
-Repräsentiert eine WG.
+### Zustände und Übergänge
 
-Wichtige Attribute:
+Die Zustandsdiagramme im ER-Modell halten auch die Ausnahmen fest, die bei einer Deaktivierung auftreten können.
 
-- Name
-- Adresse
-- Wohnfläche
-- Einladungscode
+| Objekt | Zustände und Übergänge |
+| --- | --- |
+| **Aufgabe** | Eine einmalige Aufgabe beginnt `OPEN`. Durch Zuweisung wechselt sie zu `ASSIGNED`, durch den Abschluss zu `DONE`. Ein neues Rotationsvorkommen wird direkt zugewiesen. Bei der Deaktivierung eines Mitglieds kann eine offene Zuweisung entfallen und eine Aufgabe wieder `OPEN` sein. Ein Wochenplan wählt nach Möglichkeit ein anderes aktives Mitglied. |
+| **Einkaufsartikel** | `OPEN` → `BOUGHT`, wenn ein Mitglied den Kauf erfasst. Der Kaufzeitpunkt und die Person werden für die Punkteabrechnung erfasst. |
+| **Ausgabenanteil** | `OPEN` → `PAID`, wenn das zugeordnete Mitglied den Anteil bestätigt. Die Fälligkeit stammt aus der Ausgabe. Eine Überfälligkeit lässt sich aus Frist und Zahlungsstatus ableiten. |
+| **Mitgliedschaft** | `ACTIVE` → `INACTIVE`, wenn ein berechtigter WG-Admin ein reguläres Mitglied deaktiviert. Die Person verliert den Zugriff auf diese WG. Historische Beiträge und Zahlungen bleiben erhalten. |
+| **Wochenplan** | Verwendet einen Wochentag und eine Reihenfolge. Ist kein aktives Mitglied der Reihenfolge verfügbar, kann der Plan pausieren. Ein unerledigtes Vorkommen verhindert ein zusätzliches Vorkommen desselben Plans. |
 
-Ein Haushalt besitzt mehrere Mitglieder, Aufgaben, Ausgaben und Einkaufsartikel.
-
-### Mitglied
-
-Repräsentiert die anwendungsspezifischen Informationen eines WG-Mitglieds. Die Authentifizierung selbst wird über Auth0 verwaltet.
-
-Wichtige Attribute:
-
-- Name
-- E-Mail
-- Rolle
-
-Ein Mitglied gehört zu einem Haushalt und kann Aufgaben, Ausgaben und Ausgabenanteile besitzen.
-
-### Aufgabe
-
-Repräsentiert eine Haushaltsaufgabe.
-
-Wichtige Attribute:
-
-- Titel
-- Punkte
-- Deadline
-- Status
-
-Eine Aufgabe wird einem Mitglied zugewiesen und gehört zu einem Haushalt.
-
-**Zustände**
-
-```text
-OPEN
-→ ASSIGNED
-→ IN_PROGRESS
-→ DONE
-```
+Die Rollen `MEMBER` und `ADMIN` gelten innerhalb der Mitgliedschaft. Der Super-Admin-Zugang ist eine separate Freigabe auf Kontoebene. Ausgabenanteile werden in ganzen Rappen berechnet. Bei CHF 100.00 für drei ausgewählte Personen entstehen in der übergebenen Reihenfolge Anteile von CHF 33.34, CHF 33.33 und CHF 33.33. Dadurch entspricht ihre Summe genau dem erfassten Betrag. [Ausgabenaufteilung](doc/guides/expense-shares.md) · [Wochenrotation](doc/guides/weekly-chore-rotation.md) · [Mitgliedschaft deaktivieren](doc/guides/member-deactivation.md)
 
 ## UI-Mockup
 
-Die folgenden UI-Mockups veranschaulichen das geplante Design und die wichtigsten Funktionen der Web-Applikation Roomies. Die Benutzeroberfläche setzt auf eine übersichtliche Navigation, ein einheitliches Farbschema und eine intuitive Bedienung.
+Die folgenden Mockups stammen aus der Entwurfsphase. Sie zeigen, wie die wesentlichen Aufgaben der Nutzerinnen und Nutzer in separaten, aufeinander abgestimmten Ansichten untergebracht werden sollten.
 
-### 1. Dashboard – WG-Übersicht
+### Dashboard und WG-Übersicht
 
-![Dashboard – WG-Übersicht](doc/mockups/mockup_1.png)
+![Entwurf des Roomies-Dashboards](doc/mockups/mockup_1.png)
 
-Das Dashboard bildet die zentrale Startseite von Roomies. Es bietet den WG-Mitgliedern einen Überblick über ihre Wohngemeinschaft und die wichtigsten Informationen des Alltags.
+Die Startseite sollte persönliche Verpflichtungen und gemeinsame Informationen auf einen Blick zusammenführen. Die tatsächliche Oberfläche greift die Kartenstruktur auf. Sie zeigt den persönlichen Roomie Score, ein Monatsziel, die aktuelle Wettersituation, zugewiesene Aufgaben, offene Zahlungen und die Einkaufsliste.
 
-Angezeigt werden offene Haushaltsaufgaben, ausstehende Zahlungen, die gemeinsame Einkaufsliste sowie der persönliche Roomie Score. Zusätzlich werden aktuelle Streaks, Rankings und die Mitglieder der WG dargestellt.
+### Haushaltsaufgaben und Rotation
 
-Ziel des Dashboards ist es, alle relevanten Informationen übersichtlich zusammenzufassen und einen schnellen Zugriff auf die einzelnen Funktionen zu ermöglichen.
+![Entwurf der Aufgabenübersicht](doc/mockups/mockup_2.png)
 
-### 2. Haushaltsaufgaben – Chores & Gamification
+Die Skizze gruppiert Aufgaben nach Verantwortlichkeit und Status. In der fertigen Aufgabenübersicht stehen Zuweisung, Frist und Punkte direkt beim jeweiligen Eintrag. Wochenpläne erscheinen als eigener Bereich, und der monatliche Vergleich liegt auf der Roomie-Score-Seite.
 
-![Haushaltsaufgaben – Chores & Gamification](doc/mockups/mockup_2.png)
+### Gemeinsame Ausgaben
 
-Die Aufgabenübersicht dient der Verwaltung und Organisation der Haushaltsaufgaben innerhalb einer WG.
+![Entwurf der Finanzübersicht](doc/mockups/mockup_3.png)
 
-Aufgaben können erstellt, Mitgliedern zugewiesen und mit einer Deadline sowie einem Punktewert versehen werden. Der aktuelle Bearbeitungsstatus wird angezeigt und kann entsprechend aktualisiert werden. Wiederkehrende Aufgaben sollen durch eine rotierende Zuweisung möglichst ausgewogen auf die Mitglieder verteilt werden.
+Das Mockup setzt auf eine Übersicht mit offenen und bezahlten Beträgen. Die fertige Seite kombiniert Summenkarten, Filter und ausklappbare Ausgabenanteile. Das Erfassungsformular zeigt die gleichmässige Rappenaufteilung für die ausgewählten Mitglieder als Vorschau.
 
-Erledigte Aufgaben werden durch **Chore Points** belohnt. Ergänzend visualisiert die Benutzeroberfläche das wöchentliche Chore-Ranking, den aktuellen Chore Hero sowie erreichte Streaks und Achievements.
+### KI-gestützte Erfassung
 
-Dadurch sollen die Aufgabenverteilung transparent gestaltet und die Mitglieder zur regelmässigen Beteiligung motiviert werden.
+![Früher Entwurf für AI Flat Setup](doc/mockups/mockup_4.png)
 
-### 3. Finanzverwaltung – Gemeinsame Ausgaben
+Der ursprüngliche Entwurf zeigt die Idee, eine ganze WG aus einem Prompt vorzubereiten. Im realisierten Ablauf öffnet das Mitglied den KI-Assistenten, erzeugt einen Entwurf für einen einzelnen Eintrag und kann diesen vor der Bestätigung bearbeiten. Der gemeinsame Entwurfsgedanke bleibt als Vorschau mit menschlicher Kontrolle erhalten.
 
-![Finanzverwaltung – Gemeinsame Ausgaben](doc/mockups/mockup_3.png)
+# Implementation
 
-Die Finanzübersicht ermöglicht die zentrale Verwaltung gemeinsamer WG-Ausgaben und finanzieller Verpflichtungen.
+Roomies verwendet ein **SvelteKit-Frontend** mit Svelte 5 und ein **Spring-Boot-Backend** mit Java 25. Der Browser lädt die Oberfläche und sendet Formulare an SvelteKit. Der SvelteKit-Server ruft die REST-API auf. Spring Boot prüft die Anfrage, führt die jeweiligen Fachregeln aus und greift über Spring Data auf MongoDB Atlas zu. Die Trennung erlaubt es, dieselben Fachfunktionen über die UI und über Postman zu prüfen. [Frontend-Repository](https://github.com/blobyT1/roomies-frontend) · [Backend-Abhängigkeiten](pom.xml)
 
-Mitglieder können Ausgaben mit Titel, Betrag, beteiligten Personen und Zahlungsfrist erfassen. Die Kosten können gleichmässig oder individuell auf die Mitglieder aufgeteilt werden.
+Die Anmeldung läuft über **Auth0 Universal Login** mit Authorization Code Flow und PKCE. Der Frontend-Server verwaltet die Sitzung über ein verschlüsseltes `HttpOnly`-Cookie und leitet den Access-Token beim API-Aufruf serverseitig weiter. Spring Security validiert Signatur, Aussteller, Zielgruppe und Gültigkeit des Tokens. Anschliessend bestimmen WG-Mitgliedschaft, Rolle und Aktion, welche Daten gelesen oder geändert werden dürfen. Die Prüfung im Backend gilt auch für direkte API-Aufrufe. [Backend-Authentifizierung](doc/guides/backend-authentication.md) · [SecurityConfiguration](src/main/java/ch/zhaw/roomies/config/SecurityConfiguration.java) · [HouseholdAccessService](src/main/java/ch/zhaw/roomies/service/HouseholdAccessService.java)
 
-Eine Übersicht zeigt bereits bezahlte und noch offene Beträge, Zahlungsfristen sowie die jeweiligen Ausgabenanteile der WG-Mitglieder. Zusätzlich können monatliche Fixkosten und die gesamte Kostenverteilung eingesehen werden.
+**Lokaler Start und Bereitstellung**
 
-Die Pünktlichkeit von Zahlungen wird über **Reliability Points** bewertet und fliesst in den Roomie Score ein. Die Höhe einer Zahlung selbst wird nicht mit Punkten belohnt.
+- **Backend.** Java 25 und der Maven Wrapper setzen den Build auf. Die lokale VS-Code-Startkonfiguration für Roomies REAL liest `.env` und `.env.real` als Prozessumgebung und startet das Backend auf `localhost:8081`. Auth0- und MongoDB-Werte werden lokal konfiguriert. [Lokale Startkonfiguration](doc/guides/demo-real-environments.md#start-in-vs-code)
+- **Frontend.** Im Frontend-Repository installiert `npm ci` die Abhängigkeiten. `npm run dev` startet die Entwicklungsoberfläche üblicherweise auf `localhost:5173`. Die API-Basis-URL und die Auth0-Callback-URL müssen zu diesem lokalen Start passen. [Frontend-Einrichtung](https://github.com/blobyT1/roomies-frontend/blob/33aa7323262b42d96a0f5b20afcb32e6ec36bcb7/README.md#einrichtung)
+- **Container und Deployment.** Das Backend-Dockerfile baut das ausführbare Spring-Boot-JAR in einem Java-25-JDK-Stage. Das Laufzeitimage enthält das JAR und eine Java-25-JRE. Die manuell ausgelösten Deployment-Workflows erstellen die Containerimages, legen sie in GitHub Container Registry ab und deployen sie zu Azure App Service. Zugangsdaten werden zur Laufzeit oder über GitHub Secrets bereitgestellt. Der interne Zeitplan für Wochenrotationen kann Aufgaben verarbeiten, solange die Anwendung läuft. Beim Start prüft sie fällige Rotationen erneut. [Backend-Dockerfile](Dockerfile) · [Backend-Deployment](.github/workflows/deploy-azure.yml) · [Frontend-Deployment](https://github.com/blobyT1/roomies-frontend/blob/33aa7323262b42d96a0f5b20afcb32e6ec36bcb7/.github/workflows/deploy-azure.yml)
 
-### 4. KI-WG-Erstellung – AI Flat Setup
+**API-Dokumentation und Qualitätssicherung**
 
-![KI-WG-Erstellung – AI Flat Setup](doc/mockups/mockup_4.png)
+- Die Roomies-Postman-Collection dokumentiert **39 Routen** mit Parametern, Request-Bodys, Beispielantworten und Statuscode-Prüfungen. Für einen lokalen Test wird ein gültiger Auth0-Token als `accessToken` im Postman-Environment gesetzt. [Roomies-Collection](doc/postman/roomies-real.postman_collection.json) · [Postman-Anleitung](doc/postman/postman.md)
+- JUnit und Mockito prüfen Fachregeln wie die Rappenaufteilung, Zustandswechsel, Wochenrotationen und die Score-Buchungen. MockMvc prüft HTTP-Verträge und rollenspezifische Zugriffe. Die Authentifizierungs-, Haushalts- und KI-Tests verwenden kontrollierte JWTs oder gemockte Abhängigkeiten. `mvnw.cmd clean verify` beziehungsweise `./mvnw clean verify` erstellt die Surefire-Berichte unter `target/surefire-reports/` und die JaCoCo-Berichte unter `target/site/jacoco/`. [Backend-Tests](src/test/java/ch/zhaw/roomies) · [CI-Workflow](.github/workflows/ci.yml)
+- GitHub Actions testet Backend-Pushes auf `main` und Pull Requests mit Ziel `main`. Die Artefakte `surefire-reports` und `jacoco-report` stehen beim jeweiligen Workflow-Lauf zur Verfügung. Die Badges zeigen den zuletzt veröffentlichten erfolgreichen Messstand für bestandene Tests, Zeilenabdeckung und Verzweigungsabdeckung. Im Frontend prüfen `npm run test:auth` und `npm run build` die serverseitigen Anmelde- und API-Abläufe beziehungsweise den Produktionsbuild. [Backend-Actions](https://github.com/blobyT1/roomies/actions) · [Frontend-Tests](https://github.com/blobyT1/roomies-frontend/blob/33aa7323262b42d96a0f5b20afcb32e6ec36bcb7/tests/auth.test.js)
 
-Die KI-gestützte WG-Erstellung soll den Einrichtungsprozess einer neuen Wohngemeinschaft vereinfachen und stellt den geplanten **Wow-Faktor** von Roomies dar.
+## Frontend
 
-Der WG Admin beschreibt seine Wohngemeinschaft in einem natürlichsprachlichen Prompt. Dabei können beispielsweise der WG-Name, die Mitgliederanzahl, vorhandene Räume, gemeinsame Fixkosten und gewünschte Haushaltsaufgaben angegeben werden.
+Die Navigation bleibt über die Seiten hinweg gleich. Nach der Anmeldung wird eine verfügbare WG gewählt. Darauf beziehen sich Dashboard, Roomie Score, Weather, Chores, Shopping List, Finances, Members und Household. Die Ansicht passt die verfügbaren Aktionen an die eigene Rolle an. Helle und dunkle Darstellung sowie sechs Farbpaletten lassen sich getrennt einstellen. Die Auswahl wird im Browser gespeichert.
 
-Die KI verarbeitet diese Angaben und erstellt einen strukturierten Vorschlag mit WG-Einstellungen, wiederkehrenden Aufgaben, Punktewerten und gemeinsamen Fixkosten.
+Für die folgenden Aufnahmen eignet sich eine WG mit Beispieldaten und mindestens zwei aktiven Mitgliedern. Die Nummern sind zugleich die vorgeschlagenen Dateinamen unter `doc/screenshots/`. Bei Aufnahmen von Mitgliedern, Adressen und Einladungen sind fiktive Namen und verdeckte aktive Join Codes sinnvoll. Die Beschreibungen geben an, welcher Ausschnitt und Zustand die jeweilige Funktion am klarsten zeigt.
 
-Der generierte Entwurf kann vor der Übernahme überprüft und angepasst werden. Nach der Bestätigung wird die WG erstellt und ein Einladungscode für die weiteren WG-Mitglieder bereitgestellt.
+### Einstieg und Onboarding
 
-Ziel dieser Funktion ist es, die Erstellung einer neuen WG mit möglichst geringem manuellem Aufwand zu ermöglichen.
+Die öffentliche Startseite führt zum Login. Nach der Anmeldung kann ein Konto eine WG anlegen oder einem bestehenden Haushalt mit Join Code beitreten. Bei einer Gründung entstehen die WG und ihre erste Admin-Mitgliedschaft. Danach stehen die Haushaltsansichten und, je nach Rolle, die Funktionen zur Mitgliederverwaltung zur Verfügung.
 
-# Implementierung
+> **Screenshot 01 – Öffentlicher Einstieg** · `doc/screenshots/01-startseite.png`
+>
+> Abgemeldet die öffentliche Startseite mit der Begrüssung und dem Einstieg in Roomies aufnehmen. Der Anmeldeaufruf der regulären Anwendung soll sichtbar sein.
 
-Die vollständigen Postman-Collections für beide Backends stehen unter [Roomies API in Postman](doc/postman.md).
+> **Screenshot 02 – WG gründen oder beitreten** · `doc/screenshots/02-onboarding.png`
+>
+> Angemeldet das Onboarding mit den beiden Formularen **Create Household** und **Join Household** zeigen. Die Felder für WG-Angaben und den Join Code sollen erkennbar sein. Das Codefeld kann leer bleiben.
 
-## Backend-Authentifizierung
+### Dashboard
 
-Das Spring-Boot-Backend validiert Auth0-Access-Tokens als OAuth2 Resource Server.
-Die bestehenden API-Endpunkte benötigen einen gültigen RS256-Bearer-Token mit
-passendem Issuer und der Audience `https://api.roomies.example`.
-Konfiguration, Postman-Beispiele und Testumfang stehen in
-[Backend-Authentifizierung](doc/backend-authentication.md); Platzhalter für die
-benötigten Umgebungsvariablen enthält [.env.example](.env.example).
+Die persönliche Startseite zeigt den Roomie Score mit seinen drei Kategorien, den aktuellen Rang und das persönliche Monatsziel. Darunter stehen das heutige Wetter am Haushaltsort, eigene zugewiesene Aufgaben und offene Zahlungen sowie die offenen Einkaufsartikel der WG. Die Karten verlinken auf die Detailseiten. Das Monatsziel wird im Browser je WG und Mitglied gespeichert.
 
-Frontend-Anfragen ohne gültigen Token erhalten HTTP 401. Die Tokenweitergabe
-wird im separaten Frontend gepflegt. Die Onboarding-API verknüpft neue
-Mitgliedschaften mit der verifizierten Auth0-Identität.
+> **Screenshot 03 – Dashboard mit persönlichem Ziel** · `doc/screenshots/03-dashboard-score.png`
+>
+> Als aktives Mitglied die obere Dashboard-Ansicht mit Navigation, Score-Ring, den drei Punktesummen und einem gesetzten Monatsziel aufnehmen. Ein vorhandener Fortschrittsbalken macht die Funktion sichtbar.
 
-## DEMO und REAL
+> **Screenshot 04 – Dashboard mit aktuellen Verpflichtungen** · `doc/screenshots/04-dashboard-alltag.png`
+>
+> Im selben Haushalt zum unteren Dashboard scrollen. Die Karte mit dem heutigen Wetter und die Übersichten zu Aufgaben, offenen Zahlungsanteilen und Einkaufsliste sollen sichtbare Beispiele enthalten.
 
-Dieselbe Anwendung kann als zwei getrennte Prozesse betrieben werden:
-`DEMO` mit der bestehenden Datenbank `Roomies` und `REAL` mit `RoomiesReal`.
-Die gemeinsamen Auth0-/MongoDB-Werte stehen in `.env`; `.env.demo` und `.env.real`
-enthalten nur Modus, Datenbank und Port. Ungültige Datenbankzuordnungen verhindern
-den Start. DEMO ist über `ROOMIES_DEMO_SUB` auf die eigene Auth0-Identität beschränkt;
-REAL stellt Onboarding und WG-gebundene API-Funktionen bereit. Bei Zugriffen
-auf WG-Daten prüft das Backend die Mitgliedschaft und die nötigen Rechte anhand
-der verifizierten Auth0-Identität. Die Regeln und Postman-Beispiele stehen unter
-[WG-Berechtigungen](doc/household-authorization.md).
+### Chores und Wochenrotation
 
-Beispielkonfigurationen, Startanleitungen für Windows/VS Code und Testumfang
-stehen in [DEMO und REAL getrennt betreiben](doc/demo-real-environments.md).
+Aufgaben lassen sich über ihren Status filtern und seitenweise anzeigen. Ein Mitglied kann eine einmalige Aufgabe mit Titel, Punkten und Fälligkeit anlegen, einer aktiven Person derselben WG zuweisen oder selbst übernehmen. Das zugewiesene Mitglied schliesst die Aufgabe ab. Bei einer Wochenrotation legt die Person beim Erstellen zusätzlich den Wochentag und die Reihenfolge der Beteiligten fest. Die Rotationsübersicht zeigt den Plan, die aktuelle Aufgabe und die nächste Fälligkeit, soweit diese vorhanden sind.
 
-Unter [WG-Onboarding](doc/household-onboarding.md) stehen die Endpunkte,
-Postman-Beispiele und die Voraussetzungen für MongoDB-Transaktionen in REAL.
+> **Screenshot 05 – Aufgabenliste und Zuweisung** · `doc/screenshots/05-chores.png`
+>
+> Die Seite **Chores** mit aktiver WG, Statusfilter und mindestens einem offenen oder zugewiesenen Eintrag zeigen. Im Eintrag sollen Frist, Punkte und eine passende Aktion wie Zuweisen, selbst übernehmen oder abschliessen erkennbar sein. Falls mehrere Seiten bestehen, die Seitennavigation einbeziehen.
+
+> **Screenshot 06 – Wochenrotation** · `doc/screenshots/06-wochenrotation.png`
+>
+> Auf **Chores** den Bereich mit einem bestehenden Wochenplan öffnen. Wochentag, Reihenfolge der Mitglieder und möglichst aktuelle Aufgabe oder nächster Termin sollen zu sehen sein. Alternativ das ausgefüllte Formular für eine wöchentliche Rotation mit mindestens zwei ausgewählten Mitgliedern zeigen.
+
+### Shopping List
+
+Die WG teilt sich eine Einkaufsliste. Mitglieder können Artikel mit Namen, optionaler Menge und Notizen sowie Shopping Points erfassen. Offene Artikel lassen sich als gekauft markieren. Die Oberfläche kann nach Status filtern und lädt die Einträge seitenweise. Der Kauf wird mit dem handelnden Mitglied und dem Kaufzeitpunkt gespeichert.
+
+> **Screenshot 07 – Einkaufsliste** · `doc/screenshots/07-shopping-list.png`
+>
+> Auf **Shopping List** die ungefilterte Ansicht mit einem offenen und einem bereits gekauften Artikel aufnehmen. Mengenangabe, Punkte, Status und die Kaufaktion beim offenen Artikel sichtbar machen. Wenn möglich den Filter oder den geöffneten Erfassungsbereich mitzeigen.
+
+### Finances
+
+Die Finanzübersicht zeigt offene und bezahlte Beträge für die WG und für das handelnde Mitglied. Die Filter **My debts** und **Owed to me** beantworten unterschiedliche Fragen. Der erste zeigt eigene offene Anteile. Der zweite zeigt offene Anteile anderer Mitglieder an Ausgaben, die man selbst erfasst hat. Das Formular zeigt den Betrag, die ausgewählten Mitglieder und die Verteilung. In der Detailansicht einer Ausgabe sind die einzelnen Anteile und ihr Status sichtbar. Ein Mitglied kann einen ihm zugeordneten offenen Anteil als bezahlt bestätigen. Diese Funktion hält die Bestätigung in Roomies fest.
+
+> **Screenshot 08 – Finanzübersicht und Zahlungsstatus** · `doc/screenshots/08-finances.png`
+>
+> Auf **Finances** die Summenkarten und Filter zeigen. Eine Ausgabe aufklappen, bei der offene und bezahlte Anteile mit Betrag und Status sichtbar sind. Wenn ein eigener offener Anteil vorhanden ist, die Schaltfläche zur Zahlungsbestätigung ins Bild nehmen.
+
+> **Screenshot 09 – Ausgabe erfassen und aufteilen** · `doc/screenshots/09-finances-aufteilung.png`
+>
+> Das geöffnete Formular zum Erfassen einer Ausgabe mit Beispielbetrag und mehreren ausgewählten Mitgliedern aufnehmen. Die Aufteilungsvorschau in CHF soll sichtbar sein, etwa CHF 100.00 unter drei Beteiligten. Das Formular kann für die Aufnahme vor dem Speichern stehen bleiben.
+
+### Roomie Score
+
+Der Roomie Score ist die Summe der **Chore Points**, **Shopping Points** und **Reliability Points** eines Mitglieds im ausgewählten Monat. Für die Monatszuordnung zählt der Zeitpunkt des Abschlusses, des Kaufs oder der bestätigten Zahlung. Die Zuordnung erfolgt für den Kalendermonat in `Europe/Zurich`. Das Frontend kann zwischen Monaten wechseln und zeigt die Rangliste, Monatsgewinner und die eigenen Einzelbuchungen. Bei gleicher Punktzahl teilen sich Mitglieder den Rang.
+
+| Punkteart | Regel |
+| --- | --- |
+| **Chore Points** | Beim Abschluss einer Aufgabe zählen die hinterlegten 1, 3, 5, 10 oder 15 Punkte für das zugewiesene Mitglied. |
+| **Shopping Points** | Beim Kauf eines Artikels zählen die hinterlegten 1 bis 5 Punkte für die Person, die ihn als gekauft markiert. |
+| **Reliability Points** | Eine bis zum Fälligkeitstag erledigte Aufgabe bringt 1 zusätzlichen Punkt. Ein bis zum Fälligkeitstag bestätigter Ausgabenanteil mit Frist bringt 3 Punkte. Spätere Aktionen bringen keinen Zuverlässigkeitspunkt. |
+
+Die persönliche Abrechnung zeigt die Einträge mit Zeitpunkt, Titel, Kategorie, Grund und Punktzahl. Sie nutzt dieselbe Berechnung wie die Rangliste. Damit lässt sich beispielsweise ein Aufgabenabschluss mit separatem Zuverlässigkeitspunkt nachvollziehen. [Berechnung und Monatswerte](src/main/java/ch/zhaw/roomies/service/RoomieScoreService.java) · [Score-API in Postman](doc/postman/roomie-score.postman_collection.json)
+
+> **Screenshot 10 – Monatsrangliste** · `doc/screenshots/10-roomie-score-rangliste.png`
+>
+> Die Seite **Roomie Score** mit sichtbarem Monatsfilter und einer Rangliste mit mehreren Mitgliedern aufnehmen. Einen Monat mit tatsächlichen Buchungen auswählen, damit Punkteteilung und Kennzeichnung des Monatsgewinners erkennbar sind.
+
+> **Screenshot 11 – Persönliche Punkteabrechnung** · `doc/screenshots/11-roomie-score-abrechnung.png`
+>
+> Im selben Bereich zu **Meine Punkteabrechnung** scrollen. Geeignet sind mindestens zwei Buchungen mit unterschiedlicher Kategorie oder Grund. Titel, Datum und einzelne Punkte sollen lesbar sein.
+
+### Weather
+
+Die Wetteransicht zeigt die aktuelle Lage und eine Vorhersage für fünf Tage am Ort der ausgewählten WG. Angaben wie Wetterzustand, Temperatur und Niederschlag fliessen in regelbasierte Haushaltstipps ein. Die Seite zeigt Abrufzeitpunkt und Quellen. Im Dashboard ist der Ausschnitt auf den heutigen Tag zugeschnitten.
+
+> **Screenshot 12 – Wettervorhersage und Haushaltstipp** · `doc/screenshots/12-weather.png`
+>
+> Die Seite **Weather** für eine WG mit eindeutigem Schweizer Ort aufnehmen. Ortsname, aktuelle Wetterwerte, Tagesprognosen und ein Haushaltstipp sollen sichtbar sein. Quellenzeile und Abrufzeitpunkt nach Möglichkeit einbeziehen.
+
+### Household, Members und Super-Admin
+
+Unter **Household** sehen Mitglieder die Angaben ihrer WG. Admin-Members können im Einladungsbereich einen neuen Join Code erzeugen und teilen. Der neue Code ersetzt den bisherigen. Auf **Members** sind die Rollen und Mitgliedsstatus sichtbar. Ein WG-Admin kann reguläre aktive Mitglieder der eigenen WG deaktivieren. Deren Beiträge bleiben in der Historie erhalten. [Onboarding und Einladungen](doc/guides/household-onboarding.md) · [Mitgliederstatus](doc/guides/member-deactivation.md)
+
+Der **Super-Admin** ist eine zusätzliche, kontobasierte Freigabe. Die Ansicht zeigt ein WG-Verzeichnis und die Mitglieder des ausgewählten Haushalts. Über **Als … öffnen** kann ein freigeschaltetes Konto zeitweise in den Kontext eines aktiven Mitglieds wechseln. Ein Hinweis in der Oberfläche macht den Kontextwechsel sichtbar. Die normalen WG-Ansichten bleiben auf den gewählten Kontext beschränkt. [Super-Admin in der Anwendung](doc/guides/household-authorization.md#super-admin-in-real)
+
+> **Screenshot 13 – WG-Details und Einladungsbereich** · `doc/screenshots/13-household-admin.png`
+>
+> Als Admin-Member **Household** mit einer Beispiel-WG öffnen. WG-Angaben und den Bereich zum Erneuern des Join Codes zeigen. Einen gültigen Code nur verdeckt abbilden.
+
+> **Screenshot 14 – Mitglieder und Rollen** · `doc/screenshots/14-members.png`
+>
+> Als Admin-Member **Members** öffnen. Mindestens einen Admin und ein reguläres Mitglied mit Rolle und Status zeigen. Bei einem aktiven regulären Mitglied soll die Deaktivierungsaktion erkennbar sein. Eine bereits deaktivierte Beispielmitgliedschaft kann den Zustand zusätzlich zeigen.
+
+> **Screenshot 15 – Super-Admin-Kontext** · `doc/screenshots/15-super-admin.png`
+>
+> Mit dem freigeschalteten Konto **Super-Admin** öffnen. Eine Beispiel-WG wählen und die Liste der Mitglieder mit Kontextaktion **Als … öffnen** zeigen. Falls du den aktiven Kontext statt der Auswahlliste zeigen möchtest, nimm die Zielansicht mit sichtbarem Kontextbanner und **Modus beenden** auf.
+
+### Roomies Chat und KI-Vorschau
+
+Der Chat ist in den WG-Ansichten erreichbar. Er zeigt Vorschläge für Fragen zu Aufgaben, Einkauf und Finanzen. Über **Mit KI erstellen** öffnet sich die Auswahl zwischen Aufgabe, Einkaufsartikel und Ausgabe. Nach der Eingabe erscheint ein Formular zur Kontrolle. In der Vorschau lassen sich Vorschläge ergänzen oder korrigieren und anschliessend bestätigen. [Technische Umsetzung der KI-Funktionen](#ki-funktionen)
+
+> **Screenshot 16 – KI-Chat mit einer Frage zu WG-Daten** · `doc/screenshots/16-ai-chat.png`
+>
+> In einer Beispiel-WG **Roomies Chat** öffnen und eine Frage mit passenden vorhandenen Daten stellen, etwa «Welche Aufgaben sind offen?». Frage und Antwort sollen gemeinsam sichtbar sein. Eine Antwort mit konkreten Einträgen eignet sich für diese Aufnahme.
+
+> **Screenshot 17 – KI-Entwurf für eine Aufgabe** · `doc/screenshots/17-ai-entwurf-aufgabe.png`
+>
+> **Mit KI erstellen** öffnen, den Typ Aufgabe wählen und zum Beispiel «Bad bis morgen putzen, 5 Punkte» eingeben. Den erzeugten Entwurf mit Titel, Punkten, Frist und Bestätigungsschaltfläche vor dem Speichern aufnehmen.
+
+> **Screenshot 18 – KI-Entwurf für einen Einkauf** · `doc/screenshots/18-ai-entwurf-einkauf.png`
+>
+> Einen Einkauf mit Mengenangabe vorschlagen lassen, etwa «2 Liter Hafermilch auf die Einkaufsliste, 2 Punkte». Die editierbaren Angaben für Name, Menge und Punkte im Entwurf zeigen.
+
+> **Screenshot 19 – KI-Entwurf für eine Ausgabe** · `doc/screenshots/19-ai-entwurf-ausgabe.png`
+>
+> Einen Ausgabenentwurf für Beispielmitglieder mit Betrag und Datum erzeugen, etwa «Ich habe heute CHF 24.80 für Putzmittel bezahlt. Teile es mit [Name].» In der Vorschau sollten der übernommene CHF-Betrag, die Teilnehmerauswahl und die Aufteilung erkennbar sein. Bei Bedarf Beteiligte vor der Aufnahme ergänzen.
 
 ## KI-Funktionen
 
-### Spring AI – Aufgabentitel vorschlagen
+Das Backend bindet das ZHAW OpenAI-kompatible Gateway über **Spring AI 2.0.2** und den gemeinsamen `ChatClient` an. Standardmässig wählt die Konfiguration `gpt-6-luna`. `OPENAI_MODEL` erlaubt eine andere Modellwahl. Der Schlüssel `OPENAI_API_KEY` bleibt in der Backend-Umgebung. Die Anwendung verwendet das Modell beim ausdrücklichen Aufrufen einer KI-Funktion. Aufgaben, Einkaufsartikel und Ausgaben können auch über die normalen Formulare erfasst werden. [ChatClientConfig](src/main/java/ch/zhaw/roomies/config/ChatClientConfig.java) · [Anwendungskonfiguration](src/main/resources/application.properties)
 
-Roomies nutzt Spring AI **2.0.2** mit dem ZHAW-Gateway
-`https://llm-gateway.91.98.233.101.sslip.io/v1`. Setze lokal in der ignorierten
-`.env` die Variable `OPENAI_API_KEY` auf deinen Kursschlüssel. `OPENAI_MODEL`
-ist optional und hat den Standardwert `gpt-6-luna`.
+### Aufgabentitel vorschlagen
 
-Starte **Roomies REAL (8081)** oder **Roomies DEMO (8080)** in VS Code. Die
-Startkonfiguration lädt `.env` und die Datei des gewählten Modus. Aus PowerShell
-kannst du dieselben Dateien explizit als Properties importieren.
+Der API-Endpunkt `POST /api/ai/chores/suggest-title` verwendet Titel und optionale Notizen, um einen kurzen, präzisen Titel vorzuschlagen. Die Antwort enthält den Vorschlag und `aiGenerated`. Bei einer fehlerhaften oder ausbleibenden Antwort des Modells kann der ursprüngliche Titel als Fallback zurückgegeben werden. Der Aufruf erzeugt keinen Aufgabeneintrag. Dieses frühe KI-Feature kann über die API geprüft werden. [Controller](src/main/java/ch/zhaw/roomies/controller/AiChoreController.java) · [Titelservice](src/main/java/ch/zhaw/roomies/service/AiChoreSuggestionService.java) · [Postman-Beispiel](doc/postman/ai-chore-suggestions.postman_collection.json)
 
-```powershell
-.\mvnw.cmd -DskipTests package
-java -jar .\target\roomies-0.0.1-SNAPSHOT.jar '--spring.config.import=file:./.env[.properties],file:./.env.real[.properties]'
-```
+### Fragen zur WG im KI-Chat
 
-Für DEMO ersetze `.env.real` durch `.env.demo`. Führe den Request in einem
-zweiten Terminal aus oder importiere die
-[Postman-Sammlung](doc/ai-chore-suggestions.postman_collection.json).
-Verwende einen Auth0-Access-Token und eine Haushalts-ID aus dem gewählten Modus.
-Teste mit ein bis zwei kurzen Beispielen, um das Kurskontingent zu schonen.
+Der Chat beantwortet Fragen zu vorhandenen **Aufgaben, Einkaufsartikeln und Ausgaben der aktiven WG**. Beispielanfragen sind «Welche Aufgaben sind noch offen?», «Wer hat die Hafermilch als gekauft markiert?» oder «Welche Anteile von meinen Ausgaben sind noch offen?». Personen können mit Namen genannt werden. Bei mehrdeutigen Namen kann der Chat nachfragen.
 
-```powershell
-$accessToken = [System.Net.NetworkCredential]::new('', (Read-Host 'Auth0 Access Token' -AsSecureString)).Password
-$body = @{
-    householdId = '<Haushalts-ID>'
-    title = 'Bad putzen'
-    notes = 'Dusche und Spiegel reinigen'
-} | ConvertTo-Json
-Invoke-RestMethod -Method Post -Uri 'http://localhost:8081/api/ai/chores/suggest-title' `
-    -Headers @{ Authorization = "Bearer $accessToken" } -ContentType 'application/json; charset=utf-8' -Body $body
-```
+Das Backend autorisiert den Haushalt vor dem Modellaufruf. Die drei lesenden Tools erhalten den geprüften WG- und Mitgliedskontext serverseitig. Sie geben begrenzte, zweckgebundene Resultate zurück. Finanzsummen berücksichtigen alle passenden Anteile, auch wenn die sichtbare Trefferliste gekürzt ist. Das kurze Gesprächsgedächtnis bleibt im Arbeitsspeicher und wird nach Konto, WG und Unterhaltung zugeordnet. [Chatservice](src/main/java/ch/zhaw/roomies/service/AiChatService.java) · [Suchwerkzeuge](src/main/java/ch/zhaw/roomies/tools) · [Chat-Oberfläche](https://github.com/blobyT1/roomies-frontend/blob/33aa7323262b42d96a0f5b20afcb32e6ec36bcb7/src/lib/RoomiesChat.svelte)
 
-Der Endpunkt liefert beispielsweise
-`{"suggestedTitle":"Badezimmer gründlich reinigen","aiGenerated":true}`.
-Die Haushalts-ID ist auf 128 Zeichen begrenzt, der Titel auf 120 und die
-optionalen Notizen auf 1000. In REAL muss der Benutzer aktives WG-Mitglied
-sein. DEMO akzeptiert den konfigurierten Auth0-Subject. An das Gateway gehen
-ausschliesslich Titel und Notizen.
+### Einzelne Einträge mit KI vorbereiten
 
-Bei fehlendem Kursschlüssel, Modellfehler oder ungültiger Modellantwort
-liefert der Endpunkt den Originaltitel mit `aiGenerated: false`. Ein Vorschlag
-speichert keine Aufgabe. `.\mvnw.cmd clean verify` läuft ohne Kursschlüssel
-und prüft die Modellantworten mit Mocks.
+Im selben Chat öffnet das Mitglied **Mit KI erstellen** und wählt Aufgabe, Einkauf oder Ausgabe. Der Dienst extrahiert die Angaben in einen strukturierten Entwurf. Ein Aufgabenvorschlag umfasst etwa Titel, Punkte und Fälligkeit. Beim Einkauf sind Menge und Notizen optional. Bei Ausgaben übernimmt der Dienst einen CHF-Betrag nur, wenn er eindeutig in der Eingabe steht. Teilnehmende werden mit aktiven Mitgliedern der ausgewählten WG abgeglichen. Offene Felder bleiben in der Vorschau sichtbar und können ergänzt werden.
 
-### KI-Chat – Aufgaben, Einkauf und Finanzen
+1. Die Person beschreibt den gewünschten Eintrag in einem Satz und startet die Entwurfserstellung.
+2. Im Formular prüft und bearbeitet sie die vorgeschlagenen Angaben. Bei einer Ausgabe kontrolliert sie zusätzlich Betrag, Beteiligte und Aufteilung.
+3. Erst die ausdrückliche Bestätigung ruft den normalen Erstellungsendpunkt auf. Vor dem Speichern werden Sitzung, WG-Kontext, Entwurf und Eingaben erneut geprüft.
 
-`POST /api/ai/chat` erwartet einen Auth0-Access-Token und einen JSON-Body.
-In REAL braucht der angemeldete Benutzer eine aktive Mitgliedschaft in der
-angegebenen WG. In DEMO gilt der konfigurierte Auth0-Subject. Die Haushalts-ID
-ist auf 128 Zeichen begrenzt, die Nachricht auf 2000 Zeichen. Für einen neuen
-Chat erzeugst du eine UUID. Verwende für weitere Nachrichten im selben Chat
-dieselbe `conversationId`.
+Ein kurzlebiges Entwurfsticket bindet die Bestätigung an die Sitzung, den aktuellen Haushalt und die Art des Eintrags. Der SvelteKit-Server prüft es vor der Speicherung und nimmt ein erfolgreich verwendetes Ticket kein zweites Mal an. [Entwurfservice](src/main/java/ch/zhaw/roomies/service/AiCreationDraftService.java) · [Vorschau im Frontend](https://github.com/blobyT1/roomies-frontend/blob/33aa7323262b42d96a0f5b20afcb32e6ec36bcb7/src/lib/AiCreationDraft.svelte) · [Bestätigung im SvelteKit-Server](https://github.com/blobyT1/roomies-frontend/blob/33aa7323262b42d96a0f5b20afcb32e6ec36bcb7/src/routes/api/ai/drafts/confirm/%2Bserver.js)
 
-```json
-{
-  "householdId": "<Haushalts-ID>",
-  "conversationId": "2492b6d2-9168-4e2b-b755-6e3b8fd16638",
-  "message": "Welche Aufgaben sind noch offen?"
-}
-```
+## Optionale Anforderungen
 
-```json
-{ "reply": "Offen ist die Aufgabe «Küche reinigen»." }
-```
+Die folgenden Erweiterungen gehen über das einfache Erfassen und Anzeigen von Datensätzen hinaus. Die Referenzen zeigen, wo die Regeln umgesetzt sind.
 
-| Bereich | Beispiel | Filter und Ergebnis |
-| --- | --- | --- |
-| Aufgaben | «Welche Aufgaben zum Bad hat Luca erledigt?» | `OPEN`, `ASSIGNED` oder `DONE`, Stichwort in Titel oder Notizen und zugewiesenes Mitglied. |
-| Einkauf | «Wer hat die Hafermilch gekauft?» | Artikelname, `OPEN` oder `BOUGHT` und bei Käufen der Käufer. Offene Artikel gehören zur gemeinsamen Liste. Kaufzeit und Käufer erscheinen, soweit sie gespeichert sind. |
-| Finanzen | «Wie viel schuldet mir Luca noch?» | Entspricht *Owed to me*, gefiltert nach Luca. Dazu kommen eigene offene Anteile (*My debts*), bezahlte Anteile und erfasste Ausgaben samt sichtbaren Anteilen. |
-
-Die Suche löst Namen innerhalb der geprüften WG auf. Sie akzeptiert den
-vollständigen Namen oder einen eindeutigen Vornamen. In REAL beziehen sich
-«meine» und «mir» auf die aktive Mitgliedschaft aus Auth0. In DEMO fragt der
-Chat bei solchen Fragen nach dem Namen. Zuordnungen zu deaktivierten Mitgliedern
-bleiben bei historischen Einträgen sichtbar.
-
-Jedes lesende Tool liefert bis zu zehn Treffer und kennzeichnet eine gekürzte
-Liste. Finanzsummen werden aus allen passenden Datensätzen in ganzen Rappen
-berechnet. Bei Anteilen müssen sowohl die zugehörige Ausgabe als auch das
-Mitglied des Anteils zur WG gehören. «Schuldet mir» meint offene Anteile anderer
-Mitglieder an Ausgaben, die ich erfasst habe.
-
-Das ZHAW-Gateway erhält Chatnachrichten, den kurzen Gesprächsverlauf und die
-für die Antwort benötigten Trefferdaten. Die geprüfte Haushalts-ID und die
-verifizierte Member-ID bleiben serverseitig.
-
-Der Chat nutzt die Chat Completions API. Für Tool Calling mit `gpt-6-luna`
-setzt er `reasoning_effort=none`. Mit `OPENAI_MODEL` kannst du ein anderes
-Modell mit kompatibler Tool-Calling-Konfiguration wählen. Der Chat benötigt
-`OPENAI_API_KEY`. Bei fehlendem Key antwortet er mit `503`, bei einer leeren
-oder fehlgeschlagenen Modellantwort mit `502`.
-
-Starte für einen lokalen Test REAL auf Port 8081 oder DEMO auf Port 8080.
-Importiere die [Postman-Sammlung](doc/ai-chore-suggestions.postman_collection.json)
-und setze `baseUrl`, `accessToken`, `householdId` und `conversationId`. Sende
-den Request **KI-Chat** und passe das Feld `message` für die drei Bereiche an.
-
-Der Server hält pro Auth0-Subject, Haushalt und UUID die letzten drei
-erfolgreichen Frage-Antwort-Paare im Arbeitsspeicher. Es werden höchstens 128
-Konversationen gehalten. Der Verlauf ist nach 30 Minuten ohne erfolgreiche
-Antwort, nach Verdrängung durch andere Konversationen oder bei einem Neustart
-nicht mehr verfügbar.
-
-### Mit KI erstellen
-
-`POST /api/ai/drafts` erzeugt mit dem bestehenden Auth0-Access-Token einen
-bearbeitbaren Entwurf. Der JSON-Request enthält `householdId`, `type` (`CHORE`,
-`SHOPPING` oder `EXPENSE`) und `instruction` (bis zu 2000 Zeichen).
-
-```json
-{
-  "householdId": "<Haushalts-ID>",
-  "type": "CHORE",
-  "instruction": "Küche putzen bis Sonntag, 5 Punkte"
-}
-```
-
-Die Antwort enthält `type`, `draft`, `missingFields` und `messages`.
-`EXPENSE` liefert den CHF-Betrag als Dezimaltext. Schreibe den Betrag eindeutig
-in die Beschreibung, etwa «CHF 23.40». Die Beteiligten werden anhand der
-erwähnten Namen aus der aktuellen WG aufgelöst. Ein vorgeschlagenes heutiges
-Datum bezieht sich auf `Europe/Zurich` und kann in der Vorschau übernommen werden.
-
-Die Generierung führt keine Schreiboperation aus. Die ausdrückliche Bestätigung
-im SvelteKit-Frontend ruft den vorhandenen Erstellungsendpunkt auf. Die Aufteilung
-und Speicherung der Ausgabenanteile übernimmt wie bisher `ExpenseService`.
-
-## Wetter und Haushaltstipps
-
-Das Dashboard zeigt das aktuelle Wetter, drei Prognosetage und den heutigen Haushaltstipp. Die Seite `/weather` zeigt alle fünf Tage. Der Browser lädt beide Ansichten über den authentifizierten SvelteKit-Proxy `/api/weather`. Das Backend prüft den WG-Zugriff vor dem Lesen der Daten und ruft Open-Meteo mit zwei Spring WebClients auf.
-
-`GET /api/households/{householdId}/weather` liefert `location`, `current`, fünf Einträge in `forecast`, `updatedAt` und `source`. Der Ortsname, eine vierstellige PLZ oder die Kombination aus beiden kommt aus `Household.place`, z. B. `Winterthur`, `Zürich`, `8400` oder `8400 Winterthur`. Die [Ortssuche](https://open-meteo.com/en/docs/geocoding-api) erhält nur den Ortsnamen oder die PLZ und `countryCode=CH`. Die [Wetter-API](https://open-meteo.com/en/docs) erhält Koordinaten und Prognoseparameter. Der Ortsname wird nach vereinheitlichter Schreibweise gegen die englischsprachigen Suchergebnisse geprüft. Verwende bei abweichenden Ortsnamen die PLZ.
-
-Temperaturen sind in °C, Wind und Böen in km/h, Niederschlag in mm, Neuschnee in cm und Luftfeuchtigkeit sowie Niederschlagswahrscheinlichkeit in %. Fehlende Messwerte bleiben `null`. `current.observedAt` ist der Beobachtungszeitpunkt mit lokalem Offset. `updatedAt` ist der Abrufzeitpunkt in UTC. `location.timezone` gibt die Wetterzeitzone an. Status `400` steht für ungültige IDs, `401` für ungültige oder fehlende JWTs, `403` für fehlenden Zugriff, `404` für einen fehlenden Haushalt nach der Zugriffsprüfung, `422` für einen fehlenden, unbekannten oder mehrdeutigen Ort und `503` für einen Wetterdienstfehler. Die Wetterfehler liefern einen stabilen `code` und eine Meldung. REAL verlangt eine aktive Mitgliedschaft. DEMO verlangt den konfigurierten Auth0-Subject.
-
-Optionale Variablen für beide Backend-Instanzen
-
-| Variable | Standard |
+| Erweiterung | Umsetzung und Referenz |
 | --- | --- |
-| `OPEN_METEO_GEOCODING_BASE_URL` | `https://geocoding-api.open-meteo.com` |
-| `OPEN_METEO_FORECAST_BASE_URL` | `https://api.open-meteo.com` |
-| `OPEN_METEO_TIMEOUT_SECONDS` | `5` pro externem Aufruf |
-| `OPEN_METEO_GEOCODING_CACHE_TTL_SECONDS` | `86400` |
-| `OPEN_METEO_FORECAST_CACHE_TTL_SECONDS` | `1800` |
+| **Komplexeres Datenmodell** | Acht Dokumenttypen bilden den Haushalt mit Mitgliedschaften, Aufgaben und Wochenplänen, Einkaufsartikeln, Ausgaben, Anteilen und berechneten Monatswerten ab. Ein Wochenplan und seine einzelnen Vorkommen haben unterschiedliche Zuständigkeiten. Ausgabenanteile erlauben Teilgruppen und Rappenaufteilung. [ER-Modell](doc/diagrams/neu_er-modell.drawio.svg) · [Rotationservice](src/main/java/ch/zhaw/roomies/service/ChoreRotationService.java) · [Ausgabenservice](src/main/java/ch/zhaw/roomies/service/ExpenseService.java) |
+| **Umfangreiches Frontend** | Die Anwendung kombiniert eine persönliche Startseite, responsive Fachansichten, kontextbezogene Formulare, eigene Monatsziele, Filter und Seitennavigation. Die Finanzvorschau und bearbeitbare KI-Entwürfe geben Rückmeldung vor dem Speichern. [Dashboard](https://github.com/blobyT1/roomies-frontend/blob/33aa7323262b42d96a0f5b20afcb32e6ec36bcb7/src/routes/%2Bpage.svelte) · [Monatsziel](https://github.com/blobyT1/roomies-frontend/blob/33aa7323262b42d96a0f5b20afcb32e6ec36bcb7/src/lib/MonthlyGoal.svelte) |
+| **Anbindung eines Drittsystems** | Open-Meteo liefert Geocoding und eine Wetterprognose für den eindeutigen Schweizer Haushaltsort. Geocoding und Prognosen werden zwischengespeichert. Haushaltsregeln leiten Hinweise aus dem Wetter ab. Kurze Timeouts und getrennte Fehlerzustände halten die übrigen Ansichten nutzbar. [WeatherService](src/main/java/ch/zhaw/roomies/service/WeatherService.java) · [HouseholdTipService](src/main/java/ch/zhaw/roomies/service/HouseholdTipService.java) |
+| **WG-bezogene Benutzerverwaltung** | Eine Auth0-Identität kann mehreren WGs angehören und dort unterschiedliche Rollen haben. Zeitlich begrenzte Join Codes erlauben den Beitritt. Deaktivierung entzieht den Zugriff, während Historie und Buchungen erhalten bleiben. Der Super-Admin-Kontext ist separat freigegeben und auf ein aktives Mitglied gebunden. [OnboardingService](src/main/java/ch/zhaw/roomies/service/OnboardingService.java) · [MemberService](src/main/java/ch/zhaw/roomies/service/MemberService.java) · [SuperAdminFilter](src/main/java/ch/zhaw/roomies/config/SuperAdminFilter.java) |
+| **Komplexere Datenbankabfragen** | Aufgaben, Einkaufsartikel und Ausgaben werden serverseitig gefiltert und seitenweise geladen. MongoDB-Aggregationen gruppieren Aufgaben und Zahlungsanteile nach Status. Die Finanzübersicht ermittelt gefilterte Seiten und Summen über die passenden Ausgaben und Anteile. Die Summen werden als Rappenwerte ausgegeben. [Chore-Statusaggregation](doc/guides/chore-status-aggregation.md) · [Zahlungsaggregation](doc/guides/expense-share-payment-aggregation.md) · [ExpensePageService](src/main/java/ch/zhaw/roomies/service/ExpensePageService.java) |
+| **Detaillierte Projektdokumentation** | Das Projektboard organisiert die Arbeit nach Iterationen. Die Issues dokumentieren Anforderungen, beispielsweise Pagination, KI-Entwürfe, Wetter und die API-Dokumentation. Die Postman-Beispiele und die Fachnotizen im Repository erläutern, wie man die Funktionen aufrufen und prüfen kann. [Projektboard und Backlog](https://github.com/users/blobyT1/projects/4) · [Pagination #79](https://github.com/blobyT1/roomies/issues/79) · [KI-Entwürfe #87](https://github.com/blobyT1/roomies/issues/87) · [Wetter #88](https://github.com/blobyT1/roomies/issues/88) · [Postman #90](https://github.com/blobyT1/roomies/issues/90) |
 
-Pro Instanz speichern zwei In-Memory-Caches jeweils bis zu 128 erfolgreiche Orts- bzw. Wetterantworten. Gleichzeitige Aufrufe mit demselben Schlüssel teilen sich den laufenden Abruf. Ein Wechsel des Haushaltsorts verwendet den neuen Ort. Nach lokalem Mitternacht verlangt die nächste Anfrage eine neue Prognose. Fehler werden beim nächsten Versuch erneut geprüft.
+# Fazit
 
-Die Haushaltstipps folgen festen Regeln. Bei Gewitter, Wind ab 40 km/h oder Böen ab 60 km/h hat das Sichern loser Gegenstände Vorrang. Danach folgen Hinweise zu Schnee und zu Arbeiten drinnen bei Regen, ab 60 % Niederschlagswahrscheinlichkeit oder ab 1 mm Niederschlag. Bei unter 30 % und unter 1 mm, Wind unter 25 km/h und Böen unter 40 km/h kommen je nach Temperatur Wäsche trocknen (ab 18 °C), lüften (ab 10 °C) oder Arbeiten draussen infrage. Fehlen die relevanten Werte, erscheint ein allgemeiner Planungshinweis. Die Tipps sind informelle Haushaltsempfehlungen.
+Roomies führt die Koordination von Aufgaben, Einkäufen und Ausgaben in einer WG zusammen. Beim Umsetzen zeigte sich, wie eng die Alltagssicht mit den Berechtigungen und dem Datenmodell zusammenhängt. Eine bezahlte Ausgabe muss beispielsweise in einzelne Anteile zerlegt werden, damit klar ist, wessen Zahlung bestätigt wurde. Dieselbe Zuordnung ermöglicht eine nachvollziehbare Punktebuchung und schützt die Daten vor Zugriffen aus anderen WGs.
 
-### Lokal prüfen
+Der Roomie Score ist durch die Abrechnung der Einzelbeiträge konkret nutzbar. Die KI ergänzt die manuelle Bedienung bei klar abgegrenzten Fragen und Entwürfen. So kann die Anwendung mit einfachen Formularen eingesetzt werden und zusätzlich dort Zeit sparen, wo Informationen aus mehreren Listen zusammenkommen oder Angaben aus einem Satz übernommen werden sollen.
 
-Importiere [die Wetter-Collection](doc/weather.postman_collection.json). Rufe zuerst die Ortssuche für Winterthur auf und übernimm Breiten- und Längengrad in `latitude` und `longitude`. Prüfe danach den Forecast-Request und den Roomies-Request mit einem Auth0-Access-Token im lokalen Postman-Environment. REAL läuft lokal auf `8081`, DEMO auf `8080`. Nutze die `id` aus `GET /api/households` des jeweiligen Backends.
+## Stand der Implementation
 
-| Roomies-Request | Erwartetes Ergebnis |
+Der aktuelle Stand deckt Anmeldung, WG-Gründung, Beitritt und Mitgliederverwaltung, Aufgaben und Rotation, Einkauf, Ausgabenaufteilung und Zahlungsbestätigung ab. Dashboard, persönliche Monatsziele, Roomie Score mit Rangliste und Einzelbuchungen, Wetter und KI-Assistenz ergänzen den WG-Alltag. Die Einrichtung für lokale Entwicklung und Azure, die automatisierten Tests und die Postman-Collection sind im Repository dokumentiert.
+
+Die früh im Projekt skizzierten freiwilligen Community Points, Streaks, Achievements und das KI-Setup einer vollständigen WG bleiben mögliche Erweiterungen. Für die Weiterentwicklung sind die folgenden Schritte sinnvoll. Der Stand der Arbeitspakete steht im Projektboard. [Projektboard und Backlog](https://github.com/users/blobyT1/projects/4) · [GitHub-Issues](https://github.com/blobyT1/roomies/issues)
+
+| Nächster Schritt | Was überprüft oder entschieden werden soll |
 | --- | --- |
-| REAL mit aktiver Mitgliedschaft, bekannter Ort | `200` mit fünf lokalen Kalendertagen |
-| REAL mit fremder WG oder inaktivem Member | `403` |
-| DEMO mit autorisiertem Demo-Subject | `200` für eine Demo-WG mit bekanntem Ort |
-| Haushalt mit unbekanntem Ort in lokalen Testdaten | `422` |
-| Fehlender Bearer-Token | `401` |
-| Lokal unerreichbarer Provider, z. B. Forecast-URL `http://127.0.0.1:1` und neu gestartetes Backend | `503` |
-
-Die Gratis-API ist für nichtkommerzielle Nutzung vorgesehen und laut Anbieter auf 600 Abrufe pro Minute, 5'000 pro Stunde, 10'000 pro Tag und 300'000 pro Monat begrenzt. Roomies zeigt [Open-Meteo](https://open-meteo.com/), [GeoNames](https://www.geonames.org/) und [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) in beiden Wetteransichten an. Siehe [Open-Meteo Nutzungsbedingungen](https://open-meteo.com/en/terms) und [Tarifübersicht](https://open-meteo.com/en/pricing).
-
-Azure kann die bestehenden Deployments für beide Backends und das Frontend mit den Standardwerten verwenden. Erforderlich ist HTTPS-Zugriff der Backends auf beide Open-Meteo-Hosts. API-Schlüssel und zusätzliche Azure-Ressourcen sind für die Gratis-API nicht erforderlich. Die Caches starten mit jeder Backend-Instanz leer.
-
-## Tests und Code Coverage
-
-`mvnw.cmd clean verify` (Windows) oder `./mvnw clean verify` (Linux/macOS)
-führt die Backend-Tests aus. JaCoCo erstellt den HTML-, XML- und CSV-Report
-unter `target/site/jacoco/`. Von Lombok generierte Methoden werden bei der
-Coverage-Berechnung automatisch herausgefiltert.
-
-In GitHub Actions stehen `surefire-reports` und `jacoco-report` unter
-**Artifacts** des jeweiligen Laufs bereit. Nach erfolgreicher CI auf `main`
-aktualisiert der Bot die Badges bei geänderten Werten. **Tests** zeigt die
-Anzahl bestandener Tests, **Coverage** die Zeilenabdeckung und **Branches**
-die Abdeckung der Codeverzweigungen. Die Badges zeigen die zuletzt
-veröffentlichten erfolgreichen Messwerte. Der aktuelle Build-Status steht im
-jeweiligen Actions-Lauf.
-
-### JaCoCo-Report für Moodle
-
-1. Führe Maven wie oben beschrieben mit `clean verify` aus.
-2. Öffne `target/site/jacoco/index.html` im Browser und prüfe die Abdeckung.
-3. Archiviere den unveränderten Ordner `target/site/jacoco/` als `jacoco.zip`.
-   Unter Windows erstellt dieser PowerShell-Befehl das ZIP im Build-Ordner.
-
-   ```powershell
-   Compress-Archive -LiteralPath target/site/jacoco -DestinationPath target/jacoco.zip -Force
-   ```
-
-4. Lade `jacoco.zip` in Moodle hoch. Das Archiv enthält den Ordner `jacoco`
-   mit allen Reportdateien.
-
-## Backend mit Docker
-
-Starte Docker Desktop mit Linux-Containern und öffne PowerShell im Backend-Ordner.
-Für den Start brauchst du die [lokale REAL-/DEMO-Konfiguration](doc/demo-real-environments.md)
-und eine erreichbare MongoDB-Instanz. Verwende in den `.env`-Dateien das Format
-`KEY=value`. Entferne bei einer umschlossenen `MONGODB_URI` die äusseren
-Anführungszeichen, da Docker sie beim Einlesen als Teil des Werts behandelt.
-
-```powershell
-docker build -t roomies-backend:local .
-
-docker run -d --name roomies-demo -p 127.0.0.1:8080:8080 --env-file .env --env-file .env.demo --env SERVER_PORT=8080 roomies-backend:local
-docker run -d --name roomies-real -p 127.0.0.1:8081:8080 --env-file .env --env-file .env.real --env SERVER_PORT=8080 roomies-backend:local
-```
-
-Beide Container verwenden dasselbe Image und sind gleichzeitig über
-`localhost:8080` (DEMO) und `localhost:8081` (REAL) erreichbar. Im Container
-lauscht Spring Boot jeweils auf Port 8080. Falls dort lokal bereits eine
-Roomies-Instanz einen Host-Port belegt, stoppe diese vor dem Start.
-
-| Runtime-Variable | DEMO | REAL |
-| --- | --- | --- |
-| `ROOMIES_MODE` | `DEMO` | `REAL` |
-| `ROOMIES_DB_NAME` | `Roomies` | `RoomiesReal` |
-| `ROOMIES_DEMO_SUB` | Eigene vollständige Auth0-User-ID | Optional |
-| `MONGODB_URI`, `AUTH0_DOMAIN`, `AUTH0_AUDIENCE` | Aus `.env` | Aus `.env` |
-| `SERVER_PORT` | `8080` im Container | `8080` im Container |
-
-`ROOMIES_CHORE_ROTATION_SCHEDULING_ENABLED` ist optional und standardmässig
-aktiv. Für einen lokalen Start ohne automatische Verarbeitung kannst du
-`--env ROOMIES_CHORE_ROTATION_SCHEDULING_ENABLED=false` ergänzen.
-Speichergrenzen lassen sich zur Laufzeit mit `--memory` und JVM-Optionen über
-`JAVA_TOOL_OPTIONS` setzen. Das Image verwendet `Europe/Zurich` als
-Standardzeitzone für die Umrechnung bestehender MongoDB-Datumswerte.
-
-```powershell
-docker run --rm --entrypoint java roomies-backend:local -version
-docker run --rm --entrypoint sh roomies-backend:local -c 'test -r /app/app.jar && id'
-docker logs roomies-demo
-docker logs roomies-real
-docker port roomies-demo 8080
-docker port roomies-real 8080
-curl.exe -i http://localhost:8080/api/households
-curl.exe -i http://localhost:8081/api/onboarding/memberships
-docker stop roomies-demo roomies-real
-docker rm roomies-demo roomies-real
-```
-
-Beide API-Aufrufe sollen ohne Access-Token HTTP 401 liefern. Eine falsche
-Modus-/Datenbankkombination lässt sich mit einem absichtlich ungültigen Start
-prüfen. Dieser Befehl benutzt eine lokale Test-URI im Container.
-
-```powershell
-docker run --rm --env MONGODB_URI=mongodb://127.0.0.1:1/?serverSelectionTimeoutMS=500 --env AUTH0_DOMAIN=roomies-test.invalid --env AUTH0_AUDIENCE=https://api.roomies.example --env ROOMIES_MODE=DEMO --env ROOMIES_DB_NAME=RoomiesReal roomies-backend:local
-```
-
-Der Start muss mit `ROOMIES_DB_NAME does not match ROOMIES_MODE` abbrechen.
-
-## REAL-Backend auf Azure bereitstellen
-
-1. Erstelle im Azure-Portal die Ressourcengruppe `roomies` und darin den
-   Linux App Service Plan `roomies-f1` in **Austria East** mit Tarif
-   **F1 (Free)**. Erstelle im selben Plan die Web App `roomies-real-backend`
-   mit **Publish: Container** und deaktivierter Sidecar-Unterstützung.
-   Falls Azure beim Erstellen bereits ein Image verlangt, wähle das
-   Quickstart-Image aus dem Portal. Der erste Workflow-Lauf setzt das Roomies-Image.
-   Prüfe die Verfügbarkeit von **F1** in **Austria East** für dein Abonnement.
-2. Aktiviere in der Web App unter **Konfiguration → Allgemeine Einstellungen**
-   **SCM Basic Auth Publishing Credentials**. Setze die App-Einstellungen
-   unten und speichere sie. Lade danach unter **Übersicht** das
-   Veröffentlichungsprofil herunter.
-3. Lege im Backend-Repository auf GitHub unter **Settings → Secrets and
-   variables → Actions → New repository secret** diese beiden Secrets an.
-
-   | Secret | Wert |
-   | --- | --- |
-   | `AZURE_WEBAPP_NAME` | `roomies-real-backend` |
-   | `AZURE_WEBAPP_PUBLISH_PROFILE` | Vollständiger XML-Inhalt der heruntergeladenen Datei |
-
-### Azure-App-Einstellungen und GHCR-Zugriff
-
-Trage die Werte im Azure-Portal unter **Web App → Einstellungen →
-Umgebungsvariablen → App-Einstellungen** ein und speichere sie.
-
-| Einstellung | Wert |
-| --- | --- |
-| `ROOMIES_MODE` | `REAL` |
-| `ROOMIES_DB_NAME` | `RoomiesReal` |
-| `MONGODB_URI` | Bestehende MongoDB-Atlas-URI ohne umschliessende Anführungszeichen |
-| `AUTH0_DOMAIN` | Bestehender Auth0-Hostname ohne `https://` und ohne abschliessenden Schrägstrich |
-| `AUTH0_AUDIENCE` | Bestehende API-Audience, `https://api.roomies.example` |
-| `WEBSITES_PORT` | `8080`, passend zum Standardport des Backends |
-| `WEBSITE_WEBDEPLOY_USE_SCM` | `true` für das Linux-Veröffentlichungsprofil |
-
-Bei einem privaten GHCR-Paket benötigt Azure zusätzlich die folgenden
-App-Einstellungen. Erstelle den Personal Access Token (classic) mit
-`read:packages` für ein GitHub-Konto mit Lesezugriff auf das Paket.
-
-| Einstellung | Wert |
-| --- | --- |
-| `DOCKER_REGISTRY_SERVER_URL` | `https://ghcr.io` |
-| `DOCKER_REGISTRY_SERVER_USERNAME` | GitHub-Benutzername des Token-Inhabers |
-| `DOCKER_REGISTRY_SERVER_PASSWORD` | Personal Access Token (classic) |
-
-GitHub Actions verwendet zum Pushen das automatisch bereitgestellte
-`GITHUB_TOKEN`. Der persönliche GHCR-Token dient dem späteren Pull durch App Service.
-
-### Deployment starten und prüfen
-
-Sobald die Workflow-Datei im Standardbranch liegt, wähle auf GitHub
-**Actions → Deploy Roomies REAL to Azure App Service → Run workflow** und den
-gewünschten Branch. Der Workflow veröffentlicht das Image als
-`ghcr.io/blobyt1/roomies:<commit-sha>` und setzt denselben Tag in der Web App.
-Öffne den Lauf unter **Actions**, um den Build, den GHCR-Push und den
-Deployment-Schritt einzusehen.
-
-Aktiviere bei Bedarf im Azure-Portal **App Service logs** für das Dateisystem.
-Prüfe den Image-Pull unter **Deployment Center → Logs** und den Anwendungsstart
-unter **Monitoring → Log stream**. Bei einem Pull-Fehler prüfe den Image-Tag
-und den Lesezugriff des Registry-Kontos. Bei einem Startfehler prüfe
-Datenbankzuordnung, Atlas-Erreichbarkeit und Port 8080. Bei JWT-Fehlern prüfe
-Auth0-Hostname und Audience. Ein Aufruf von `/api/onboarding/memberships` auf
-der Web-App-Adresse soll ohne Token HTTP 401 liefern.
-
-Wenn F1 die App wegen Inaktivität entlädt, pausieren geplante
-ChoreRotations bis zum nächsten Start.
-
-## DEMO-Backend auf Azure bereitstellen
-
-Verwende die Web App `roomies-demo-backend` in der Ressourcengruppe `roomies`
-und im bestehenden Linux-App-Service-Plan **F1 (Free)** in **Austria East**.
-Die App verwendet den klassischen Container-Modus mit Port 8080.
-
-Trage unter **Web App → Einstellungen → Umgebungsvariablen → App-Einstellungen**
-die DEMO-Werte ein und speichere sie.
-
-| Einstellung | Wert |
-| --- | --- |
-| `ROOMIES_MODE` | `DEMO` |
-| `ROOMIES_DB_NAME` | `Roomies` |
-| `ROOMIES_DEMO_SUB` | Vollständiger, bereits autorisierter Auth0-Subject aus der lokalen DEMO-Konfiguration |
-| `MONGODB_URI` | Bestehende MongoDB-Atlas-URI ohne umschliessende Anführungszeichen |
-| `AUTH0_DOMAIN`, `AUTH0_AUDIENCE` | Bestehender Auth0-Hostname und bestehende API-Audience |
-| `WEBSITES_PORT` | `8080` |
-| `WEBSITE_WEBDEPLOY_USE_SCM` | `true` |
-
-Verwende bei privatem Paket die oben beschriebenen
-[GHCR-App-Einstellungen](#azure-app-einstellungen-und-ghcr-zugriff).
-Der dort hinterlegte PAT benötigt Lesezugriff auf das DEMO-Paket.
-
-Aktiviere **SCM Basic Auth Publishing Credentials** an der DEMO-Web-App und
-lade unter **Übersicht** ihr Veröffentlichungsprofil herunter. Hinterlege im
-GitHub-Repository unter **Settings → Secrets and variables → Actions**
-folgende Repository-Secrets.
-
-| Secret | Wert |
-| --- | --- |
-| `AZURE_DEMO_WEBAPP_NAME` | `roomies-demo-backend` |
-| `AZURE_DEMO_WEBAPP_PUBLISH_PROFILE` | Vollständiger XML-Inhalt von `roomies-demo-backend.PublishSettings` |
-
-Sobald der Workflow im Standardbranch liegt, wähle auf GitHub **Actions →
-Deploy Roomies DEMO to Azure App Service → Run workflow**. Der Workflow prüft
-den Zielnamen und das Profil vor dem Build. Er baut das bestehende Dockerfile
-und veröffentlicht `ghcr.io/blobyt1/roomies-demo:<commit-sha>`. Das separate
-DEMO-Paket schützt die von REAL verwendeten Tags vor Überschreiben.
-Prüfe den Lauf unter **Actions** und bei Bedarf den **Log stream** der DEMO-App.
+| **Kernabläufe mit WG-Mitgliedern evaluieren** | In einem geführten Test den Beitritt, eine Rotationsaufgabe, einen Einkauf und eine aufgeteilte Ausgabe beobachten. Rückfragen und Abbrüche mit den KPI-Hypothesen abgleichen. |
+| **Browserabläufe absichern** | Rollenwechsel, den eigenen Zahlungsanteil und den Weg vom KI-Entwurf bis zum Speichern als zusammenhängende Browserabläufe überprüfen. Die vorhandenen Backend- und Frontend-HTTP-Tests bilden die Grundlage. |
+| **Score und Motivation anhand von Rückmeldungen weiterentwickeln** | Ermitteln, ob persönliche Ziele und Einzelbuchungen helfen und welche weiteren Beiträge messbar abgebildet werden könnten. Freiwillige Beiträge oder zusätzliche Auszeichnungen erst auf Basis klarer Regeln ergänzen. |
+| **Grösseres KI-Onboarding prüfen** | Entscheiden, ob ein gemeinsamer WG-Entwurf einen relevanten Zeitgewinn gegenüber dem bestehenden Onboarding und bestätigten Einzeleinträgen bietet. Ein solcher Entwurf müsste jede Änderung transparent zur Prüfung vorlegen. |
