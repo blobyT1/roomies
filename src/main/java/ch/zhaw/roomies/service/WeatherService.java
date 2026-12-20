@@ -75,23 +75,21 @@ public class WeatherService {
     }
 
     private Result resolve(Place place) {
-        String term = place.postal() == null ? place.name() : place.postal();
-        GeocodingResponseDTO response = fetch(geocoding, uri -> uri.path("/v1/search")
-                .queryParam("name", "{term}").queryParam("count", 10).queryParam("language", "en")
-                .queryParam("format", "json").queryParam("countryCode", place.country()).build(term),
-                GeocodingResponseDTO.class);
-        if (Boolean.TRUE.equals(response.error()) || (response.results() == null && response.generationTime() == null)) {
-            throw unavailable();
+        Place lookup = place;
+        List<Result> candidates = search(lookup);
+        if (candidates.isEmpty() && lookup.postal() != null && lookup.name() != null) {
+            lookup = new Place(place.country(), null, place.name());
+            candidates = search(lookup);
         }
         List<Result> matches = new ArrayList<>();
-        for (Result candidate : response.results() == null ? List.<Result>of() : response.results()) {
+        for (Result candidate : candidates) {
             if (candidate == null || candidate.name() == null || candidate.name().isBlank()
                     || candidate.countryCode() == null) throw unavailable();
-            if (!place.country().equals(candidate.countryCode())) continue;
-            if (place.name() != null && !place.name().equals(nameKey(candidate.name()))) continue;
+            if (!lookup.country().equals(candidate.countryCode())) continue;
+            if (lookup.name() != null && !lookup.name().equals(nameKey(candidate.name()))) continue;
             // The API accepts an exact postal code as the search term. Cross-check explicit codes when supplied.
-            if (place.postal() != null && candidate.postcodes() != null
-                    && !candidate.postcodes().contains(place.postal())) continue;
+            if (lookup.postal() != null && candidate.postcodes() != null
+                    && !candidate.postcodes().contains(lookup.postal())) continue;
 
             if (!validCoordinate(candidate.latitude(), 90) || !validCoordinate(candidate.longitude(), 180)
                     || candidate.country() == null || candidate.country().isBlank()) throw unavailable();
@@ -100,10 +98,29 @@ public class WeatherService {
         }
         if (matches.isEmpty()) throw invalidLocation();
         if (matches.size() > 1) {
+            if (lookup.postal() == null) {
+                // GeoNames can return facilities with the same name as a populated place.
+                List<Result> populatedPlaces = matches.stream()
+                        .filter(candidate -> candidate.featureCode() != null && candidate.featureCode().startsWith("PPL"))
+                        .toList();
+                if (populatedPlaces.size() == 1) return populatedPlaces.getFirst();
+            }
             throw new WeatherException(HttpStatus.UNPROCESSABLE_CONTENT, "LOCATION_AMBIGUOUS",
                     "Der Haushaltsort ist mehrdeutig. Gib die Schweizer Postleitzahl und den Ortsnamen an.");
         }
         return matches.getFirst();
+    }
+
+    private List<Result> search(Place place) {
+        String term = place.postal() == null ? place.name() : place.postal();
+        GeocodingResponseDTO response = fetch(geocoding, uri -> uri.path("/v1/search")
+                .queryParam("name", "{term}").queryParam("count", 10).queryParam("language", "en")
+                .queryParam("format", "json").queryParam("countryCode", place.country()).build(term),
+                GeocodingResponseDTO.class);
+        if (Boolean.TRUE.equals(response.error()) || (response.results() == null && response.generationTime() == null)) {
+            throw unavailable();
+        }
+        return response.results() == null ? List.of() : response.results();
     }
 
     private boolean sameLocation(Result a, Result b) {
