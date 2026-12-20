@@ -4,6 +4,7 @@ import static org.springframework.security.web.servlet.util.matcher.PathPatternR
 
 import jakarta.servlet.DispatcherType;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -15,16 +16,23 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
+
+import ch.zhaw.roomies.repository.MemberRepository;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfiguration {
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, RoomiesEnvironment environment) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, RoomiesEnvironment environment,
+            ObjectProvider<MemberRepository> members) throws Exception {
         AuthorizationManager<RequestAuthorizationContext> verifiedUser = (authentication, context) ->
                 new AuthorizationDecision(authentication.get() instanceof JwtAuthenticationToken jwt
                         && jwt.isAuthenticated() && environment.allowsSubject(jwt.getToken().getSubject()));
+        AuthorizationManager<RequestAuthorizationContext> superAdmin = (authentication, context) ->
+                new AuthorizationDecision(authentication.get() instanceof JwtAuthenticationToken jwt
+                        && jwt.isAuthenticated() && environment.isSuperAdmin(jwt.getToken().getSubject()));
 
         http
                 // API credentials are Bearer headers, not automatically submitted cookies.
@@ -34,6 +42,10 @@ public class SecurityConfiguration {
                     // The original request has already passed authorization on error dispatch.
                     authorize.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
                     if ("REAL".equals(environment.getMode())) {
+                        authorize.requestMatchers(
+                                pathPattern(HttpMethod.GET, "/api/super-admin/households"),
+                                pathPattern(HttpMethod.GET, "/api/super-admin/households/{id}/members"))
+                                .access(superAdmin);
                         authorize.requestMatchers(
                                 pathPattern(HttpMethod.POST, "/api/onboarding/households"),
                                 pathPattern(HttpMethod.POST, "/api/onboarding/join"),
@@ -77,12 +89,13 @@ public class SecurityConfiguration {
                                 .access(verifiedUser);
                         authorize.anyRequest().denyAll();
                     } else {
-                        authorize.requestMatchers(pathPattern("/api/onboarding/**"),
+                        authorize.requestMatchers(pathPattern("/api/onboarding/**"), pathPattern("/api/super-admin/**"),
                                 pathPattern(HttpMethod.PUT, "/api/members/{id}/deactivate")).denyAll();
                         authorize.anyRequest().access(verifiedUser);
                     }
                 })
-                .oauth2ResourceServer(resourceServer -> resourceServer.jwt(Customizer.withDefaults()));
+                .oauth2ResourceServer(resourceServer -> resourceServer.jwt(Customizer.withDefaults()))
+                .addFilterAfter(new SuperAdminFilter(environment, members), AuthorizationFilter.class);
         return http.build();
     }
 }

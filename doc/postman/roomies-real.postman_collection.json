@@ -1,0 +1,4111 @@
+{
+  "info": {
+    "name": "Roomies REAL",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Roomies-Backend im Modus **REAL**. Basis-URL lokal `http://localhost:8081`. Setze `accessToken` als lokalen Environment-Wert. Die Angaben in den Antworten sind fiktive Beispiele.\n\nStandardanfragen verwenden die aktive WG-Mitgliedschaft. Der optionale Header `X-Roomies-Acting-Member` gilt nur für das freigegebene Super-Admin-Konto.\n\nOhne gültigen Bearer-Token antwortet die API mit `401`. Ein gültiger Token ohne die erforderliche Berechtigung ergibt `403`. Optionale Filter lassen sich unter **Params** aktivieren."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081",
+      "description": "Lokales REAL-Backend.",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "description": "Gültigen Auth0-Access-Token als lokalen Wert im Postman-Environment setzen.",
+      "type": "string"
+    },
+    {
+      "key": "householdId",
+      "value": "",
+      "description": "ID des ausgewählten Haushalts.",
+      "type": "string"
+    },
+    {
+      "key": "memberId",
+      "value": "",
+      "description": "ID des handelnden Mitglieds für die Request-Beispiele.",
+      "type": "string"
+    },
+    {
+      "key": "secondMemberId",
+      "value": "",
+      "description": "ID eines weiteren Mitglieds aus derselben WG.",
+      "type": "string"
+    },
+    {
+      "key": "choreId",
+      "value": "",
+      "description": "ID eines Chores.",
+      "type": "string"
+    },
+    {
+      "key": "shoppingItemId",
+      "value": "",
+      "description": "ID eines Einkaufs.",
+      "type": "string"
+    },
+    {
+      "key": "expenseId",
+      "value": "",
+      "description": "ID einer Ausgabe.",
+      "type": "string"
+    },
+    {
+      "key": "expenseShareId",
+      "value": "",
+      "description": "ID eines Ausgabenanteils.",
+      "type": "string"
+    },
+    {
+      "key": "householdName",
+      "value": "Postman Test-WG",
+      "description": "Beispielname für eine neue WG.",
+      "type": "string"
+    },
+    {
+      "key": "memberName",
+      "value": "Lina Beispiel",
+      "description": "Beispielname für ein Mitglied.",
+      "type": "string"
+    },
+    {
+      "key": "memberEmail",
+      "value": "lina@example.org",
+      "description": "Beispieladresse für ein Mitglied.",
+      "type": "string"
+    },
+    {
+      "key": "expenseDate",
+      "value": "2026-12-17",
+      "description": "Datum im Format YYYY-MM-DD.",
+      "type": "string"
+    },
+    {
+      "key": "deadline",
+      "value": "2026-12-20",
+      "description": "Frist im Format YYYY-MM-DD.",
+      "type": "string"
+    },
+    {
+      "key": "month",
+      "value": "2026-12",
+      "description": "Optionaler Abrechnungsmonat (YYYY-MM).",
+      "type": "string"
+    },
+    {
+      "key": "conversationId",
+      "value": "66e531a9-ba2a-4a7f-8b7c-d8bf61ca7700",
+      "description": "UUID der KI-Unterhaltung.",
+      "type": "string"
+    },
+    {
+      "key": "joinCode",
+      "value": "",
+      "description": "Gültiger Einladungscode der Ziel-WG.",
+      "type": "string"
+    },
+    {
+      "key": "actingMemberId",
+      "value": "",
+      "description": "Aktive Mitglieder-ID für den optionalen Super-Admin-Header.",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Zugriff prüfen",
+      "description": "Zwei lokale Prüfungen für die Auth0-Sperre ohne echte Tokens.",
+      "item": [
+        {
+          "name": "Ohne Token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/households",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "households"
+              ]
+            },
+            "description": "Prüft, dass die API Anfragen ohne Anmeldung ablehnt.\n\n**Zugriff** · Ohne Authorization-Header.\n\n**Antwort** · `401 Unauthorized`.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/households",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "households"
+                  ]
+                },
+                "description": "Prüft, dass die API Anfragen ohne Anmeldung ablehnt.\n\n**Zugriff** · Ohne Authorization-Header.\n\n**Antwort** · `401 Unauthorized`.",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Mit ungültigem Token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/households",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "households"
+              ]
+            },
+            "description": "Prüft, dass die API einen ungültigen Bearer-Token ablehnt.\n\n**Zugriff** · Absichtlich ungültiger Testwert.\n\n**Antwort** · `401 Unauthorized`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "invalid-postman-test-token",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/households",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "households"
+                  ]
+                },
+                "description": "Prüft, dass die API einen ungültigen Bearer-Token ablehnt.\n\n**Zugriff** · Absichtlich ungültiger Testwert.\n\n**Antwort** · `401 Unauthorized`.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "invalid-postman-test-token",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Haushalte",
+      "description": "Eigene Haushalte. Die Gründung erfolgt über den Ordner Onboarding.",
+      "item": [
+        {
+          "name": "Haushalte auflisten",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/households",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "households"
+              ]
+            },
+            "description": "Liefert zugängliche Haushalte. Ohne Filter bleiben die Ergebnisse auf eigene aktive Mitgliedschaften begrenzt. Im Super-Admin-Kontext gilt die ausgewählte WG.\n\n**Zugriff** · Gültiger Auth0-Access-Token für REAL.\n\n**Antwort** · `200` mit einer Liste. `id` ist die Haushalts-ID."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/households",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "households"
+                  ]
+                },
+                "description": "Liefert zugängliche Haushalte. Ohne Filter bleiben die Ergebnisse auf eigene aktive Mitgliedschaften begrenzt. Im Super-Admin-Kontext gilt die ausgewählte WG.\n\n**Zugriff** · Gültiger Auth0-Access-Token für REAL.\n\n**Antwort** · `200` mit einer Liste. `id` ist die Haushalts-ID."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": \"00000000000000000000000b\",\n    \"name\": \"Postman Test-WG\",\n    \"address\": \"Beispielstrasse 10\",\n    \"place\": \"Winterthur\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Haushalt abrufen",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/households/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "households",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{householdId}}",
+                  "description": "ID des Haushalts aus der Haushaltsliste."
+                }
+              ]
+            },
+            "description": "Liefert Name, Adresse und Ort eines Haushalts.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit dem Haushalt.\n\n**Fehler** · `404` für eine fehlende ID, in REAL `403` ausserhalb des Zugriffs."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/households/:id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "households",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{householdId}}",
+                      "description": "ID des Haushalts aus der Haushaltsliste."
+                    }
+                  ]
+                },
+                "description": "Liefert Name, Adresse und Ort eines Haushalts.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit dem Haushalt.\n\n**Fehler** · `404` für eine fehlende ID, in REAL `403` ausserhalb des Zugriffs."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"00000000000000000000000b\",\n  \"name\": \"Postman Test-WG\",\n  \"address\": \"Beispielstrasse 10\",\n  \"place\": \"Winterthur\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mitglieder",
+      "description": "Mitglieder der eigenen WG. Einladungen laufen über Onboarding.",
+      "item": [
+        {
+          "name": "Mitglieder auflisten",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/members",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "members"
+              ],
+              "query": [
+                {
+                  "key": "householdId",
+                  "value": "{{householdId}}",
+                  "description": "Optional. ID des Haushalts.",
+                  "disabled": true
+                },
+                {
+                  "key": "role",
+                  "value": "MEMBER",
+                  "description": "Optional. Rolle `ADMIN` oder `MEMBER`.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Listet Mitglieder. Ohne Filter bleiben die Ergebnisse auf eigene aktive Mitgliedschaften begrenzt. Im Super-Admin-Kontext gilt die ausgewählte WG.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit einer Liste. `id` ist die Mitglieder-ID.\n\n**Fehler** · `400` für eine unbekannte Rolle, in REAL `403` für eine fremde WG."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/members",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "members"
+                  ],
+                  "query": [
+                    {
+                      "key": "householdId",
+                      "value": "{{householdId}}",
+                      "description": "Optional. ID des Haushalts.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "role",
+                      "value": "MEMBER",
+                      "description": "Optional. Rolle `ADMIN` oder `MEMBER`.",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Listet Mitglieder. Ohne Filter bleiben die Ergebnisse auf eigene aktive Mitgliedschaften begrenzt. Im Super-Admin-Kontext gilt die ausgewählte WG.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit einer Liste. `id` ist die Mitglieder-ID.\n\n**Fehler** · `400` für eine unbekannte Rolle, in REAL `403` für eine fremde WG."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": \"00000000000000000000000c\",\n    \"name\": \"Lina Beispiel\",\n    \"email\": \"lina@example.org\",\n    \"role\": \"MEMBER\",\n    \"householdId\": \"00000000000000000000000b\",\n    \"auth0UserId\": null,\n    \"status\": \"ACTIVE\",\n    \"leftAt\": null\n  },\n  {\n    \"id\": \"00000000000000000000000d\",\n    \"name\": \"Noah Beispiel\",\n    \"email\": \"noah@example.org\",\n    \"role\": \"MEMBER\",\n    \"householdId\": \"00000000000000000000000b\",\n    \"auth0UserId\": null,\n    \"status\": \"ACTIVE\",\n    \"leftAt\": null\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Mitglied abrufen",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/members/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "members",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{memberId}}",
+                  "description": "Mitglieder-ID aus der Mitgliederliste."
+                }
+              ]
+            },
+            "description": "Liefert ein Mitglied per ID.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit Rolle und Mitgliedschaftsstatus.\n\n**Fehler** · `404` wenn das Mitglied fehlt, in REAL `403` für eine fremde WG."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/members/:id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "members",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{memberId}}",
+                      "description": "Mitglieder-ID aus der Mitgliederliste."
+                    }
+                  ]
+                },
+                "description": "Liefert ein Mitglied per ID.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit Rolle und Mitgliedschaftsstatus.\n\n**Fehler** · `404` wenn das Mitglied fehlt, in REAL `403` für eine fremde WG."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"00000000000000000000000c\",\n  \"name\": \"Lina Beispiel\",\n  \"email\": \"lina@example.org\",\n  \"role\": \"MEMBER\",\n  \"householdId\": \"00000000000000000000000b\",\n  \"auth0UserId\": null,\n  \"status\": \"ACTIVE\",\n  \"leftAt\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Mitglied deaktivieren",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/members/:id/deactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "members",
+                ":id",
+                "deactivate"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{secondMemberId}}",
+                  "description": "ID eines anderen aktiven `MEMBER`-Mitglieds."
+                }
+              ]
+            },
+            "description": "Entzieht einem Mitglied den WG-Zugang. Vorhandene Beiträge und Zahlungsdaten bleiben erhalten.\n\n**Zugriff** · Reguläres aktives `ADMIN`-Mitglied der WG.\n\nKein Request-Body.\n\n**Antwort** · `204` ohne Body.\n\n**Fehler** · `403` bei fehlender Berechtigung, Selbstdeaktivierung, Admin-Ziel oder Super-Admin-Kontext. `404` für fehlendes Mitglied. `409` bei bereits inaktiver Mitgliedschaft."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 204 No Content",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/members/:id/deactivate",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "members",
+                    ":id",
+                    "deactivate"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{secondMemberId}}",
+                      "description": "ID eines anderen aktiven `MEMBER`-Mitglieds."
+                    }
+                  ]
+                },
+                "description": "Entzieht einem Mitglied den WG-Zugang. Vorhandene Beiträge und Zahlungsdaten bleiben erhalten.\n\n**Zugriff** · Reguläres aktives `ADMIN`-Mitglied der WG.\n\nKein Request-Body.\n\n**Antwort** · `204` ohne Body.\n\n**Fehler** · `403` bei fehlender Berechtigung, Selbstdeaktivierung, Admin-Ziel oder Super-Admin-Kontext. `404` für fehlendes Mitglied. `409` bei bereits inaktiver Mitgliedschaft."
+              },
+              "status": "No Content",
+              "code": 204,
+              "header": [],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chores",
+      "item": [
+        {
+          "name": "Chores auflisten",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/chores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chores"
+              ],
+              "query": [
+                {
+                  "key": "householdId",
+                  "value": "{{householdId}}",
+                  "description": "Optional. ID des Haushalts.",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "OPEN",
+                  "description": "Optional. `OPEN`, `ASSIGNED` oder `DONE`.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Listet Chores. Ohne Filter bleiben die Ergebnisse auf eigene aktive Mitgliedschaften begrenzt. Im Super-Admin-Kontext gilt die ausgewählte WG.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit einer Liste.\n\n**Fehler** · `400` bei ungültigem Status, in REAL `403` für eine fremde WG."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/chores",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "chores"
+                  ],
+                  "query": [
+                    {
+                      "key": "householdId",
+                      "value": "{{householdId}}",
+                      "description": "Optional. ID des Haushalts.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "status",
+                      "value": "OPEN",
+                      "description": "Optional. `OPEN`, `ASSIGNED` oder `DONE`.",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Listet Chores. Ohne Filter bleiben die Ergebnisse auf eigene aktive Mitgliedschaften begrenzt. Im Super-Admin-Kontext gilt die ausgewählte WG.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit einer Liste.\n\n**Fehler** · `400` bei ungültigem Status, in REAL `403` für eine fremde WG."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": \"00000000000000000000000e\",\n    \"title\": \"Küche aufräumen\",\n    \"points\": 3,\n    \"deadline\": \"2026-12-20\",\n    \"notes\": \"\",\n    \"status\": \"OPEN\",\n    \"householdId\": \"00000000000000000000000b\",\n    \"assignedMemberId\": null,\n    \"completedAt\": null,\n    \"rotationId\": null\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Chores seitenweise abrufen",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/chores/paged?householdId={{householdId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chores",
+                "paged"
+              ],
+              "query": [
+                {
+                  "key": "householdId",
+                  "value": "{{householdId}}",
+                  "description": "Pflicht. ID des Haushalts."
+                },
+                {
+                  "key": "status",
+                  "value": "OPEN",
+                  "description": "Optional. `OPEN`, `ASSIGNED` oder `DONE`.",
+                  "disabled": true
+                },
+                {
+                  "key": "assignedMemberId",
+                  "value": "{{memberId}}",
+                  "description": "Optional. Nur die eigene oder aktuell gewählte Mitglieder-ID.",
+                  "disabled": true
+                },
+                {
+                  "key": "pageNumber",
+                  "value": "1",
+                  "description": "Optional. Seitennummer ab 1. Standard ist 1.",
+                  "disabled": true
+                },
+                {
+                  "key": "pageSize",
+                  "value": "5",
+                  "description": "Optional. Einträge pro Seite von 1 bis 50. Standard ist 5.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Listet Chores der WG nach Deadline und ID sortiert.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit Seitenobjekt und `content`. `number` in der Antwort beginnt bei 0.\n\n**Fehler** · `400` bei ungültigen Filtern oder Seitengrössen, `403` bei nicht erlaubter Zuordnung."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/chores/paged?householdId={{householdId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "chores",
+                    "paged"
+                  ],
+                  "query": [
+                    {
+                      "key": "householdId",
+                      "value": "{{householdId}}",
+                      "description": "Pflicht. ID des Haushalts."
+                    },
+                    {
+                      "key": "status",
+                      "value": "OPEN",
+                      "description": "Optional. `OPEN`, `ASSIGNED` oder `DONE`.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "assignedMemberId",
+                      "value": "{{memberId}}",
+                      "description": "Optional. Nur die eigene oder aktuell gewählte Mitglieder-ID.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "pageNumber",
+                      "value": "1",
+                      "description": "Optional. Seitennummer ab 1. Standard ist 1.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "pageSize",
+                      "value": "5",
+                      "description": "Optional. Einträge pro Seite von 1 bis 50. Standard ist 5.",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Listet Chores der WG nach Deadline und ID sortiert.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit Seitenobjekt und `content`. `number` in der Antwort beginnt bei 0.\n\n**Fehler** · `400` bei ungültigen Filtern oder Seitengrössen, `403` bei nicht erlaubter Zuordnung."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"content\": [\n    {\n      \"id\": \"00000000000000000000000e\",\n      \"title\": \"Küche aufräumen\",\n      \"points\": 3,\n      \"deadline\": \"2026-12-20\",\n      \"notes\": \"\",\n      \"status\": \"OPEN\",\n      \"householdId\": \"00000000000000000000000b\",\n      \"assignedMemberId\": null,\n      \"completedAt\": null,\n      \"rotationId\": null\n    }\n  ],\n  \"number\": 0,\n  \"size\": 5,\n  \"totalElements\": 1,\n  \"totalPages\": 1,\n  \"numberOfElements\": 1,\n  \"first\": true,\n  \"last\": true,\n  \"empty\": false\n}"
+            }
+          ]
+        },
+        {
+          "name": "Chore erstellen",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/chores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chores"
+              ]
+            },
+            "description": "Erstellt einen offenen Chore in der WG.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n`title`, `householdId`, `deadline` als YYYY-MM-DD und `points` mit `1`, `3`, `5`, `10` oder `15`. `notes` ist optional.\n\n**Antwort** · `201` mit dem Chore. `id` als `choreId` übernehmen.\n\n**Fehler** · `400` bei ungültigen Feldern, `404` bei fehlender WG, in REAL `403` ausserhalb des Zugriffs.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Küche aufräumen\",\n  \"points\": 3,\n  \"deadline\": \"{{deadline}}\",\n  \"householdId\": \"{{householdId}}\",\n  \"notes\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/chores",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "chores"
+                  ]
+                },
+                "description": "Erstellt einen offenen Chore in der WG.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n`title`, `householdId`, `deadline` als YYYY-MM-DD und `points` mit `1`, `3`, `5`, `10` oder `15`. `notes` ist optional.\n\n**Antwort** · `201` mit dem Chore. `id` als `choreId` übernehmen.\n\n**Fehler** · `400` bei ungültigen Feldern, `404` bei fehlender WG, in REAL `403` ausserhalb des Zugriffs.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Küche aufräumen\",\n  \"points\": 3,\n  \"deadline\": \"{{deadline}}\",\n  \"householdId\": \"{{householdId}}\",\n  \"notes\": \"\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"00000000000000000000000e\",\n  \"title\": \"Küche aufräumen\",\n  \"points\": 3,\n  \"deadline\": \"2026-12-20\",\n  \"notes\": \"\",\n  \"status\": \"OPEN\",\n  \"householdId\": \"00000000000000000000000b\",\n  \"assignedMemberId\": null,\n  \"completedAt\": null,\n  \"rotationId\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Chore abrufen",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/chores/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chores",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{choreId}}",
+                  "description": "ID des Chores."
+                }
+              ]
+            },
+            "description": "Liefert einen Chore mit Status und Mitgliederzuordnung.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit dem Chore.\n\n**Fehler** · `404` für einen fehlenden Chore, in REAL `403` für eine fremde WG."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/chores/:id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "chores",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{choreId}}",
+                      "description": "ID des Chores."
+                    }
+                  ]
+                },
+                "description": "Liefert einen Chore mit Status und Mitgliederzuordnung.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit dem Chore.\n\n**Fehler** · `404` für einen fehlenden Chore, in REAL `403` für eine fremde WG."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"00000000000000000000000e\",\n  \"title\": \"Küche aufräumen\",\n  \"points\": 3,\n  \"deadline\": \"2026-12-20\",\n  \"notes\": \"\",\n  \"status\": \"ASSIGNED\",\n  \"householdId\": \"00000000000000000000000b\",\n  \"assignedMemberId\": \"00000000000000000000000c\",\n  \"completedAt\": null,\n  \"rotationId\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Chore zuweisen",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/chores/:id/assign?memberId={{memberId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chores",
+                ":id",
+                "assign"
+              ],
+              "query": [
+                {
+                  "key": "memberId",
+                  "value": "{{memberId}}",
+                  "description": "Pflicht. Aktives Mitglied derselben WG."
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{choreId}}",
+                  "description": "ID eines offenen Chores."
+                }
+              ]
+            },
+            "description": "Weist einen offenen Chore einem Mitglied zu.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\nKein Request-Body.\n\n**Antwort** · `200` mit Status `ASSIGNED`.\n\n**Fehler** · `400` für nicht zuweisbaren Chore, `404` bei fehlender Ressource, in REAL `403` bei Zugriffsverletzung."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/chores/:id/assign?memberId={{memberId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "chores",
+                    ":id",
+                    "assign"
+                  ],
+                  "query": [
+                    {
+                      "key": "memberId",
+                      "value": "{{memberId}}",
+                      "description": "Pflicht. Aktives Mitglied derselben WG."
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{choreId}}",
+                      "description": "ID eines offenen Chores."
+                    }
+                  ]
+                },
+                "description": "Weist einen offenen Chore einem Mitglied zu.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\nKein Request-Body.\n\n**Antwort** · `200` mit Status `ASSIGNED`.\n\n**Fehler** · `400` für nicht zuweisbaren Chore, `404` bei fehlender Ressource, in REAL `403` bei Zugriffsverletzung."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"00000000000000000000000e\",\n  \"title\": \"Küche aufräumen\",\n  \"points\": 3,\n  \"deadline\": \"2026-12-20\",\n  \"notes\": \"\",\n  \"status\": \"ASSIGNED\",\n  \"householdId\": \"00000000000000000000000b\",\n  \"assignedMemberId\": \"00000000000000000000000c\",\n  \"completedAt\": null,\n  \"rotationId\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Chore abschliessen",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/chores/:id/complete?memberId={{memberId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chores",
+                ":id",
+                "complete"
+              ],
+              "query": [
+                {
+                  "key": "memberId",
+                  "value": "{{memberId}}",
+                  "description": "Pflicht. Eigene oder aktuell gewählte zugewiesene Mitglieder-ID."
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{choreId}}",
+                  "description": "ID des zugewiesenen Chores."
+                }
+              ]
+            },
+            "description": "Schliesst einen zugewiesenen Chore ab und setzt `completedAt`.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\nKein Request-Body.\n\n**Antwort** · `200` mit Status `DONE`.\n\n**Fehler** · `400` bei ungültigem Statuswechsel, `404` bei fehlender Ressource, in REAL `403` bei falscher Identität."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/chores/:id/complete?memberId={{memberId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "chores",
+                    ":id",
+                    "complete"
+                  ],
+                  "query": [
+                    {
+                      "key": "memberId",
+                      "value": "{{memberId}}",
+                      "description": "Pflicht. Eigene oder aktuell gewählte zugewiesene Mitglieder-ID."
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{choreId}}",
+                      "description": "ID des zugewiesenen Chores."
+                    }
+                  ]
+                },
+                "description": "Schliesst einen zugewiesenen Chore ab und setzt `completedAt`.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\nKein Request-Body.\n\n**Antwort** · `200` mit Status `DONE`.\n\n**Fehler** · `400` bei ungültigem Statuswechsel, `404` bei fehlender Ressource, in REAL `403` bei falscher Identität."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"00000000000000000000000e\",\n  \"title\": \"Küche aufräumen\",\n  \"points\": 3,\n  \"deadline\": \"2026-12-20\",\n  \"notes\": \"\",\n  \"status\": \"DONE\",\n  \"householdId\": \"00000000000000000000000b\",\n  \"assignedMemberId\": \"00000000000000000000000c\",\n  \"completedAt\": \"2026-12-17T10:00:00\",\n  \"rotationId\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Chore-Status zusammenfassen",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/chores/aggregation/status?householdId={{householdId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chores",
+                "aggregation",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "householdId",
+                  "value": "{{householdId}}",
+                  "description": "Pflicht. ID des Haushalts."
+                }
+              ]
+            },
+            "description": "Gruppiert Chores einer WG nach Status.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit Status (`id`), Anzahl und Chore-IDs.\n\n**Fehler** · `400` bei ungültiger WG-ID, `404` bei fehlender WG, in REAL `403` ausserhalb des Zugriffs."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/chores/aggregation/status?householdId={{householdId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "chores",
+                    "aggregation",
+                    "status"
+                  ],
+                  "query": [
+                    {
+                      "key": "householdId",
+                      "value": "{{householdId}}",
+                      "description": "Pflicht. ID des Haushalts."
+                    }
+                  ]
+                },
+                "description": "Gruppiert Chores einer WG nach Status.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit Status (`id`), Anzahl und Chore-IDs.\n\n**Fehler** · `400` bei ungültiger WG-ID, `404` bei fehlender WG, in REAL `403` ausserhalb des Zugriffs."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": \"OPEN\",\n    \"count\": 1,\n    \"choreIds\": [\n      \"00000000000000000000000e\"\n    ]\n  }\n]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chore-Rotationen",
+      "description": "Wiederkehrende Aufgaben mit Wochentag und Mitgliederreihenfolge.",
+      "item": [
+        {
+          "name": "Rotationen auflisten",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/chore-rotations?householdId={{householdId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chore-rotations"
+              ],
+              "query": [
+                {
+                  "key": "householdId",
+                  "value": "{{householdId}}",
+                  "description": "Pflicht. ID des Haushalts."
+                }
+              ]
+            },
+            "description": "Listet wöchentliche Chore-Rotationen der WG.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit Rotationen.\n\n**Fehler** · `400` bei ungültiger WG-ID, `404` bei fehlender WG, in REAL `403` ausserhalb des Zugriffs."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/chore-rotations?householdId={{householdId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "chore-rotations"
+                  ],
+                  "query": [
+                    {
+                      "key": "householdId",
+                      "value": "{{householdId}}",
+                      "description": "Pflicht. ID des Haushalts."
+                    }
+                  ]
+                },
+                "description": "Listet wöchentliche Chore-Rotationen der WG.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit Rotationen.\n\n**Fehler** · `400` bei ungültiger WG-ID, `404` bei fehlender WG, in REAL `403` ausserhalb des Zugriffs."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": \"00000000000000000000000f\",\n    \"householdId\": \"00000000000000000000000b\",\n    \"title\": \"Bad putzen\",\n    \"points\": 5,\n    \"notes\": \"\",\n    \"weekday\": \"MONDAY\",\n    \"orderedMemberIds\": [\n      \"00000000000000000000000c\",\n      \"00000000000000000000000d\"\n    ],\n    \"nextMemberIndex\": 0,\n    \"nextDueDate\": \"2026-12-21\",\n    \"currentChoreId\": null,\n    \"active\": true,\n    \"version\": 0\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Rotation erstellen",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/chore-rotations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chore-rotations"
+              ]
+            },
+            "description": "Plant einen wiederkehrenden Chore für einen Wochentag. Die Mitgliedsreihenfolge ergibt sich aus `memberIds`.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n`title`, `householdId`, `weekday` (`MONDAY` bis `SUNDAY`), `points` (`1`, `3`, `5`, `10`, `15`) und mindestens zwei verschiedene Mitglieder derselben WG. `notes` ist optional.\n\n**Antwort** · `201` mit dem Plan, unter anderem `orderedMemberIds`, `nextDueDate` und `active`.\n\n**Fehler** · `400` bei ungültigen Daten, `404` bei fehlender WG oder Mitglied, in REAL `403` ausserhalb des Zugriffs.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Bad putzen\",\n  \"householdId\": \"{{householdId}}\",\n  \"weekday\": \"MONDAY\",\n  \"points\": 5,\n  \"memberIds\": [\n    \"{{memberId}}\",\n    \"{{secondMemberId}}\"\n  ],\n  \"notes\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/chore-rotations",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "chore-rotations"
+                  ]
+                },
+                "description": "Plant einen wiederkehrenden Chore für einen Wochentag. Die Mitgliedsreihenfolge ergibt sich aus `memberIds`.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n`title`, `householdId`, `weekday` (`MONDAY` bis `SUNDAY`), `points` (`1`, `3`, `5`, `10`, `15`) und mindestens zwei verschiedene Mitglieder derselben WG. `notes` ist optional.\n\n**Antwort** · `201` mit dem Plan, unter anderem `orderedMemberIds`, `nextDueDate` und `active`.\n\n**Fehler** · `400` bei ungültigen Daten, `404` bei fehlender WG oder Mitglied, in REAL `403` ausserhalb des Zugriffs.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Bad putzen\",\n  \"householdId\": \"{{householdId}}\",\n  \"weekday\": \"MONDAY\",\n  \"points\": 5,\n  \"memberIds\": [\n    \"{{memberId}}\",\n    \"{{secondMemberId}}\"\n  ],\n  \"notes\": \"\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"00000000000000000000000f\",\n  \"householdId\": \"00000000000000000000000b\",\n  \"title\": \"Bad putzen\",\n  \"points\": 5,\n  \"notes\": \"\",\n  \"weekday\": \"MONDAY\",\n  \"orderedMemberIds\": [\n    \"00000000000000000000000c\",\n    \"00000000000000000000000d\"\n  ],\n  \"nextMemberIndex\": 0,\n  \"nextDueDate\": \"2026-12-21\",\n  \"currentChoreId\": null,\n  \"active\": true,\n  \"version\": 0\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Einkäufe",
+      "description": "Shoppingliste, Kaufstatus und Punkte.",
+      "item": [
+        {
+          "name": "Einkäufe auflisten",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shopping-items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shopping-items"
+              ],
+              "query": [
+                {
+                  "key": "householdId",
+                  "value": "{{householdId}}",
+                  "description": "Optional. ID des Haushalts.",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "OPEN",
+                  "description": "Optional. `OPEN` oder `BOUGHT`.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Listet Einkäufe. Ohne Filter bleiben die Ergebnisse auf eigene aktive Mitgliedschaften begrenzt. Im Super-Admin-Kontext gilt die ausgewählte WG.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit einer Liste.\n\n**Fehler** · `400` bei ungültigem Status, in REAL `403` ausserhalb des Zugriffs."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/shopping-items",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "shopping-items"
+                  ],
+                  "query": [
+                    {
+                      "key": "householdId",
+                      "value": "{{householdId}}",
+                      "description": "Optional. ID des Haushalts.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "status",
+                      "value": "OPEN",
+                      "description": "Optional. `OPEN` oder `BOUGHT`.",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Listet Einkäufe. Ohne Filter bleiben die Ergebnisse auf eigene aktive Mitgliedschaften begrenzt. Im Super-Admin-Kontext gilt die ausgewählte WG.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit einer Liste.\n\n**Fehler** · `400` bei ungültigem Status, in REAL `403` ausserhalb des Zugriffs."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": \"000000000000000000000010\",\n    \"name\": \"Milch\",\n    \"quantity\": \"1 l\",\n    \"notes\": \"\",\n    \"status\": \"OPEN\",\n    \"householdId\": \"00000000000000000000000b\",\n    \"points\": 2,\n    \"boughtByMemberId\": null,\n    \"boughtAt\": null\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Einkäufe seitenweise abrufen",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shopping-items/paged?householdId={{householdId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shopping-items",
+                "paged"
+              ],
+              "query": [
+                {
+                  "key": "householdId",
+                  "value": "{{householdId}}",
+                  "description": "Pflicht. ID des Haushalts."
+                },
+                {
+                  "key": "status",
+                  "value": "OPEN",
+                  "description": "Optional. `OPEN` oder `BOUGHT`.",
+                  "disabled": true
+                },
+                {
+                  "key": "pageNumber",
+                  "value": "1",
+                  "description": "Optional. Seitennummer ab 1. Standard ist 1.",
+                  "disabled": true
+                },
+                {
+                  "key": "pageSize",
+                  "value": "5",
+                  "description": "Optional. Einträge pro Seite von 1 bis 50. Standard ist 5.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Listet Einkäufe einer WG nach ID sortiert.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit Seitenobjekt und `content`.\n\n**Fehler** · `400` bei ungültiger Seite oder Filter, in REAL `403` ausserhalb des Zugriffs."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/shopping-items/paged?householdId={{householdId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "shopping-items",
+                    "paged"
+                  ],
+                  "query": [
+                    {
+                      "key": "householdId",
+                      "value": "{{householdId}}",
+                      "description": "Pflicht. ID des Haushalts."
+                    },
+                    {
+                      "key": "status",
+                      "value": "OPEN",
+                      "description": "Optional. `OPEN` oder `BOUGHT`.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "pageNumber",
+                      "value": "1",
+                      "description": "Optional. Seitennummer ab 1. Standard ist 1.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "pageSize",
+                      "value": "5",
+                      "description": "Optional. Einträge pro Seite von 1 bis 50. Standard ist 5.",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Listet Einkäufe einer WG nach ID sortiert.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit Seitenobjekt und `content`.\n\n**Fehler** · `400` bei ungültiger Seite oder Filter, in REAL `403` ausserhalb des Zugriffs."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"content\": [\n    {\n      \"id\": \"000000000000000000000010\",\n      \"name\": \"Milch\",\n      \"quantity\": \"1 l\",\n      \"notes\": \"\",\n      \"status\": \"OPEN\",\n      \"householdId\": \"00000000000000000000000b\",\n      \"points\": 2,\n      \"boughtByMemberId\": null,\n      \"boughtAt\": null\n    }\n  ],\n  \"number\": 0,\n  \"size\": 5,\n  \"totalElements\": 1,\n  \"totalPages\": 1,\n  \"numberOfElements\": 1,\n  \"first\": true,\n  \"last\": true,\n  \"empty\": false\n}"
+            }
+          ]
+        },
+        {
+          "name": "Einkauf erstellen",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shopping-items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shopping-items"
+              ]
+            },
+            "description": "Fügt einen offenen Einkauf hinzu.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n`name` und `householdId` sind Pflicht. `quantity` ist ein Text, `notes` ist optional, `points` liegt zwischen 1 und 5 und ist standardmässig 1.\n\n**Antwort** · `201` mit dem Artikel. `id` als `shoppingItemId` übernehmen.\n\n**Fehler** · `400` bei ungültiger Eingabe, `404` bei fehlender WG, in REAL `403` ausserhalb des Zugriffs.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Milch\",\n  \"quantity\": \"1 l\",\n  \"points\": 2,\n  \"householdId\": \"{{householdId}}\",\n  \"notes\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/shopping-items",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "shopping-items"
+                  ]
+                },
+                "description": "Fügt einen offenen Einkauf hinzu.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n`name` und `householdId` sind Pflicht. `quantity` ist ein Text, `notes` ist optional, `points` liegt zwischen 1 und 5 und ist standardmässig 1.\n\n**Antwort** · `201` mit dem Artikel. `id` als `shoppingItemId` übernehmen.\n\n**Fehler** · `400` bei ungültiger Eingabe, `404` bei fehlender WG, in REAL `403` ausserhalb des Zugriffs.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Milch\",\n  \"quantity\": \"1 l\",\n  \"points\": 2,\n  \"householdId\": \"{{householdId}}\",\n  \"notes\": \"\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"000000000000000000000010\",\n  \"name\": \"Milch\",\n  \"quantity\": \"1 l\",\n  \"notes\": \"\",\n  \"status\": \"OPEN\",\n  \"householdId\": \"00000000000000000000000b\",\n  \"points\": 2,\n  \"boughtByMemberId\": null,\n  \"boughtAt\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Einkauf abrufen",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shopping-items/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shopping-items",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{shoppingItemId}}",
+                  "description": "ID des Einkaufs."
+                }
+              ]
+            },
+            "description": "Liefert einen Einkauf mit Status, Punkten und gegebenenfalls Kaufdaten.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit dem Artikel.\n\n**Fehler** · `404` bei fehlendem Einkauf, in REAL `403` ausserhalb des Zugriffs."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/shopping-items/:id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "shopping-items",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{shoppingItemId}}",
+                      "description": "ID des Einkaufs."
+                    }
+                  ]
+                },
+                "description": "Liefert einen Einkauf mit Status, Punkten und gegebenenfalls Kaufdaten.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit dem Artikel.\n\n**Fehler** · `404` bei fehlendem Einkauf, in REAL `403` ausserhalb des Zugriffs."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"000000000000000000000010\",\n  \"name\": \"Milch\",\n  \"quantity\": \"1 l\",\n  \"notes\": \"\",\n  \"status\": \"OPEN\",\n  \"householdId\": \"00000000000000000000000b\",\n  \"points\": 2,\n  \"boughtByMemberId\": null,\n  \"boughtAt\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Einkauf als gekauft markieren",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shopping-items/:id/buy",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shopping-items",
+                ":id",
+                "buy"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{shoppingItemId}}",
+                  "description": "ID eines offenen Einkaufs."
+                }
+              ]
+            },
+            "description": "Markiert einen offenen Einkauf als gekauft und speichert den Kaufzeitpunkt.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\nKein Body erforderlich. Die Käufer-ID ergibt sich aus der aktiven Mitgliedschaft bzw. dem Super-Admin-Kontext.\n\n**Antwort** · `200` mit Status `BOUGHT` und `boughtAt`.\n\n**Fehler** · `400` bei bereits gekauftem Artikel oder ungültigem DEMO-Käufer, `404` für fehlenden Artikel, in REAL `403` ausserhalb des Zugriffs."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/shopping-items/:id/buy",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "shopping-items",
+                    ":id",
+                    "buy"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{shoppingItemId}}",
+                      "description": "ID eines offenen Einkaufs."
+                    }
+                  ]
+                },
+                "description": "Markiert einen offenen Einkauf als gekauft und speichert den Kaufzeitpunkt.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\nKein Body erforderlich. Die Käufer-ID ergibt sich aus der aktiven Mitgliedschaft bzw. dem Super-Admin-Kontext.\n\n**Antwort** · `200` mit Status `BOUGHT` und `boughtAt`.\n\n**Fehler** · `400` bei bereits gekauftem Artikel oder ungültigem DEMO-Käufer, `404` für fehlenden Artikel, in REAL `403` ausserhalb des Zugriffs."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"000000000000000000000010\",\n  \"name\": \"Milch\",\n  \"quantity\": \"1 l\",\n  \"notes\": \"\",\n  \"status\": \"BOUGHT\",\n  \"householdId\": \"00000000000000000000000b\",\n  \"points\": 2,\n  \"boughtByMemberId\": \"00000000000000000000000c\",\n  \"boughtAt\": \"2026-12-17T10:00:00\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ausgaben",
+      "item": [
+        {
+          "name": "Ausgaben auflisten",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/expenses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expenses"
+              ],
+              "query": [
+                {
+                  "key": "createdByMemberId",
+                  "value": "{{memberId}}",
+                  "description": "Optional. Filtert nach dem erfassenden Mitglied.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Listet Ausgaben. Ohne Filter bleiben die Ergebnisse auf eigene aktive Mitgliedschaften begrenzt. Im Super-Admin-Kontext gilt die ausgewählte WG.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit einer Liste.\n\n**Fehler** · In REAL `404` bei unbekanntem Mitglied oder `403` bei einer fremden WG."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/expenses",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "expenses"
+                  ],
+                  "query": [
+                    {
+                      "key": "createdByMemberId",
+                      "value": "{{memberId}}",
+                      "description": "Optional. Filtert nach dem erfassenden Mitglied.",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Listet Ausgaben. Ohne Filter bleiben die Ergebnisse auf eigene aktive Mitgliedschaften begrenzt. Im Super-Admin-Kontext gilt die ausgewählte WG.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit einer Liste.\n\n**Fehler** · In REAL `404` bei unbekanntem Mitglied oder `403` bei einer fremden WG."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": \"000000000000000000000011\",\n    \"title\": \"Putzmittel\",\n    \"amount\": 24.8,\n    \"date\": \"2026-12-17\",\n    \"deadline\": \"2026-12-20\",\n    \"notes\": \"\",\n    \"createdByMemberId\": \"00000000000000000000000c\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Ausgaben seitenweise abrufen",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/expenses/paged?householdId={{householdId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expenses",
+                "paged"
+              ],
+              "query": [
+                {
+                  "key": "householdId",
+                  "value": "{{householdId}}",
+                  "description": "Pflicht. ID des Haushalts."
+                },
+                {
+                  "key": "filter",
+                  "value": "all",
+                  "description": "Optional. `all`, `my-debts`, `owed-to-me`, `incomplete` oder `completed`. Standard ist `all`.",
+                  "disabled": true
+                },
+                {
+                  "key": "actingMemberId",
+                  "value": "{{memberId}}",
+                  "description": "Optional. Falls angegeben, muss sie zur aktiven Identität passen.",
+                  "disabled": true
+                },
+                {
+                  "key": "pageNumber",
+                  "value": "1",
+                  "description": "Optional. Seitennummer ab 1. Standard ist 1.",
+                  "disabled": true
+                },
+                {
+                  "key": "pageSize",
+                  "value": "5",
+                  "description": "Optional. Einträge pro Seite von 1 bis 50. Standard ist 5.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Liefert Ausgaben mit zugehörigen Anteilen und Summen. Sortierung nach Datum absteigend und ID aufsteigend.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit `page`, `householdTotals` und `memberTotals`. Summen sind Rappen als Strings.\n\n**Fehler** · `400` bei ungültigen Parametern, `403` bei fremdem Kontext."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/expenses/paged?householdId={{householdId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "expenses",
+                    "paged"
+                  ],
+                  "query": [
+                    {
+                      "key": "householdId",
+                      "value": "{{householdId}}",
+                      "description": "Pflicht. ID des Haushalts."
+                    },
+                    {
+                      "key": "filter",
+                      "value": "all",
+                      "description": "Optional. `all`, `my-debts`, `owed-to-me`, `incomplete` oder `completed`. Standard ist `all`.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "actingMemberId",
+                      "value": "{{memberId}}",
+                      "description": "Optional. Falls angegeben, muss sie zur aktiven Identität passen.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "pageNumber",
+                      "value": "1",
+                      "description": "Optional. Seitennummer ab 1. Standard ist 1.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "pageSize",
+                      "value": "5",
+                      "description": "Optional. Einträge pro Seite von 1 bis 50. Standard ist 5.",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Liefert Ausgaben mit zugehörigen Anteilen und Summen. Sortierung nach Datum absteigend und ID aufsteigend.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit `page`, `householdTotals` und `memberTotals`. Summen sind Rappen als Strings.\n\n**Fehler** · `400` bei ungültigen Parametern, `403` bei fremdem Kontext."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"page\": {\n    \"content\": [\n      {\n        \"expense\": {\n          \"id\": \"000000000000000000000011\",\n          \"title\": \"Putzmittel\",\n          \"amount\": 24.8,\n          \"date\": \"2026-12-17\",\n          \"deadline\": \"2026-12-20\",\n          \"notes\": \"\",\n          \"createdByMemberId\": \"00000000000000000000000c\"\n        },\n        \"shares\": [\n          {\n            \"id\": \"000000000000000000000012\",\n            \"expenseId\": \"000000000000000000000011\",\n            \"memberId\": \"00000000000000000000000c\",\n            \"amountShare\": 12.4,\n            \"status\": \"OPEN\",\n            \"paidAt\": null\n          },\n          {\n            \"id\": \"000000000000000000000013\",\n            \"expenseId\": \"000000000000000000000011\",\n            \"memberId\": \"00000000000000000000000d\",\n            \"amountShare\": 12.4,\n            \"status\": \"OPEN\",\n            \"paidAt\": null\n          }\n        ]\n      }\n    ],\n    \"number\": 0,\n    \"size\": 5,\n    \"totalElements\": 1,\n    \"totalPages\": 1,\n    \"numberOfElements\": 1,\n    \"first\": true,\n    \"last\": true,\n    \"empty\": false\n  },\n  \"householdTotals\": {\n    \"openCents\": \"2480\",\n    \"paidCents\": \"0\"\n  },\n  \"memberTotals\": {\n    \"openCents\": \"1240\",\n    \"paidCents\": \"0\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ausgabe erfassen",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/expenses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expenses"
+              ]
+            },
+            "description": "Erfasst einen Betrag in CHF und teilt ihn bei Angabe von `memberIds` auf.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n`title`, positiver `amount`, `date` als YYYY-MM-DD und `createdByMemberId` sind Pflicht. `deadline`, `notes` und `memberIds` sind optional. Für die Aufteilung muss der Betrag ganze Rappen ergeben und die Liste verschiedene Mitglieder derselben WG enthalten. `createdByMemberId` muss zur aktiven Identität gehören. Beteiligte Mitglieder müssen aktiv sein.\n\n**Antwort** · `201` mit der Ausgabe. `id` als `expenseId` übernehmen. Die Anteile lassen sich über die Ausgabenanteil-Liste abrufen.\n\n**Fehler** · `400` bei ungültigem Betrag oder Teilnehmern, `404` bei unbekannter Mitglieder-ID, in REAL `403` bei falscher Identität.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Putzmittel\",\n  \"amount\": 24.8,\n  \"date\": \"{{expenseDate}}\",\n  \"deadline\": \"{{deadline}}\",\n  \"createdByMemberId\": \"{{memberId}}\",\n  \"memberIds\": [\n    \"{{memberId}}\",\n    \"{{secondMemberId}}\"\n  ],\n  \"notes\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/expenses",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "expenses"
+                  ]
+                },
+                "description": "Erfasst einen Betrag in CHF und teilt ihn bei Angabe von `memberIds` auf.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n`title`, positiver `amount`, `date` als YYYY-MM-DD und `createdByMemberId` sind Pflicht. `deadline`, `notes` und `memberIds` sind optional. Für die Aufteilung muss der Betrag ganze Rappen ergeben und die Liste verschiedene Mitglieder derselben WG enthalten. `createdByMemberId` muss zur aktiven Identität gehören. Beteiligte Mitglieder müssen aktiv sein.\n\n**Antwort** · `201` mit der Ausgabe. `id` als `expenseId` übernehmen. Die Anteile lassen sich über die Ausgabenanteil-Liste abrufen.\n\n**Fehler** · `400` bei ungültigem Betrag oder Teilnehmern, `404` bei unbekannter Mitglieder-ID, in REAL `403` bei falscher Identität.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Putzmittel\",\n  \"amount\": 24.8,\n  \"date\": \"{{expenseDate}}\",\n  \"deadline\": \"{{deadline}}\",\n  \"createdByMemberId\": \"{{memberId}}\",\n  \"memberIds\": [\n    \"{{memberId}}\",\n    \"{{secondMemberId}}\"\n  ],\n  \"notes\": \"\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"000000000000000000000011\",\n  \"title\": \"Putzmittel\",\n  \"amount\": 24.8,\n  \"date\": \"2026-12-17\",\n  \"deadline\": \"2026-12-20\",\n  \"notes\": \"\",\n  \"createdByMemberId\": \"00000000000000000000000c\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ausgabe abrufen",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/expenses/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expenses",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{expenseId}}",
+                  "description": "ID der Ausgabe."
+                }
+              ]
+            },
+            "description": "Liefert eine Ausgabe mit Betrag, Datum und erfassendem Mitglied.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit der Ausgabe.\n\n**Fehler** · `404` bei fehlender Ausgabe, in REAL `403` ausserhalb des Zugriffs."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/expenses/:id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "expenses",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{expenseId}}",
+                      "description": "ID der Ausgabe."
+                    }
+                  ]
+                },
+                "description": "Liefert eine Ausgabe mit Betrag, Datum und erfassendem Mitglied.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit der Ausgabe.\n\n**Fehler** · `404` bei fehlender Ausgabe, in REAL `403` ausserhalb des Zugriffs."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"000000000000000000000011\",\n  \"title\": \"Putzmittel\",\n  \"amount\": 24.8,\n  \"date\": \"2026-12-17\",\n  \"deadline\": \"2026-12-20\",\n  \"notes\": \"\",\n  \"createdByMemberId\": \"00000000000000000000000c\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ausgabenanteile",
+      "item": [
+        {
+          "name": "Anteile auflisten",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/expense-shares",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expense-shares"
+              ],
+              "query": [
+                {
+                  "key": "expenseId",
+                  "value": "{{expenseId}}",
+                  "description": "Optional. Filtert nach Ausgabe.",
+                  "disabled": true
+                },
+                {
+                  "key": "memberId",
+                  "value": "{{memberId}}",
+                  "description": "Optional. Filtert nach dem Mitglied, dem der Anteil zugeordnet ist.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Listet Ausgabenanteile. Ohne Filter bleiben die Ergebnisse auf eigene aktive Mitgliedschaften begrenzt. Im Super-Admin-Kontext gilt die ausgewählte WG.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit Anteilen, Beträgen und Status. `id` ist die ID des Anteils.\n\n**Fehler** · In REAL `404` bei unbekannter Referenz oder `403` bei fremder WG."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/expense-shares",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "expense-shares"
+                  ],
+                  "query": [
+                    {
+                      "key": "expenseId",
+                      "value": "{{expenseId}}",
+                      "description": "Optional. Filtert nach Ausgabe.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "memberId",
+                      "value": "{{memberId}}",
+                      "description": "Optional. Filtert nach dem Mitglied, dem der Anteil zugeordnet ist.",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Listet Ausgabenanteile. Ohne Filter bleiben die Ergebnisse auf eigene aktive Mitgliedschaften begrenzt. Im Super-Admin-Kontext gilt die ausgewählte WG.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit Anteilen, Beträgen und Status. `id` ist die ID des Anteils.\n\n**Fehler** · In REAL `404` bei unbekannter Referenz oder `403` bei fremder WG."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": \"000000000000000000000012\",\n    \"expenseId\": \"000000000000000000000011\",\n    \"memberId\": \"00000000000000000000000c\",\n    \"amountShare\": 12.4,\n    \"status\": \"OPEN\",\n    \"paidAt\": null\n  },\n  {\n    \"id\": \"000000000000000000000013\",\n    \"expenseId\": \"000000000000000000000011\",\n    \"memberId\": \"00000000000000000000000d\",\n    \"amountShare\": 12.4,\n    \"status\": \"OPEN\",\n    \"paidAt\": null\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Anteil abrufen",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/expense-shares/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expense-shares",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{expenseShareId}}",
+                  "description": "ID des Ausgabenanteils."
+                }
+              ]
+            },
+            "description": "Liefert Betrag, zahlendes Mitglied und den Zahlungsstatus eines Anteils.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit dem Anteil.\n\n**Fehler** · `404` bei fehlender Ressource, in REAL `403` bei fehlendem Zugriff."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/expense-shares/:id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "expense-shares",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{expenseShareId}}",
+                      "description": "ID des Ausgabenanteils."
+                    }
+                  ]
+                },
+                "description": "Liefert Betrag, zahlendes Mitglied und den Zahlungsstatus eines Anteils.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit dem Anteil.\n\n**Fehler** · `404` bei fehlender Ressource, in REAL `403` bei fehlendem Zugriff."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"000000000000000000000012\",\n  \"expenseId\": \"000000000000000000000011\",\n  \"memberId\": \"00000000000000000000000c\",\n  \"amountShare\": 12.4,\n  \"status\": \"OPEN\",\n  \"paidAt\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Anteil als bezahlt markieren",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/expense-shares/:id/pay",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expense-shares",
+                ":id",
+                "pay"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{expenseShareId}}",
+                  "description": "ID eines offenen Anteils."
+                }
+              ]
+            },
+            "description": "Markiert den Anteil als bezahlt. Die Aktion dokumentiert eine Zahlung in Roomies.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n`memberId` ist die ID des Mitglieds, dem der Anteil zugeordnet ist. Sie muss der aktiven Identität entsprechen.\n\n**Antwort** · `200` mit Status `PAID` und `paidAt`.\n\n**Fehler** · `400` bei ungültigem Statuswechsel, `404` bei fehlendem Anteil, in REAL `403` bei fremdem Anteil oder falscher Identität.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"memberId\": \"{{memberId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/expense-shares/:id/pay",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "expense-shares",
+                    ":id",
+                    "pay"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{expenseShareId}}",
+                      "description": "ID eines offenen Anteils."
+                    }
+                  ]
+                },
+                "description": "Markiert den Anteil als bezahlt. Die Aktion dokumentiert eine Zahlung in Roomies.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n`memberId` ist die ID des Mitglieds, dem der Anteil zugeordnet ist. Sie muss der aktiven Identität entsprechen.\n\n**Antwort** · `200` mit Status `PAID` und `paidAt`.\n\n**Fehler** · `400` bei ungültigem Statuswechsel, `404` bei fehlendem Anteil, in REAL `403` bei fremdem Anteil oder falscher Identität.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"memberId\": \"{{memberId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"000000000000000000000012\",\n  \"expenseId\": \"000000000000000000000011\",\n  \"memberId\": \"00000000000000000000000c\",\n  \"amountShare\": 12.4,\n  \"status\": \"PAID\",\n  \"paidAt\": \"2026-12-17T10:00:00\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Zahlungen nach Status zusammenfassen",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/expense-shares/aggregation/payments?memberId={{memberId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "expense-shares",
+                "aggregation",
+                "payments"
+              ],
+              "query": [
+                {
+                  "key": "memberId",
+                  "value": "{{memberId}}",
+                  "description": "Pflicht. ID des Mitglieds."
+                }
+              ]
+            },
+            "description": "Gruppiert Anteile des Mitglieds nach Zahlungsstatus.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit Status (`id`), Anzahl und Gesamtbetrag in CHF pro Status.\n\n**Fehler** · `400` bei ungültiger Mitglieder-ID, `404` bei unbekanntem Mitglied, in REAL `403` bei fremder WG."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/expense-shares/aggregation/payments?memberId={{memberId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "expense-shares",
+                    "aggregation",
+                    "payments"
+                  ],
+                  "query": [
+                    {
+                      "key": "memberId",
+                      "value": "{{memberId}}",
+                      "description": "Pflicht. ID des Mitglieds."
+                    }
+                  ]
+                },
+                "description": "Gruppiert Anteile des Mitglieds nach Zahlungsstatus.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit Status (`id`), Anzahl und Gesamtbetrag in CHF pro Status.\n\n**Fehler** · `400` bei ungültiger Mitglieder-ID, `404` bei unbekanntem Mitglied, in REAL `403` bei fremder WG."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": \"PAID\",\n    \"count\": 1,\n    \"totalAmount\": 12.4\n  }\n]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Roomie Score",
+      "item": [
+        {
+          "name": "Rangliste abrufen",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/roomie-scores?householdId={{householdId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "roomie-scores"
+              ],
+              "query": [
+                {
+                  "key": "householdId",
+                  "value": "{{householdId}}",
+                  "description": "Pflicht. ID des Haushalts."
+                },
+                {
+                  "key": "month",
+                  "value": "{{month}}",
+                  "description": "Optional. Format YYYY-MM. Standard ist der aktuelle Monat in Europe/Zurich.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Liefert die Monatsrangliste mit Chore-, Shopping- und Reliability-Punkten.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit Punkten, Rang und `monthlyWinner` je Mitglied.\n\n**Fehler** · `400` für ungültigen Monat oder fehlende WG-ID, in REAL `403` für eine fremde WG."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/roomie-scores?householdId={{householdId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "roomie-scores"
+                  ],
+                  "query": [
+                    {
+                      "key": "householdId",
+                      "value": "{{householdId}}",
+                      "description": "Pflicht. ID des Haushalts."
+                    },
+                    {
+                      "key": "month",
+                      "value": "{{month}}",
+                      "description": "Optional. Format YYYY-MM. Standard ist der aktuelle Monat in Europe/Zurich.",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Liefert die Monatsrangliste mit Chore-, Shopping- und Reliability-Punkten.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit Punkten, Rang und `monthlyWinner` je Mitglied.\n\n**Fehler** · `400` für ungültigen Monat oder fehlende WG-ID, in REAL `403` für eine fremde WG."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"householdId\": \"00000000000000000000000b\",\n    \"memberId\": \"00000000000000000000000c\",\n    \"month\": \"2026-12\",\n    \"chorePoints\": 3,\n    \"shoppingPoints\": 2,\n    \"reliabilityPoints\": 4,\n    \"totalScore\": 9,\n    \"memberName\": \"Lina Beispiel\",\n    \"rank\": 1,\n    \"monthlyWinner\": false\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Punkteaufschlüsselung abrufen",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/roomie-scores/breakdown?householdId={{householdId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "roomie-scores",
+                "breakdown"
+              ],
+              "query": [
+                {
+                  "key": "householdId",
+                  "value": "{{householdId}}",
+                  "description": "Pflicht. ID des Haushalts."
+                },
+                {
+                  "key": "month",
+                  "value": "{{month}}",
+                  "description": "Optional. Format YYYY-MM. Standard ist der aktuelle Monat in Europe/Zurich.",
+                  "disabled": true
+                },
+                {
+                  "key": "memberId",
+                  "value": "{{memberId}}",
+                  "description": "Optional. Falls angegeben, muss sie zur aktiven Identität passen.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Liefert die Einzelbeiträge und die Punktetotale eines Mitglieds.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit `entries` und Punktetotalen.\n\n**Fehler** · `400` für ungültige Angaben, `403` bei fremdem Kontext, in DEMO `404` bei unbekanntem Mitglied."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/roomie-scores/breakdown?householdId={{householdId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "roomie-scores",
+                    "breakdown"
+                  ],
+                  "query": [
+                    {
+                      "key": "householdId",
+                      "value": "{{householdId}}",
+                      "description": "Pflicht. ID des Haushalts."
+                    },
+                    {
+                      "key": "month",
+                      "value": "{{month}}",
+                      "description": "Optional. Format YYYY-MM. Standard ist der aktuelle Monat in Europe/Zurich.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "memberId",
+                      "value": "{{memberId}}",
+                      "description": "Optional. Falls angegeben, muss sie zur aktiven Identität passen.",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Liefert die Einzelbeiträge und die Punktetotale eines Mitglieds.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit `entries` und Punktetotalen.\n\n**Fehler** · `400` für ungültige Angaben, `403` bei fremdem Kontext, in DEMO `404` bei unbekanntem Mitglied."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"householdId\": \"00000000000000000000000b\",\n  \"memberId\": \"00000000000000000000000c\",\n  \"month\": \"2026-12\",\n  \"chorePoints\": 3,\n  \"shoppingPoints\": 2,\n  \"reliabilityPoints\": 4,\n  \"totalScore\": 9,\n  \"entries\": [\n    {\n      \"id\": \"chore:00000000000000000000000e:completed\",\n      \"occurredAt\": \"2026-12-17T10:00:00\",\n      \"title\": \"Küche aufräumen\",\n      \"category\": \"CHORE\",\n      \"reason\": \"CHORE_COMPLETED\",\n      \"points\": 3\n    },\n    {\n      \"id\": \"chore:00000000000000000000000e:on-time\",\n      \"occurredAt\": \"2026-12-17T10:00:00\",\n      \"title\": \"Küche aufräumen\",\n      \"category\": \"RELIABILITY\",\n      \"reason\": \"CHORE_ON_TIME\",\n      \"points\": 1\n    },\n    {\n      \"id\": \"shopping:000000000000000000000010:bought\",\n      \"occurredAt\": \"2026-12-17T10:00:00\",\n      \"title\": \"Milch\",\n      \"category\": \"SHOPPING\",\n      \"reason\": \"SHOPPING_BOUGHT\",\n      \"points\": 2\n    },\n    {\n      \"id\": \"payment:000000000000000000000012:on-time\",\n      \"occurredAt\": \"2026-12-17T10:00:00\",\n      \"title\": \"Putzmittel\",\n      \"category\": \"RELIABILITY\",\n      \"reason\": \"PAYMENT_ON_TIME\",\n      \"points\": 3\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wetter",
+      "item": [
+        {
+          "name": "Aktuelles Wetter und Prognose abrufen",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/households/:householdId/weather",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "households",
+                ":householdId",
+                "weather"
+              ],
+              "variable": [
+                {
+                  "key": "householdId",
+                  "value": "{{householdId}}",
+                  "description": "ID einer WG mit Schweizer Ort oder Postleitzahl."
+                }
+              ]
+            },
+            "description": "Liefert aktuelles Wetter und fünf Tagesprognosen mit Haushaltstipps für den Ort der WG.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit `location`, `current`, `forecast`, `updatedAt` und `source`. Temperatur in °C, Wind in km/h, Niederschlag in mm, Schnee in cm.\n\n**Fehler** · `400` bei ungültiger ID, `404` bei fehlender WG, `422` bei nicht auflösbarem Ort und `503` bei Wetterdienstfehler. In REAL `403` ausserhalb des Zugriffs."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/households/:householdId/weather",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "households",
+                    ":householdId",
+                    "weather"
+                  ],
+                  "variable": [
+                    {
+                      "key": "householdId",
+                      "value": "{{householdId}}",
+                      "description": "ID einer WG mit Schweizer Ort oder Postleitzahl."
+                    }
+                  ]
+                },
+                "description": "Liefert aktuelles Wetter und fünf Tagesprognosen mit Haushaltstipps für den Ort der WG.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n**Antwort** · `200` mit `location`, `current`, `forecast`, `updatedAt` und `source`. Temperatur in °C, Wind in km/h, Niederschlag in mm, Schnee in cm.\n\n**Fehler** · `400` bei ungültiger ID, `404` bei fehlender WG, `422` bei nicht auflösbarem Ort und `503` bei Wetterdienstfehler. In REAL `403` ausserhalb des Zugriffs."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"location\": {\n    \"name\": \"Winterthur\",\n    \"country\": \"Switzerland\",\n    \"region\": \"Zurich\",\n    \"timezone\": \"Europe/Zurich\"\n  },\n  \"current\": {\n    \"temperature\": 6.5,\n    \"apparentTemperature\": 4,\n    \"humidity\": 74,\n    \"windSpeed\": 7,\n    \"precipitation\": 0,\n    \"weatherCode\": 3,\n    \"condition\": \"Bedeckt\",\n    \"conditionCategory\": \"OVERCAST\",\n    \"isDay\": true,\n    \"observedAt\": \"2026-12-17T10:00:00+01:00\"\n  },\n  \"forecast\": [\n    {\n      \"date\": \"2026-12-17\",\n      \"minTemperature\": 2,\n      \"maxTemperature\": 8,\n      \"weatherCode\": 3,\n      \"condition\": \"Bedeckt\",\n      \"conditionCategory\": \"OVERCAST\",\n      \"precipitationProbability\": 12,\n      \"precipitationSum\": 0,\n      \"snowfallSum\": 0,\n      \"maxWindSpeed\": 12,\n      \"maxWindGusts\": 22,\n      \"householdTip\": \"Geeignet für kurze Arbeiten draussen.\"\n    },\n    {\n      \"date\": \"2026-12-18\",\n      \"minTemperature\": 2,\n      \"maxTemperature\": 8,\n      \"weatherCode\": 3,\n      \"condition\": \"Bedeckt\",\n      \"conditionCategory\": \"OVERCAST\",\n      \"precipitationProbability\": 12,\n      \"precipitationSum\": 0,\n      \"snowfallSum\": 0,\n      \"maxWindSpeed\": 12,\n      \"maxWindGusts\": 22,\n      \"householdTip\": \"Geeignet für kurze Arbeiten draussen.\"\n    },\n    {\n      \"date\": \"2026-12-19\",\n      \"minTemperature\": 2,\n      \"maxTemperature\": 8,\n      \"weatherCode\": 3,\n      \"condition\": \"Bedeckt\",\n      \"conditionCategory\": \"OVERCAST\",\n      \"precipitationProbability\": 12,\n      \"precipitationSum\": 0,\n      \"snowfallSum\": 0,\n      \"maxWindSpeed\": 12,\n      \"maxWindGusts\": 22,\n      \"householdTip\": \"Geeignet für kurze Arbeiten draussen.\"\n    },\n    {\n      \"date\": \"2026-12-20\",\n      \"minTemperature\": 2,\n      \"maxTemperature\": 8,\n      \"weatherCode\": 3,\n      \"condition\": \"Bedeckt\",\n      \"conditionCategory\": \"OVERCAST\",\n      \"precipitationProbability\": 12,\n      \"precipitationSum\": 0,\n      \"snowfallSum\": 0,\n      \"maxWindSpeed\": 12,\n      \"maxWindGusts\": 22,\n      \"householdTip\": \"Geeignet für kurze Arbeiten draussen.\"\n    },\n    {\n      \"date\": \"2026-12-21\",\n      \"minTemperature\": 2,\n      \"maxTemperature\": 8,\n      \"weatherCode\": 3,\n      \"condition\": \"Bedeckt\",\n      \"conditionCategory\": \"OVERCAST\",\n      \"precipitationProbability\": 12,\n      \"precipitationSum\": 0,\n      \"snowfallSum\": 0,\n      \"maxWindSpeed\": 12,\n      \"maxWindGusts\": 22,\n      \"householdTip\": \"Geeignet für kurze Arbeiten draussen.\"\n    }\n  ],\n  \"updatedAt\": \"2026-12-17T09:05:00Z\",\n  \"source\": \"Open-Meteo\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "KI",
+      "item": [
+        {
+          "name": "Aufgabentitel vorschlagen",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/chores/suggest-title",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "chores",
+                "suggest-title"
+              ]
+            },
+            "description": "Schlägt einen kompakten Titel für einen Chore vor.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n`householdId` bis 128 Zeichen, `title` bis 120 Zeichen, optionale `notes` bis 1000 Zeichen.\n\n**Antwort** · `200` mit Titel und `aiGenerated`. Bei fehlender KI oder Fehler kann der ursprüngliche Titel zurückgegeben werden.\n\n**Fehler** · `400` bei ungültigen Feldern, in REAL `403` ausserhalb des Zugriffs.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"householdId\": \"{{householdId}}\",\n  \"title\": \"Küche nach dem Abendessen aufräumen\",\n  \"notes\": \"Flächen abwischen und Geschirr wegräumen\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/chores/suggest-title",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "chores",
+                    "suggest-title"
+                  ]
+                },
+                "description": "Schlägt einen kompakten Titel für einen Chore vor.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n`householdId` bis 128 Zeichen, `title` bis 120 Zeichen, optionale `notes` bis 1000 Zeichen.\n\n**Antwort** · `200` mit Titel und `aiGenerated`. Bei fehlender KI oder Fehler kann der ursprüngliche Titel zurückgegeben werden.\n\n**Fehler** · `400` bei ungültigen Feldern, in REAL `403` ausserhalb des Zugriffs.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"householdId\": \"{{householdId}}\",\n  \"title\": \"Küche nach dem Abendessen aufräumen\",\n  \"notes\": \"Flächen abwischen und Geschirr wegräumen\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"suggestedTitle\": \"Küche gründlich reinigen\",\n  \"aiGenerated\": true\n}"
+            }
+          ]
+        },
+        {
+          "name": "WG-Chat verwenden",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/chat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "chat"
+              ]
+            },
+            "description": "Beantwortet Fragen zu Chores, Einkäufen und Finanzen der WG im Chat.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n`householdId`, `conversationId` als UUID und `message` bis 2000 Zeichen. Dieselbe UUID für Folgefragen verwenden.\n\n**Antwort** · `200` mit `reply`.\n\n**Fehler** · `400` bei ungültigen Feldern, `502` bei ungültiger KI-Antwort, `503` bei fehlendem KI-Dienst, in REAL `403` ausserhalb des Zugriffs.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"householdId\": \"{{householdId}}\",\n  \"conversationId\": \"{{conversationId}}\",\n  \"message\": \"Welche Chores sind noch offen?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/chat",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "chat"
+                  ]
+                },
+                "description": "Beantwortet Fragen zu Chores, Einkäufen und Finanzen der WG im Chat.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n`householdId`, `conversationId` als UUID und `message` bis 2000 Zeichen. Dieselbe UUID für Folgefragen verwenden.\n\n**Antwort** · `200` mit `reply`.\n\n**Fehler** · `400` bei ungültigen Feldern, `502` bei ungültiger KI-Antwort, `503` bei fehlendem KI-Dienst, in REAL `403` ausserhalb des Zugriffs.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"householdId\": \"{{householdId}}\",\n  \"conversationId\": \"{{conversationId}}\",\n  \"message\": \"Welche Chores sind noch offen?\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"reply\": \"In deiner WG ist noch ein Chore offen.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Erstellungsentwurf generieren",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/drafts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "drafts"
+              ]
+            },
+            "description": "Erzeugt einen Entwurf, den du prüfen und danach über den jeweiligen Erstellungsendpunkt speichern kannst.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n`householdId`, `type` (`CHORE`, `SHOPPING`, `EXPENSE`) und `instruction` bis 2000 Zeichen.\n\n**Antwort** · `200` mit `type`, `draft`, `missingFields` und `messages`.\n\n**Fehler** · `400` bei ungültigen Feldern, `404` bei fehlender WG, `502` bei ungültiger KI-Antwort, `503` bei fehlender KI, `504` bei Timeout. In REAL `403` ausserhalb des Zugriffs.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"householdId\": \"{{householdId}}\",\n  \"type\": \"SHOPPING\",\n  \"instruction\": \"Füge 1 l Milch mit 2 Shopping Points hinzu.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/drafts",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "drafts"
+                  ]
+                },
+                "description": "Erzeugt einen Entwurf, den du prüfen und danach über den jeweiligen Erstellungsendpunkt speichern kannst.\n\n**Zugriff** · Auth0-Token und aktive Mitgliedschaft in der betroffenen WG.\n\n`householdId`, `type` (`CHORE`, `SHOPPING`, `EXPENSE`) und `instruction` bis 2000 Zeichen.\n\n**Antwort** · `200` mit `type`, `draft`, `missingFields` und `messages`.\n\n**Fehler** · `400` bei ungültigen Feldern, `404` bei fehlender WG, `502` bei ungültiger KI-Antwort, `503` bei fehlender KI, `504` bei Timeout. In REAL `403` ausserhalb des Zugriffs.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"householdId\": \"{{householdId}}\",\n  \"type\": \"SHOPPING\",\n  \"instruction\": \"Füge 1 l Milch mit 2 Shopping Points hinzu.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"type\": \"SHOPPING\",\n  \"draft\": {\n    \"name\": \"Milch\",\n    \"quantity\": \"1 l\",\n    \"notes\": \"\",\n    \"points\": 2\n  },\n  \"missingFields\": [],\n  \"messages\": []\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Onboarding",
+      "item": [
+        {
+          "name": "WG gründen",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/onboarding/households",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "onboarding",
+                "households"
+              ]
+            },
+            "description": "Gründet eine WG und erstellt die eigene ADMIN-Mitgliedschaft samt Einladungscode.\n\n**Zugriff** · Gültiger Auth0-Access-Token für REAL.\n\n`name`, `place`, `displayName` bis je 120 Zeichen, `address` bis 240 Zeichen und gültige `email` bis 254 Zeichen sind Pflicht.\n\n**Antwort** · `201` mit `household`, `membership` und `joinCode`.\n\n**Fehler** · `400` bei ungültigen Feldern. Der Code in der Antwort ist vertraulich.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{householdName}}\",\n  \"address\": \"Beispielstrasse 10\",\n  \"place\": \"Winterthur\",\n  \"displayName\": \"{{memberName}}\",\n  \"email\": \"{{memberEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/onboarding/households",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "onboarding",
+                    "households"
+                  ]
+                },
+                "description": "Gründet eine WG und erstellt die eigene ADMIN-Mitgliedschaft samt Einladungscode.\n\n**Zugriff** · Gültiger Auth0-Access-Token für REAL.\n\n`name`, `place`, `displayName` bis je 120 Zeichen, `address` bis 240 Zeichen und gültige `email` bis 254 Zeichen sind Pflicht.\n\n**Antwort** · `201` mit `household`, `membership` und `joinCode`.\n\n**Fehler** · `400` bei ungültigen Feldern. Der Code in der Antwort ist vertraulich.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"{{householdName}}\",\n  \"address\": \"Beispielstrasse 10\",\n  \"place\": \"Winterthur\",\n  \"displayName\": \"{{memberName}}\",\n  \"email\": \"{{memberEmail}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"household\": {\n    \"id\": \"00000000000000000000000b\",\n    \"name\": \"Postman Test-WG\",\n    \"address\": \"Beispielstrasse 10\",\n    \"place\": \"Winterthur\"\n  },\n  \"membership\": {\n    \"householdId\": \"00000000000000000000000b\",\n    \"householdName\": \"Postman Test-WG\",\n    \"memberId\": \"00000000000000000000000c\",\n    \"memberName\": \"Lina Beispiel\",\n    \"role\": \"ADMIN\"\n  },\n  \"joinCode\": {\n    \"code\": \"0123456789abcdef0123456789abcdef\",\n    \"expiresAt\": \"2027-01-16T09:00:00Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "WG beitreten",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/onboarding/join",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "onboarding",
+                "join"
+              ]
+            },
+            "description": "Tritt einer WG mit dem gültigen Einladungscode bei.\n\n**Zugriff** · Gültiger Auth0-Access-Token für REAL.\n\n`joinCode`, `displayName` und `email` sind Pflicht. Der Bearer-Token gehört der beitretenden Person.\n\n**Antwort** · `201` mit `household` und eigener MEMBER-Mitgliedschaft.\n\n**Fehler** · `400` bei ungültigen Feldern, `404` bei ungültigem oder abgelaufenem Code, `409` bei bestehender Mitgliedschaft.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"joinCode\": \"{{joinCode}}\",\n  \"displayName\": \"{{memberName}}\",\n  \"email\": \"{{memberEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/onboarding/join",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "onboarding",
+                    "join"
+                  ]
+                },
+                "description": "Tritt einer WG mit dem gültigen Einladungscode bei.\n\n**Zugriff** · Gültiger Auth0-Access-Token für REAL.\n\n`joinCode`, `displayName` und `email` sind Pflicht. Der Bearer-Token gehört der beitretenden Person.\n\n**Antwort** · `201` mit `household` und eigener MEMBER-Mitgliedschaft.\n\n**Fehler** · `400` bei ungültigen Feldern, `404` bei ungültigem oder abgelaufenem Code, `409` bei bestehender Mitgliedschaft.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"joinCode\": \"{{joinCode}}\",\n  \"displayName\": \"{{memberName}}\",\n  \"email\": \"{{memberEmail}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"household\": {\n    \"id\": \"00000000000000000000000b\",\n    \"name\": \"Postman Test-WG\",\n    \"address\": \"Beispielstrasse 10\",\n    \"place\": \"Winterthur\"\n  },\n  \"membership\": {\n    \"householdId\": \"00000000000000000000000b\",\n    \"householdName\": \"Postman Test-WG\",\n    \"memberId\": \"00000000000000000000000c\",\n    \"memberName\": \"Lina Beispiel\",\n    \"role\": \"MEMBER\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Mitgliedschaften abrufen",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Roomies-Acting-Member",
+                "value": "{{actingMemberId}}",
+                "disabled": true,
+                "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/onboarding/memberships",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "onboarding",
+                "memberships"
+              ]
+            },
+            "description": "Listet die eigenen aktiven Mitgliedschaften. Mit dem optionalen Acting-Header wird die ausgewählte aktive Mitgliedschaft zurückgegeben.\n\n**Zugriff** · Gültiger Auth0-Access-Token für REAL.\n\n**Antwort** · `200` mit `householdId`, `householdName`, `memberId`, `memberName` und `role`. Freigegebene Konten erhalten `X-Roomies-Super-Admin: true`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Roomies-Acting-Member",
+                    "value": "{{actingMemberId}}",
+                    "disabled": true,
+                    "description": "Optional für Super-Admins. Setzt ein aktives Mitglied als handelnde Identität. Die WG ergibt sich aus der Mitgliedschaft."
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/onboarding/memberships",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "onboarding",
+                    "memberships"
+                  ]
+                },
+                "description": "Listet die eigenen aktiven Mitgliedschaften. Mit dem optionalen Acting-Header wird die ausgewählte aktive Mitgliedschaft zurückgegeben.\n\n**Zugriff** · Gültiger Auth0-Access-Token für REAL.\n\n**Antwort** · `200` mit `householdId`, `householdName`, `memberId`, `memberName` und `role`. Freigegebene Konten erhalten `X-Roomies-Super-Admin: true`."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"householdId\": \"00000000000000000000000b\",\n    \"householdName\": \"Postman Test-WG\",\n    \"memberId\": \"00000000000000000000000c\",\n    \"memberName\": \"Lina Beispiel\",\n    \"role\": \"ADMIN\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Einladungscode erneuern",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/onboarding/households/:id/join-code/rotate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "onboarding",
+                "households",
+                ":id",
+                "join-code",
+                "rotate"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{householdId}}",
+                  "description": "ID der eigenen WG."
+                }
+              ]
+            },
+            "description": "Ersetzt den bestehenden Einladungscode.\n\n**Zugriff** · Reguläres aktives `ADMIN`-Mitglied der WG.\n\nKein Request-Body.\n\n**Antwort** · `200` mit neuem `code` und `expiresAt`. Der vorherige Code verliert seine Gültigkeit.\n\n**Fehler** · `403` bei fehlendem Admin-Zugriff oder Super-Admin-Kontext."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/onboarding/households/:id/join-code/rotate",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "onboarding",
+                    "households",
+                    ":id",
+                    "join-code",
+                    "rotate"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{householdId}}",
+                      "description": "ID der eigenen WG."
+                    }
+                  ]
+                },
+                "description": "Ersetzt den bestehenden Einladungscode.\n\n**Zugriff** · Reguläres aktives `ADMIN`-Mitglied der WG.\n\nKein Request-Body.\n\n**Antwort** · `200` mit neuem `code` und `expiresAt`. Der vorherige Code verliert seine Gültigkeit.\n\n**Fehler** · `403` bei fehlendem Admin-Zugriff oder Super-Admin-Kontext."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"code\": \"0123456789abcdef0123456789abcdef\",\n  \"expiresAt\": \"2027-01-16T09:00:00Z\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Super-Admin",
+      "description": "Verzeichnis für REAL. Zum Handeln in einer WG den optionalen Acting-Header in der gewünschten WG-Anfrage aktivieren.",
+      "item": [
+        {
+          "name": "Alle Haushalte auflisten",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/super-admin/households",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "super-admin",
+                "households"
+              ]
+            },
+            "description": "Listet alle REAL-Haushalte für die Super-Admin-Auswahl.\n\n**Zugriff** · Für REAL freigegebene Auth0-Identität mit `ROOMIES_SUPER_ADMIN_SUB`.\n\n**Antwort** · `200` mit `id`, `name` und `place` je WG.\n\n**Fehler** · `403` bei fehlender Super-Admin-Freigabe oder mit Acting-Header."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/super-admin/households",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "super-admin",
+                    "households"
+                  ]
+                },
+                "description": "Listet alle REAL-Haushalte für die Super-Admin-Auswahl.\n\n**Zugriff** · Für REAL freigegebene Auth0-Identität mit `ROOMIES_SUPER_ADMIN_SUB`.\n\n**Antwort** · `200` mit `id`, `name` und `place` je WG.\n\n**Fehler** · `403` bei fehlender Super-Admin-Freigabe oder mit Acting-Header."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": \"00000000000000000000000b\",\n    \"name\": \"Postman Test-WG\",\n    \"place\": \"Winterthur\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Mitglieder eines Haushalts auflisten",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/super-admin/households/:id/members",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "super-admin",
+                "households",
+                ":id",
+                "members"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{householdId}}",
+                  "description": "ID aus der Super-Admin-Haushaltsliste."
+                }
+              ]
+            },
+            "description": "Listet aktive und inaktive Mitglieder der angegebenen WG.\n\n**Zugriff** · Für REAL freigegebene Auth0-Identität mit `ROOMIES_SUPER_ADMIN_SUB`.\n\n**Antwort** · `200` mit `id`, `name`, `role` und `status`. Für den Acting-Header eine aktive Mitglieder-ID verwenden.\n\n**Fehler** · `403` bei fehlender Freigabe oder mit Acting-Header, `404` bei fehlendem Haushalt."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Beispiel – 200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/super-admin/households/:id/members",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "super-admin",
+                    "households",
+                    ":id",
+                    "members"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{householdId}}",
+                      "description": "ID aus der Super-Admin-Haushaltsliste."
+                    }
+                  ]
+                },
+                "description": "Listet aktive und inaktive Mitglieder der angegebenen WG.\n\n**Zugriff** · Für REAL freigegebene Auth0-Identität mit `ROOMIES_SUPER_ADMIN_SUB`.\n\n**Antwort** · `200` mit `id`, `name`, `role` und `status`. Für den Acting-Header eine aktive Mitglieder-ID verwenden.\n\n**Fehler** · `403` bei fehlender Freigabe oder mit Acting-Header, `404` bei fehlendem Haushalt."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": \"00000000000000000000000c\",\n    \"name\": \"Lina Beispiel\",\n    \"role\": \"ADMIN\",\n    \"status\": \"ACTIVE\"\n  },\n  {\n    \"id\": \"00000000000000000000000d\",\n    \"name\": \"Noah Beispiel\",\n    \"role\": \"MEMBER\",\n    \"status\": \"INACTIVE\"\n  }\n]"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

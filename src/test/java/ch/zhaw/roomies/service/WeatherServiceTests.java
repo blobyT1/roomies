@@ -10,7 +10,9 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
@@ -21,6 +23,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.reactive.function.client.ClientResponse;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Mono;
@@ -31,6 +34,7 @@ class WeatherServiceTests {
     private final Clock clock = new TestClock(time, ZoneOffset.UTC);
     private final List<URI> geocodingRequests = new ArrayList<>();
     private final List<URI> forecastRequests = new ArrayList<>();
+    private final Map<String, String> geocodingOverrides = new HashMap<>();
     private String geocoding = locations(WINTERTHUR);
     private String forecast;
     private HttpStatus forecastStatus = HttpStatus.OK;
@@ -49,6 +53,7 @@ class WeatherServiceTests {
         assertEquals("/v1/search", geocodingRequests.getFirst().getPath());
         assertEquals("name=" + query + "&count=10&language=en&format=json&countryCode=CH",
                 geocodingRequests.getFirst().getQuery());
+        assertEquals(1, geocodingRequests.size());
         assertEquals("/v1/forecast", forecastRequests.getFirst().getPath());
         String options = forecastRequests.getFirst().getQuery();
         assertTrue(options.contains("forecast_days=5&timezone=auto&temperature_unit=celsius&wind_speed_unit=kmh&precipitation_unit=mm"));
@@ -82,6 +87,39 @@ class WeatherServiceTests {
         assertEquals("LOCATION_AMBIGUOUS", failure("Winterthur").getCode());
         assertEquals("LOCATION_UNAVAILABLE", failure("8400 Zürich").getCode());
         assertEquals("LOCATION_UNAVAILABLE", failure("8000 Winterthur").getCode());
+        assertEquals(3, geocodingRequests.size());
+        assertTrue(forecastRequests.isEmpty());
+    }
+
+    @Test
+    void fallsBackToCityWhenPostalCodeHasNoResults() {
+        geocodingOverrides.put("8401", "{\"generationtime_ms\":0.1}");
+        geocoding = locations(location(2, "Winterthur", "47.515", "CH", "8401", "AIRF"), WINTERTHUR);
+
+        assertEquals("Winterthur", service.weatherFor("8401 Winterthur").location().name());
+
+        assertEquals(2, geocodingRequests.size());
+        assertTrue(geocodingRequests.getFirst().getQuery().startsWith("name=8401&"));
+        assertTrue(geocodingRequests.getLast().getQuery().startsWith("name=winterthur&"));
+        assertTrue(forecastRequests.getFirst().getQuery().contains("latitude=47.50564&longitude=8.72413"));
+    }
+
+    @Test
+    void refusesAmbiguousCityAfterPostalCodeHasNoResults() {
+        geocodingOverrides.put("8401", locations());
+        geocoding = locations(WINTERTHUR, location(2, "Winterthur", "47.60", "CH", "8402"));
+
+        assertEquals("LOCATION_AMBIGUOUS", failure("8401 Winterthur").getCode());
+        assertEquals(2, geocodingRequests.size());
+        assertTrue(forecastRequests.isEmpty());
+    }
+
+    @Test
+    void skipsNameLookupAfterPostalCodeProviderFailure() {
+        geocodingOverrides.put("8401", "{\"error\":true}");
+
+        assertEquals("WEATHER_UNAVAILABLE", failure("8401 Winterthur").getCode());
+        assertEquals(1, geocodingRequests.size());
         assertTrue(forecastRequests.isEmpty());
     }
 
@@ -97,6 +135,8 @@ class WeatherServiceTests {
     void emptySearchIsUnresolvable(String response) {
         geocoding = response;
         assertEquals(422, failure("Winterthur").getStatus().value());
+        assertEquals(422, failure("8401").getStatus().value());
+        assertEquals(2, geocodingRequests.size());
         assertTrue(forecastRequests.isEmpty());
     }
 
@@ -186,17 +226,25 @@ class WeatherServiceTests {
                 .exchangeFunction(request -> {
                     requests.add(request.url());
                     if (forForecast && timeout) return Mono.never();
+                    String searchTerm = UriComponentsBuilder.fromUri(request.url())
+                            .build().getQueryParams().getFirst("name");
+                    String body = forForecast ? (forecast == null ? fixture() : forecast)
+                            : geocodingOverrides.getOrDefault(searchTerm, geocoding);
                     return Mono.just(ClientResponse.create(forForecast ? forecastStatus : HttpStatus.OK)
                             .header(HttpHeaders.CONTENT_TYPE, "application/json")
-                            .body(forForecast ? (forecast == null ? fixture() : forecast) : geocoding).build());
+                            .body(body).build());
                 }).build();
     }
 
     private static String location(int id, String name, String lat, String country, String postal) {
+        return location(id, name, lat, country, postal, "PPLA2");
+    }
+
+    private static String location(int id, String name, String lat, String country, String postal, String featureCode) {
         return """
                 {"id":%d,"name":"%s","latitude":%s,"longitude":8.72413,"country":"Switzerland",
-                 "country_code":"%s","timezone":"Europe/Zurich","admin1":"Zurich","postcodes":["%s"]}
-                """.formatted(id, name, lat, country, postal);
+                 "country_code":"%s","timezone":"Europe/Zurich","admin1":"Zurich","postcodes":["%s"],"feature_code":"%s"}
+                """.formatted(id, name, lat, country, postal, featureCode);
     }
 
     private static String locations(String... locations) {

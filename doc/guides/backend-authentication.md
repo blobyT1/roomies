@@ -72,11 +72,13 @@ für neue beziehungsweise noch nicht gecachte Schlüssel muss Auth0 erreichbar s
 Der ChoreRotation-Scheduler arbeitet intern mit Services und Repositories und
 benötigt keinen HTTP-Token. Seine Termin- und Zustandslogik bleibt unverändert.
 
-## Verifizierte Identität für spätere Features
+## Verifizierte Identität im WG-Zugriff
 
 Nach erfolgreicher Prüfung steht der `Jwt` als Principal im Spring SecurityContext
-bereit. Zukünftige Controller können ihn beispielsweise mit
-`@AuthenticationPrincipal Jwt jwt` erhalten. Verfügbar sind:
+bereit. Der Onboarding-Controller erhält ihn über `@AuthenticationPrincipal`.
+Im regulären REAL-Betrieb ordnet der `HouseholdAccessService` die verifizierte
+`sub` einer aktiven Mitgliedschaft in der angefragten WG zu. Die Rolle für
+WG-Aktionen stammt aus dieser Mitgliedschaft. Der JWT stellt folgende Werte bereit:
 
 ```java
 jwt.getSubject();  // sub: Auth0-Identität

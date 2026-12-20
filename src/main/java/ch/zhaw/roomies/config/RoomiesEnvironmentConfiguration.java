@@ -14,7 +14,8 @@ public class RoomiesEnvironmentConfiguration {
             @Value("${roomies.mode}") String mode,
             @Value("${ROOMIES_DB_NAME}") String configuredDatabase,
             @Value("${spring.mongodb.database}") String effectiveDatabase,
-            @Value("${roomies.demo-sub:}") String demoSub) {
+            @Value("${roomies.demo-sub:}") String demoSub,
+            @Value("${roomies.super-admin-sub:}") String superAdminSub) {
         String expectedDatabase = switch (mode) {
             case "DEMO" -> "Roomies";
             case "REAL" -> "RoomiesReal";
@@ -27,10 +28,18 @@ public class RoomiesEnvironmentConfiguration {
         String subject = demoSub.trim();
         if ("DEMO".equals(mode)) {
             Assert.hasText(subject, "ROOMIES_DEMO_SUB is required in DEMO mode.");
-            Assert.isTrue(!subject.contains("*") && !subject.contains(",")
-                    && subject.chars().noneMatch(Character::isWhitespace),
-                    "ROOMIES_DEMO_SUB must contain exactly one explicit Auth0 subject ID.");
+            validateSubject(subject, "ROOMIES_DEMO_SUB");
         }
-        return new RoomiesEnvironment(mode, configuredDatabase, subject);
+        String adminSubject = superAdminSub.trim();
+        if ("REAL".equals(mode) && !adminSubject.isEmpty()) {
+            validateSubject(adminSubject, "ROOMIES_SUPER_ADMIN_SUB");
+        }
+        return new RoomiesEnvironment(mode, configuredDatabase, subject, adminSubject);
+    }
+
+    private static void validateSubject(String subject, String setting) {
+        Assert.isTrue(!subject.contains("*") && !subject.contains(",")
+                && subject.chars().noneMatch(c -> Character.isWhitespace(c) || Character.isISOControl(c)),
+                setting + " must contain exactly one explicit Auth0 subject ID.");
     }
 }
