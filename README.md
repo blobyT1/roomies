@@ -328,6 +328,8 @@ Die öffentliche Startseite führt zum Login. Nach der Anmeldung kann ein Konto 
 > ![Öffentliche Startseite mit Login, Registrierung und Demo-Zugang](doc/screenshots/screenshot_1.jpg)
 >
 > Auf der Startseite stehen Anmeldung und Registrierung für Roomies sowie der separate Testzugang zur Verfügung.
+>
+> Bei **Roomies Demo** gibst du nach **Test Login** zuerst das Demo-Passwort ein. Danach meldest du dich über Auth0 mit dem freigeschalteten Demo-Konto an. Die Zugangsdaten werden separat bereitgestellt.
 
 > **Screenshot 02 – WG gründen oder beitreten**
 >
